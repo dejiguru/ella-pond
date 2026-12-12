@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AquaGuard — Vision Test Lab</title>
+<title>ELLA Pond — Vision Test Lab</title>
 <style>
   :root {
     --bg: #081116;
@@ -126,9 +126,9 @@
 <body>
 <div class="wrap">
   <header>
-    <div class="logo">AG</div>
+    <img class="logo" src="icon.svg" alt="ELLA Pond logo" style="object-fit:cover;display:block">
     <div>
-      <h1>AquaGuard Vision Test Lab</h1>
+      <h1>ELLA Pond Vision Test Lab</h1>
       <div class="sub">Run the pretrained detector + water AI on several photos at once. Nothing leaves this device.</div>
     </div>
     <div class="spacer"></div>
@@ -383,7 +383,7 @@
 
     setStatus('Loading 17 MB detector…', 'loading');
     await window.PondVisionAI.ensureModel();
-    const ready = window.PondVisionAI.getStatus() === 'Pretrained Pond Guard AI';
+    const ready = window.PondVisionAI.getStatus() === 'ELLA Pond Guard AI';
     setStatus(window.PondVisionAI.getStatus(), ready ? 'ready' : 'fail');
     $('serverWarn').hidden = ready;
 
@@ -435,7 +435,7 @@
     const blob = new Blob([JSON.stringify({ generatedAt: new Date().toISOString(), model: window.PondVisionAI.getStatus(), results: rows }, null, 2)], { type: 'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = 'aquaguard-vision-results.json';
+    a.download = 'ella-vision-results.json';
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 4000);
   }
@@ -464,7 +464,7 @@
   (async () => {
     await window.PondVisionAI.ensureModel();
     const st = window.PondVisionAI.getStatus();
-    const ready = st === 'Pretrained Pond Guard AI';
+    const ready = st === 'ELLA Pond Guard AI';
     setStatus(st, ready ? 'ready' : 'fail');
     $('serverWarn').hidden = ready;
   })();

@@ -1,5 +1,5 @@
 /**
- * AquaGuard Local On-Phone Vision AI (100% Offline Capable)
+ * ELLA Pond Local On-Phone Vision AI (100% Offline Capable)
  *  - Pretrained COCO-SSD detector (people + birds/animals); no training needed
  *  - Always runs local 32-D Computer Vision feature extraction + YCbCr human-skin
  *    + water colour/texture analysis (algae, muddy, foam) + optional few-shot prototypes
@@ -9,8 +9,8 @@
 
 window.PondVisionAI = (function () {
   const STORAGE_KEY = 'ag_vision_offline_v2';
-  const LOCAL_GPU_MODEL_URL = './models/aquaguard_tfjs/model.json';
-  const LOCAL_GPU_LABELS_URL = './models/aquaguard_tfjs/labels.json';
+  const LOCAL_GPU_MODEL_URL = './models/ella_tfjs/model.json';
+  const LOCAL_GPU_LABELS_URL = './models/ella_tfjs/labels.json';
   let gpuModel = null;
   let gpuLabels = null;
   let net = null;
@@ -152,7 +152,7 @@ window.PondVisionAI = (function () {
               base: 'lite_mobilenet_v2',
               modelUrl: COCO_MODEL_URL
             });
-            statusText = 'Pretrained Pond Guard AI';
+            statusText = 'ELLA Pond Guard AI';
             return detector;
           } catch (_) {
             // WebGL shader/context failure (weak GPU, too many contexts):
@@ -163,7 +163,7 @@ window.PondVisionAI = (function () {
                 base: 'lite_mobilenet_v2',
                 modelUrl: COCO_MODEL_URL
               });
-              statusText = 'Pretrained Pond Guard AI (CPU)';
+              statusText = 'ELLA Pond Guard AI (CPU)';
               return detector;
             } catch (_) {
               detector = null;

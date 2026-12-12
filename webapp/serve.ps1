@@ -45,7 +45,7 @@ if (-not $listener) {
 
 $url = "http://127.0.0.1:$Port/$Path"
 Write-Host ""
-Write-Host "  AquaGuard local test server" -ForegroundColor Cyan
+Write-Host "  ELLA Pond local test server" -ForegroundColor Cyan
 Write-Host "  $url" -ForegroundColor White
 Write-Host "  Serving: $root"
 Write-Host "  Press Ctrl+C to stop." -ForegroundColor DarkGray

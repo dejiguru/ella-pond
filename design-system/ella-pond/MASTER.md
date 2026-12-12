@@ -1,4 +1,4 @@
-# AquaGuard NG-1 — Design System (Master)
+# ELLA Pond — Design System (Master)
 
 Source: UI/UX Pro Max skill database (closest product matches used because no
 Python runtime was available to run `search.py --design-system` on this

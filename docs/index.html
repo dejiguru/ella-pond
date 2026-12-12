@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>ELLA Pond — Electronic Lifeguard for Lakes &amp; Aquaculture</title>
+<meta name="description" content="ELLA Pond watches your fish pond all night: backup air when power cuts, AI camera alerts, water intelligence and a phone app in five languages. Works offline. Built for Nigerian fish farmers.">
+<meta name="theme-color" content="#071a1e">
+<meta property="og:title" content="ELLA Pond — your fish, safe all night">
+<meta property="og:description" content="Backup air, AI eyes and water intelligence for Nigerian fish ponds. Works with or without internet.">
+<meta property="og:image" content="assets/01_opaque_hero.png">
+<link rel="icon" type="image/svg+xml" href="assets/logo-mark.svg">
+<link rel="stylesheet" href="assets/fonts.css">
+<style>
+  :root{
+    --ink:#071a1e; --deep:#040f12; --deep2:#092328;
+    --paper:#f3efe5; --paper2:#e9e2d2; --white:#fffdf8;
+    --teal:#0f766e; --teal2:#14b8a6; --aqua:#5eead4;
+    --orange:#f25a24; --orange2:#ff7a3c;
+    --muted:#5f6d6e; --muted-dark:#9db2b4;
+    --line:rgba(7,26,30,.15); --line-dark:rgba(255,255,255,.13);
+    --r:26px; --r-sm:16px;
+    --max:1220px;
+    --ease:cubic-bezier(.2,.75,.25,1);
+  }
+  *{box-sizing:border-box}
+  html{scrollbar-width:none;scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+  html::-webkit-scrollbar{display:none}
+  body::-webkit-scrollbar{display:none}
+  body{margin:0;font-family:'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:var(--ink);background:var(--paper);-webkit-font-smoothing:antialiased;overflow-x:clip;font-size:16px;line-height:1.55}
+  body.menu-open{overflow:hidden}
+  a{color:inherit;text-decoration:none}
+  img{max-width:100%;display:block}
+  button,input,select{font:inherit}
+  button{color:inherit}
+  ::selection{background:var(--aqua);color:var(--ink)}
+  :focus-visible{outline:3px solid var(--aqua);outline-offset:3px;border-radius:6px}
+  .wrap{max-width:var(--max);margin:0 auto;padding:0 26px}
+  .narrow{max-width:900px}
+  h1,h2,h3{letter-spacing:-.045em;margin:0;font-weight:800;line-height:.98}
+  h2{font-size:clamp(2.5rem,5.7vw,4.9rem)}
+  h3{font-size:clamp(1.2rem,2vw,1.55rem);line-height:1.15;letter-spacing:-.025em}
+  p{margin:0}
+  .eyebrow{font-size:.7rem;font-weight:800;letter-spacing:.24em;text-transform:uppercase;color:var(--teal);display:flex;align-items:center;gap:12px}
+  .eyebrow::before{content:"";width:26px;height:1px;background:currentColor;opacity:.55}
+  .on-dark .eyebrow,.eyebrow.on-dark{color:var(--aqua)}
+  .lede{font-size:clamp(1.06rem,1.5vw,1.3rem);line-height:1.55;color:var(--muted)}
+  .on-dark .lede,.lede.on-dark{color:var(--muted-dark)}
+  .grad{background:linear-gradient(95deg,var(--aqua),#8ff2df 45%,#b7fff0);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:48px;padding:0 24px;border-radius:999px;font-weight:800;font-size:.92rem;border:1px solid transparent;cursor:pointer;transition:transform .2s var(--ease),background .2s ease,border-color .2s ease,color .2s ease}
+  .btn:hover{transform:translateY(-2px)}
+  .btn:active{transform:translateY(0)}
+  .btn-warm{background:var(--orange);color:#fff;box-shadow:0 12px 34px -16px rgba(242,90,36,.75)}
+  .btn-warm:hover{background:var(--orange2)}
+  .btn-ghost{border-color:rgba(255,255,255,.34);color:#f5fbfb;background:rgba(255,255,255,.03)}
+  .btn-ghost:hover{border-color:rgba(255,255,255,.75);background:rgba(255,255,255,.07)}
+  .btn-dark{background:var(--ink);color:var(--white)}
+  .btn-dark:hover{background:#0d2d33}
+  .btn-line{border-color:var(--line);color:var(--ink);background:transparent}
+  .btn-line:hover{border-color:rgba(7,26,30,.4);background:rgba(7,26,30,.03)}
+  .btn[disabled]{opacity:.6;pointer-events:none}
+  section{position:relative}
+  [id]{scroll-margin-top:84px}
+  .section{padding:clamp(76px,10vw,132px) 0}
+  .section-head{display:grid;grid-template-columns:1.15fr .85fr;gap:clamp(26px,5vw,72px);align-items:end;margin-bottom:clamp(38px,6vw,68px)}
+  .section-head h2{margin-top:18px}
+  .section-head .lede{max-width:520px}
+  @media (max-width:880px){.section-head{grid-template-columns:1fr;align-items:start}}
+  .rule{border-top:1px solid var(--line)}
+
+  /* ---------- scroll reveals ---------- */
+  .reveal{opacity:0;transform:translateY(42px);transition:opacity .95s var(--ease),transform .95s var(--ease);transition-delay:calc(var(--i,0) * 75ms);will-change:opacity,transform}
+  .reveal.reveal-left{transform:translate3d(-16px,26px,0)}
+  .reveal.reveal-right{transform:translate3d(16px,26px,0)}
+  .reveal.reveal-media{transform:translate3d(0,50px,0) scale(.965);transform-origin:50% 62%}
+  .reveal.reveal-tilt{transform:translate3d(0,52px,0) rotate(.7deg) scale(.985);transform-origin:50% 100%}
+  .reveal.in{opacity:1;transform:none;will-change:auto}
+  .stagger>*{opacity:0;transform:translateY(26px);transition:opacity .8s var(--ease),transform .8s var(--ease)}
+  .stagger.in>*{opacity:1;transform:none}
+  .stagger.in>*:nth-child(1){transition-delay:80ms}
+  .stagger.in>*:nth-child(2){transition-delay:170ms}
+  .stagger.in>*:nth-child(3){transition-delay:260ms}
+  .stagger.in>*:nth-child(4){transition-delay:350ms}
+  .stagger.in>*:nth-child(5){transition-delay:440ms}
+  .stagger.in>*:nth-child(6){transition-delay:530ms}
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    .reveal,.stagger>*{opacity:1;transform:none;filter:none}
+    *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+  }
+
+  /* ---------- nav ---------- */
+  .nav{position:fixed;inset:0 0 auto 0;z-index:50;color:#effafa;background:rgba(5,15,18,.55);border-bottom:1px solid rgba(255,255,255,0);transition:background .3s ease,border-color .3s ease;backdrop-filter:blur(18px) saturate(1.35);-webkit-backdrop-filter:blur(18px) saturate(1.35)}
+  .nav.scrolled{background:rgba(5,15,18,.88);border-color:rgba(255,255,255,.1)}
+  .nav-in{height:70px;max-width:var(--max);margin:0 auto;padding:0 26px;display:flex;align-items:center;gap:34px}
+  .brand{display:flex;align-items:center;gap:11px;flex:0 0 auto;font-weight:800;letter-spacing:-.02em;font-size:1.02rem;white-space:nowrap}
+  .brand img{width:34px;height:34px;border-radius:10px}
+  .brand span{display:flex;flex-direction:column;line-height:1.05}
+  .brand small{font-size:.53rem;font-weight:800;letter-spacing:.17em;color:var(--aqua);margin-top:3px}
+  .nav-links{display:flex;align-items:center;gap:clamp(16px,2.1vw,28px);margin-left:auto;font-size:.86rem;font-weight:700;color:#c6d8db;white-space:nowrap}
+  .nav-links a{position:relative;padding:6px 0}
+  .nav-links a::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:var(--aqua);transform:scaleX(0);transform-origin:right;transition:transform .25s var(--ease)}
+  .nav-links a:hover,.nav-links a.active{color:#fff}
+  .nav-links a:hover::after,.nav-links a.active::after{transform:scaleX(1);transform-origin:left}
+  .nav-cta{flex:0 0 auto;min-height:40px;padding:0 18px;font-size:.84rem}
+  .menu-btn{display:none;margin-left:auto;width:46px;height:44px;border-radius:999px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.05);align-items:center;justify-content:center;cursor:pointer}
+  .menu-btn span,.menu-btn span::before,.menu-btn span::after{display:block;width:17px;height:1.5px;background:#fff;position:relative;transition:transform .2s ease,opacity .2s ease}
+  .menu-btn span::before,.menu-btn span::after{content:"";position:absolute;left:0}
+  .menu-btn span::before{top:-5px}.menu-btn span::after{top:5px}
+  @media (max-width:1140px){
+    .nav-in{gap:18px}
+    .nav-links,.nav-cta{display:none}
+    .menu-btn{display:flex}
+  }
+  @media (max-width:520px){.brand small{display:none}.nav-in{height:64px;padding:0 18px}.brand img{width:32px;height:32px}}
+
+  .mobile-menu{position:fixed;inset:0;z-index:60;background:radial-gradient(900px 600px at 80% -10%,#124b4b 0%,var(--deep) 60%);color:#f2fbfb;transform:translateY(-102%);transition:transform .45s var(--ease);display:flex;flex-direction:column;padding:20px 22px 34px;visibility:hidden}
+  .menu-open .mobile-menu{transform:none;visibility:visible}
+  .mobile-menu .menu-top{display:flex;align-items:center;justify-content:space-between;height:54px}
+  .menu-close{width:46px;height:44px;border-radius:999px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.05);cursor:pointer;display:grid;place-items:center;font-size:1.15rem}
+  .mobile-menu nav{display:flex;flex-direction:column;gap:4px;margin-top:8vh}
+  .mobile-menu nav a{font-size:clamp(1.9rem,7vw,2.7rem);font-weight:800;letter-spacing:-.04em;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.1)}
+  .mobile-menu nav a:hover{color:var(--aqua)}
+  .mobile-menu .menu-foot{margin-top:auto;display:grid;gap:16px}
+  .mobile-menu .menu-foot p{color:var(--muted-dark);font-size:.85rem}
+
+  /* ---------- hero ---------- */
+  .hero{min-height:94svh;display:flex;flex-direction:column;justify-content:flex-end;background:
+      radial-gradient(900px 620px at 12% -8%,#174f50 0%,transparent 60%),
+      radial-gradient(760px 520px at 92% 18%,#0c3f43 0%,transparent 62%),
+      linear-gradient(180deg,#061519 0%,var(--deep) 70%);
+    color:#f3fbfb;padding-top:118px;overflow:hidden}
+  .hero::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.035;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='.6'/%3E%3C/svg%3E")}
+  .hero-grid{position:relative;z-index:1;display:grid;grid-template-columns:1fr 330px;gap:clamp(32px,6vw,90px);align-items:end;padding-bottom:clamp(46px,7vh,82px)}
+  .hero h1{font-size:clamp(3.2rem,8.2vw,7.1rem);line-height:.91;letter-spacing:-.06em;margin-top:24px;max-width:900px;animation:heroRise 1s .1s var(--ease) both}
+  .hero .eyebrow{animation:heroRise .8s .02s var(--ease) both}
+  .hero .lede{animation:heroRise .9s .2s var(--ease) both}
+  .hero-ctas{animation:heroRise .9s .3s var(--ease) both}
+  .hero-aside{animation:heroRise 1s .38s var(--ease) both}
+  @keyframes heroRise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+  .hero .lede{margin-top:26px;max-width:590px;color:#a9bdc0}
+  .hero-ctas{display:flex;gap:12px;flex-wrap:wrap;margin-top:34px}
+  .hero-aside{display:grid;gap:22px;padding-left:26px;border-left:1px solid rgba(255,255,255,.14)}
+  .hero-aside div b{display:block;font-size:1.22rem;letter-spacing:-.02em}
+  .hero-aside div span{display:block;font-size:.82rem;color:#8fa8ab;line-height:1.45;margin-top:2px}
+  .hero-foot{position:relative;z-index:1;border-top:1px solid rgba(255,255,255,.12);display:flex;align-items:center;justify-content:space-between;gap:20px;padding:16px 0 26px;font-size:.68rem;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:#8fa8ab}
+  .hero-foot .cue{display:flex;align-items:center;gap:12px;color:#d7eceb}
+  .cue-line{width:54px;height:1px;background:linear-gradient(90deg,var(--aqua),transparent);position:relative;overflow:hidden}
+  .cue-line::after{content:"";position:absolute;inset:0;background:var(--aqua);transform:translateX(-100%);animation:cue 2.4s var(--ease) infinite}
+  @keyframes cue{0%{transform:translateX(-100%)}45%,55%{transform:translateX(0)}100%{transform:translateX(100%)}}
+  @media (max-width:980px){
+    .hero{min-height:auto;padding-top:104px}
+    .hero-grid{grid-template-columns:1fr;gap:38px}
+    .hero-aside{grid-template-columns:repeat(3,1fr);padding:0;border-left:0;border-top:1px solid rgba(255,255,255,.14);padding-top:22px;gap:16px}
+    .hero-foot{padding-bottom:34px}
+  }
+  @media (max-width:640px){
+    .hero{padding-top:94px}
+    .hero h1{font-size:clamp(2.9rem,13.2vw,4.2rem)}
+    .hero-ctas{display:grid;grid-template-columns:1fr;gap:10px}
+    .hero-ctas .btn{width:100%}
+    .hero-aside{grid-template-columns:1fr 1fr}
+    .hero-aside div:last-child{display:none}
+    .hero-foot .cue{display:none}
+  }
+
+  /* ---------- scroll film ---------- */
+  .film{height:480vh;background:radial-gradient(1100px 700px at 50% 0%,#124a4a 0%,var(--deep) 62%)}
+  .film-pin{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;color:#f2fbfb}
+  .film-pin .poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.9;transition:opacity .9s ease}
+  .film-pin canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+  .film-pin .scrim{position:absolute;left:0;right:0;bottom:0;height:44%;background:linear-gradient(180deg,transparent,rgba(3,11,14,.86));z-index:2;pointer-events:none}
+  .film-pin .top-scrim{position:absolute;left:0;right:0;top:0;height:22%;background:linear-gradient(180deg,rgba(3,11,14,.72),transparent);z-index:2;pointer-events:none}
+  .film-chapter{position:absolute;left:clamp(18px,4.2vw,54px);top:94px;z-index:5;font-size:.68rem;font-weight:800;letter-spacing:.22em;text-transform:uppercase;color:#cde5e5}
+  .film-chapter b{color:var(--aqua);margin-right:8px}
+  .film-pin .chip{position:absolute;right:clamp(18px,4.2vw,54px);top:88px;z-index:5;background:rgba(5,15,18,.55);backdrop-filter:blur(10px);color:#d8eceb;font-size:.76rem;font-weight:700;padding:8px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.16)}
+  .film-pin .chip b{color:var(--aqua)}
+  .labels{position:absolute;inset:0;z-index:4;pointer-events:none;transition:opacity .25s linear}
+  .label{background:rgba(5,15,18,.82);color:#eaf7f6;border:1px solid rgba(255,255,255,.17);border-radius:12px;padding:9px 13px;font-size:.78rem;backdrop-filter:blur(8px);max-width:230px;box-shadow:0 14px 34px -20px rgba(0,0,0,.7)}
+  .label b{display:block;font-size:.85rem;letter-spacing:-.01em}
+  .label span{color:#9ab1b4;font-size:.7rem;display:block;margin-top:2px;line-height:1.35}
+  .leader{stroke:rgba(94,234,212,.78);fill:none;stroke-width:1.4}
+  .film-progress{position:absolute;left:50%;bottom:30px;transform:translateX(-50%);width:min(260px,36vw);height:2px;border-radius:99px;background:rgba(255,255,255,.2);z-index:5;overflow:hidden}
+  .film-progress i{display:block;height:100%;width:0;background:var(--aqua);border-radius:99px}
+  .loadbar{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.12);z-index:6;overflow:hidden}
+  .loadbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--teal2),var(--aqua));transition:width .3s ease}
+  .cap{position:absolute;left:clamp(18px,4.2vw,54px);bottom:clamp(58px,8vh,86px);max-width:min(580px,68vw);z-index:5;color:#f4fbfb;opacity:0;pointer-events:none;will-change:opacity,transform}
+  .cap .cap-num{display:block;font-size:.66rem;font-weight:800;letter-spacing:.22em;text-transform:uppercase;color:var(--aqua);margin-bottom:12px}
+  .cap h3{font-size:clamp(1.9rem,4.2vw,3.4rem);letter-spacing:-.045em;line-height:1.02;text-shadow:0 2px 26px rgba(0,0,0,.55)}
+  .cap p{color:#b9cdcf;line-height:1.55;margin:12px 0 0;font-size:clamp(.95rem,1.5vw,1.08rem);text-shadow:0 1px 16px rgba(0,0,0,.6);max-width:470px}
+  @media (max-width:760px){
+    .film{height:430vh}
+    .film-chapter{top:82px;font-size:.6rem}
+    .film-pin .chip{display:none}
+    .cap{left:18px;right:18px;bottom:76px;max-width:none}
+    .cap h3{font-size:clamp(1.75rem,7.4vw,2.5rem)}
+    .cap p{font-size:.95rem}
+    .film-progress{bottom:38px;width:min(220px,58vw)}
+  }
+
+  /* ---------- stats ---------- */
+  .stats{background:var(--deep);color:#f3fbfb;padding:0 0 clamp(64px,8vw,100px)}
+  .stats-grid{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid rgba(255,255,255,.14)}
+  .stat{padding:34px 30px 0;border-left:1px solid rgba(255,255,255,.12)}
+  .stat:first-child{border-left:0;padding-left:0}
+  .stat b{display:flex;align-items:baseline;font-size:clamp(2.5rem,4.4vw,4rem);line-height:.95;letter-spacing:-.06em}
+  .stat b small{font-size:.36em;font-weight:800;letter-spacing:-.01em;color:var(--aqua);margin-left:6px}
+  .stat span{display:block;margin-top:12px;color:#91a9ab;font-size:.9rem;line-height:1.45;max-width:210px}
+  @media (max-width:820px){
+    .stats-grid{grid-template-columns:1fr 1fr}
+    .stat{padding:26px 20px 4px}
+    .stat:nth-child(odd){border-left:0;padding-left:0}
+    .stat:nth-child(n+3){margin-top:26px;border-top:1px solid rgba(255,255,255,.1);padding-top:24px}
+  }
+
+  /* ---------- power ---------- */
+  .power{background:var(--paper)}
+  .power-grid{display:grid;grid-template-columns:1fr 1.02fr;gap:clamp(34px,6vw,82px);align-items:start}
+  .power-copy .lede{margin-top:20px;max-width:540px}
+  .steps{margin-top:42px;border-top:1px solid var(--line)}
+  .step-row{display:grid;grid-template-columns:58px 1fr;gap:18px;padding:26px 0;border-bottom:1px solid var(--line)}
+  .step-row .num{font-size:.72rem;font-weight:800;letter-spacing:.15em;color:var(--orange);padding-top:5px}
+  .step-row h3{margin-bottom:7px}
+  .step-row p{color:var(--muted);font-size:.96rem;line-height:1.55;max-width:420px}
+  .power-visual{position:sticky;top:96px}
+  .status-panel{position:relative;overflow:hidden;border-radius:32px;background:
+      radial-gradient(90% 80% at 100% 0%,#154a4b 0%,transparent 60%),
+      linear-gradient(180deg,#0a2428 0%,#06171a 100%);
+    border:1px solid rgba(7,26,30,.16);box-shadow:0 46px 80px -50px rgba(7,26,30,.6);color:#eef8f7;padding:clamp(24px,3.4vw,36px);display:grid;gap:clamp(22px,3vw,30px)}
+  .status-panel::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);background-size:46px 46px;mask-image:radial-gradient(80% 80% at 50% 20%,#000,transparent 78%);pointer-events:none}
+  .sp-top{position:relative;display:flex;align-items:center;justify-content:space-between;gap:16px;font-size:.66rem;font-weight:800;letter-spacing:.17em;text-transform:uppercase;color:#9fbdbe}
+  .sp-live{display:flex;align-items:center;gap:9px;color:#d7eceb;white-space:nowrap}
+  .sp-live i{width:7px;height:7px;border-radius:50%;background:var(--aqua);box-shadow:0 0 0 5px rgba(94,234,212,.14);animation:pulse 2.4s ease-in-out infinite}
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 4px rgba(94,234,212,.12)}50%{box-shadow:0 0 0 8px rgba(94,234,212,.03)}}
+  .sp-main{position:relative}
+  .sp-kicker{display:inline-flex;align-items:center;gap:8px;color:#ff9a6c;font-size:.68rem;font-weight:800;letter-spacing:.16em;text-transform:uppercase}
+  .sp-kicker::before{content:"";width:18px;height:1px;background:currentColor;opacity:.7}
+  .sp-main strong{display:block;font-size:clamp(2.15rem,4.4vw,3.1rem);line-height:.95;letter-spacing:-.055em;margin:14px 0 13px}
+  .sp-main p{color:#a9c1c2;font-size:.92rem;line-height:1.5;max-width:320px}
+  .sp-chart{position:relative;border-top:1px solid rgba(255,255,255,.1);border-bottom:1px solid rgba(255,255,255,.1);padding:18px 0 10px}
+  .sp-chart svg{display:block;width:100%;height:118px;overflow:visible}
+  .sp-grid-line{stroke:rgba(255,255,255,.08);stroke-width:1;fill:none}
+  .sp-mains{stroke:rgba(255,255,255,.36);stroke-width:1.6;fill:none;stroke-dasharray:5 6;stroke-linecap:round}
+  .sp-air{stroke:var(--aqua);stroke-width:2.2;fill:none;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 8px rgba(94,234,212,.4))}
+  .sp-cut{fill:var(--orange);stroke:#07171a;stroke-width:3}
+  .sp-axis{display:flex;justify-content:space-between;gap:10px;color:#779496;font-size:.62rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;margin-top:8px}
+  .sp-metrics{position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .sp-metrics div{border-left:1px solid rgba(255,255,255,.1);padding-left:12px}
+  .sp-metrics div:first-child{border-left:0;padding-left:0}
+  .sp-metrics span{display:block;font-size:.58rem;font-weight:800;letter-spacing:.15em;text-transform:uppercase;color:#7f9c9e}
+  .sp-metrics b{display:block;font-size:clamp(.94rem,1.5vw,1.12rem);letter-spacing:-.02em;margin-top:5px;color:#eaf6f5}
+  .sp-metrics b.ok{color:var(--aqua)}
+  .sp-foot{position:relative;display:flex;align-items:center;gap:8px;color:#7f9c9e;font-size:.72rem;line-height:1.4}
+  .sp-foot::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--aqua);flex:0 0 5px}
+  @media (max-width:900px){.power-grid{grid-template-columns:1fr}.power-visual{position:static;order:-1}}
+  @media (max-width:520px){.sp-metrics{grid-template-columns:1fr 1fr;row-gap:16px}.sp-metrics div:nth-child(3){border-left:0;padding-left:0}.status-panel{border-radius:24px}}
+
+  /* ---------- inside / viewer ---------- */
+  .inside{background:radial-gradient(1000px 640px at 78% 18%,#0f4145 0%,var(--deep) 58%);color:#f1fbfa;overflow:hidden}
+  .inside .section-head{margin-bottom:clamp(30px,5vw,52px)}
+  .inside-grid{display:grid;grid-template-columns:.8fr 1.2fr;gap:clamp(30px,5vw,64px);align-items:center}
+  .viewer-stage{position:relative;height:min(78vh,720px);min-height:520px;border-radius:30px;overflow:hidden;border:1px solid rgba(255,255,255,.14);background:
+      radial-gradient(80% 70% at 55% 36%,#123f43 0%,#07171a 72%);box-shadow:0 50px 90px -50px #000}
+  .viewer-stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+  .viewer-fallback{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.52;transition:opacity .5s ease}
+  .viewer-stage.is-ready .viewer-fallback{opacity:0}
+  .viewer-labels{position:absolute;inset:0;z-index:3;pointer-events:none;transition:opacity .25s linear}
+  .viewer-labels .label{background:rgba(5,15,18,.8)}
+  .viewer-labels.compact .label{padding:6px 9px;border-radius:9px;max-width:170px}
+  .viewer-labels.compact .label b{font-size:.72rem}
+  .viewer-labels.compact .label span{display:none}
+  .viewer-labels.compact .leader{stroke-width:1}
+  .viewer-loader{position:absolute;inset:0;z-index:4;display:grid;place-content:center;gap:14px;text-align:center;color:#a9c3c5;font-size:.85rem;transition:opacity .4s ease;background:rgba(4,15,18,.35)}
+  .viewer-loader::before{content:"";width:44px;height:44px;margin:0 auto;border-radius:50%;border:1px solid rgba(255,255,255,.2);border-top-color:var(--aqua);animation:spin 1s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .viewer-stage.is-ready .viewer-loader{opacity:0;pointer-events:none}
+  .viewer-stage.is-error .viewer-loader{opacity:1;background:rgba(4,15,18,.75)}
+  .viewer-stage.is-error .viewer-loader::before{display:none}
+  .viewer-caption{position:absolute;left:0;right:0;bottom:0;z-index:3;color:#c3d8d8;font-size:.76rem;line-height:1.4;pointer-events:none;text-shadow:0 1px 10px #000;padding:40px 18px 15px;background:linear-gradient(0deg,rgba(3,12,15,.8),rgba(3,12,15,0))}
+  .viewer-stage.is-ready .viewer-caption{color:#c9dddd}
+  .viewer-note{display:flex;gap:18px;flex-wrap:wrap;margin-top:22px;color:#87a4a6;font-size:.78rem}
+  .viewer-note span{display:flex;align-items:center;gap:7px}
+  .viewer-note span::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--aqua)}
+  .viewer-controls{margin-top:26px;padding:18px;border:1px solid rgba(255,255,255,.13);border-radius:20px;background:rgba(255,255,255,.035)}
+  .seg{display:flex;gap:4px;padding:4px;border-radius:999px;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.1);width:max-content;max-width:100%}
+  .seg button{min-height:38px;padding:0 15px;border:0;border-radius:999px;background:transparent;color:#b9cecf;font-size:.78rem;font-weight:800;cursor:pointer;transition:background .2s,color .2s}
+  .seg button.on{background:var(--aqua);color:#062022}
+  .range-row{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:13px;margin-top:17px;color:#9db6b8;font-size:.72rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+  .range-row input[type=range]{width:100%;accent-color:var(--aqua);cursor:ew-resize;height:24px}
+  .viewer-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+  .mini-btn{min-height:38px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,255,255,.2);background:transparent;color:#d7eae9;font-size:.76rem;font-weight:800;cursor:pointer;transition:background .2s,border-color .2s,color .2s}
+  .mini-btn:hover{border-color:rgba(255,255,255,.5);background:rgba(255,255,255,.06)}
+  .mini-btn.on{background:rgba(94,234,212,.16);border-color:var(--aqua);color:var(--aqua)}
+  @media (max-width:980px){.inside-grid{grid-template-columns:1fr}.viewer-stage{height:min(68vh,620px);min-height:470px;order:-1}.viewer-controls{max-width:none}}
+  @media (max-width:560px){.viewer-stage{height:58vh;min-height:390px;border-radius:22px}.seg{width:100%;justify-content:space-between}.seg button{flex:1;padding:0 8px;font-size:.72rem}.viewer-caption{font-size:.7rem;padding:34px 12px 12px}}
+
+  /* ---------- camera ---------- */
+  .camera{background:var(--paper)}
+  .camera-grid{display:grid;grid-template-columns:1.08fr .92fr;gap:clamp(30px,5vw,66px);align-items:center}
+  .camera-media{position:relative;border-radius:32px;overflow:hidden;background:#06171a;min-height:560px;border:1px solid rgba(7,26,30,.12);box-shadow:0 46px 80px -50px rgba(7,26,30,.6)}
+  .bank-scene{position:absolute;inset:0;width:100%;height:100%;display:block;transform:scale(1.02)}
+  .camera-media::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;background:repeating-linear-gradient(180deg,rgba(255,255,255,.028) 0 1px,transparent 1px 4px);opacity:.5;mix-blend-mode:screen}
+  .camera-media .tag{position:absolute;left:22px;top:22px;z-index:3;display:flex;align-items:center;gap:9px;padding:9px 13px;border-radius:999px;background:rgba(5,15,18,.62);border:1px solid rgba(255,255,255,.2);color:#d9f0ee;font-size:.68rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;backdrop-filter:blur(9px)}
+  .camera-media .tag i{width:6px;height:6px;border-radius:50%;background:#ff5b36;box-shadow:0 0 0 4px rgba(255,91,54,.16);animation:rec 2.2s ease-in-out infinite}
+  @keyframes rec{0%,100%{opacity:1}50%{opacity:.35}}
+  .cam-hud{position:absolute;left:20px;right:20px;bottom:20px;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:16px;background:rgba(4,15,18,.72);border:1px solid rgba(255,255,255,.16);border-radius:18px;padding:14px 16px;color:#f0fbfa;backdrop-filter:blur(14px);box-shadow:0 24px 50px -26px #000}
+  .cam-hud b{display:block;font-size:.95rem;letter-spacing:-.015em}
+  .cam-hud span{display:block;color:#9db4b6;font-size:.72rem;letter-spacing:.04em;margin-top:3px}
+  .cam-score{flex:0 0 auto;min-width:58px;text-align:center;padding:8px 10px;border-radius:12px;background:rgba(94,234,212,.12);border:1px solid rgba(94,234,212,.35);color:var(--aqua);font-size:1rem;font-weight:800;letter-spacing:-.02em}
+  .detect{animation:detect 3.2s ease-in-out infinite}
+  @keyframes detect{0%,100%{opacity:.4}50%{opacity:1}}
+  .cam-label{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10px;letter-spacing:.16em;fill:#5eead4}
+  .camera-copy .lede{margin-top:20px}
+  .feature-lines{margin-top:36px;border-top:1px solid var(--line)}
+  .feature-line{display:grid;grid-template-columns:40px 1fr;gap:16px;padding:20px 0;border-bottom:1px solid var(--line)}
+  .feature-line .fi{width:38px;height:38px;border-radius:12px;background:rgba(15,118,110,.1);display:grid;place-items:center;color:var(--teal)}
+  .feature-line h3{font-size:1rem;margin:1px 0 5px;letter-spacing:-.01em}
+  .feature-line p{color:var(--muted);font-size:.9rem;line-height:1.5;max-width:360px}
+  @media (max-width:900px){.camera-grid{grid-template-columns:1fr}.camera-media{min-height:480px;order:-1}}
+  @media (max-width:520px){.camera-media{min-height:380px;border-radius:24px}.camera-media .tag{left:12px;top:12px;font-size:.6rem}.cam-hud{left:12px;right:12px;bottom:12px;padding:12px 13px}.cam-hud b{font-size:.88rem}.cam-hud span{font-size:.68rem}}
+
+  /* ---------- app ---------- */
+  .app{background:linear-gradient(180deg,var(--paper) 0%,var(--paper2) 100%)}
+  .app-grid{display:grid;grid-template-columns:.96fr 1.04fr;gap:clamp(30px,6vw,80px);align-items:center}
+  .phone-wrap{position:relative;display:flex;justify-content:center}
+  .phone-wrap::before{content:"";position:absolute;inset:8% 12%;background:radial-gradient(circle at 50% 40%,rgba(20,184,166,.3),transparent 64%);filter:blur(28px);z-index:0}
+  .phone{position:relative;z-index:1;width:min(350px,82vw);border-radius:48px;background:#0a0f11;padding:11px;border:1px solid rgba(7,26,30,.32);box-shadow:0 50px 90px -44px rgba(7,26,30,.6),inset 0 0 0 1px rgba(255,255,255,.08)}
+  .phone .screen{border-radius:38px;overflow:hidden;background:#071a1e;position:relative}
+  .phone .screen img{width:100%;height:auto;display:block}
+  .phone .notch{position:absolute;top:9px;left:50%;transform:translateX(-50%);width:88px;height:22px;border-radius:999px;background:#071113;z-index:2}
+  .app-copy .lede{margin-top:20px}
+  .lang-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px}
+  .lang-chips span{background:rgba(255,255,255,.6);border:1px solid rgba(7,26,30,.14);border-radius:999px;padding:8px 13px;font-weight:800;font-size:.78rem;color:#264446}
+  .lang-chips span em{font-style:normal;color:var(--teal);margin-left:5px;font-weight:700}
+  .app-notes{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:36px;border-top:1px solid var(--line);padding-top:24px}
+  .app-note b{display:block;font-size:.9rem;letter-spacing:-.01em}
+  .app-note p{color:var(--muted);font-size:.85rem;line-height:1.5;margin-top:5px}
+  @media (max-width:900px){.app-grid{grid-template-columns:1fr}.app-copy{order:-1}.phone{width:min(320px,78vw)}}
+  @media (max-width:520px){.app-notes{grid-template-columns:1fr}}
+
+  /* ---------- connect ---------- */
+  .connect{background:radial-gradient(900px 600px at 12% 0%,#0f3f42 0%,var(--deep) 58%);color:#f2fbfa}
+  .plans{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:50px}
+  .plan{position:relative;border-radius:28px;padding:clamp(26px,3.4vw,40px);border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.035);display:flex;flex-direction:column;min-height:100%}
+  .plan.pro{background:linear-gradient(160deg,rgba(15,118,110,.72),rgba(8,40,42,.86));border-color:rgba(94,234,212,.35);box-shadow:0 40px 80px -50px #000}
+  .plan .badge{position:absolute;top:-13px;left:28px;background:var(--orange);color:#fff;font-size:.62rem;font-weight:800;letter-spacing:.13em;text-transform:uppercase;padding:7px 12px;border-radius:999px}
+  .plan h3{font-size:clamp(1.55rem,2.6vw,2.1rem);letter-spacing:-.04em;margin-top:6px}
+  .plan .plan-sub{color:#a7c0c1;font-size:.9rem;margin-top:8px;min-height:44px}
+  .plan.pro .plan-sub{color:#d0e9e6}
+  .plan ul{list-style:none;margin:24px 0 30px;padding:0;display:grid;gap:12px}
+  .plan li{display:flex;gap:11px;font-size:.9rem;line-height:1.45;color:#c8dcdc}
+  .plan li::before{content:"";flex:0 0 17px;width:17px;height:17px;margin-top:2px;border-radius:50%;background:rgba(94,234,212,.14) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235eead4' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 13l4 4L19 7'/%3E%3C/svg%3E") center/11px no-repeat}
+  .plan .btn{margin-top:auto;width:100%}
+  @media (max-width:820px){.plans{grid-template-columns:1fr}}
+
+  /* ---------- specs ---------- */
+  .specs{background:var(--paper)}
+  .spec-grid{display:grid;grid-template-columns:1fr 1fr;column-gap:clamp(30px,6vw,80px);border-top:1px solid var(--line);margin-top:48px}
+  .spec{padding:26px 0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:150px 1fr;gap:20px;align-items:start}
+  .spec dt{font-size:.66rem;font-weight:800;letter-spacing:.17em;text-transform:uppercase;color:var(--teal);padding-top:4px}
+  .spec dd{margin:0;font-size:.94rem;line-height:1.55;color:#294446}
+  @media (max-width:920px){.spec-grid{grid-template-columns:1fr}}
+  @media (max-width:520px){.spec{grid-template-columns:1fr;gap:7px}.spec dt{padding-top:0}}
+
+  /* ---------- faq ---------- */
+  .faq{background:var(--paper2)}
+  .acc{margin-top:40px;border-top:1px solid var(--line)}
+  .acc-item{border-bottom:1px solid var(--line)}
+  .acc-trigger{width:100%;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:22px 0;border:0;background:transparent;text-align:left;font-weight:800;font-size:clamp(1rem,1.6vw,1.15rem);letter-spacing:-.02em;cursor:pointer}
+  .acc-trigger .plus{flex:0 0 30px;width:30px;height:30px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;position:relative;transition:background .25s,border-color .25s,transform .25s}
+  .acc-trigger .plus::before,.acc-trigger .plus::after{content:"";position:absolute;background:var(--teal);width:11px;height:1.5px;transition:transform .25s var(--ease)}
+  .acc-trigger .plus::after{transform:rotate(90deg)}
+  .acc-item.open .acc-trigger .plus{background:rgba(15,118,110,.08);border-color:rgba(15,118,110,.35)}
+  .acc-item.open .acc-trigger .plus::after{transform:rotate(0)}
+  .acc-panel{display:grid;grid-template-rows:0fr;transition:grid-template-rows .35s var(--ease)}
+  .acc-panel>div{overflow:hidden}
+  .acc-panel p{color:var(--muted);line-height:1.6;max-width:780px;padding:0 48px 24px 0;font-size:.96rem}
+  .acc-item.open .acc-panel{grid-template-rows:1fr}
+
+  /* ---------- showcase film ---------- */
+  .showcase{background:radial-gradient(1000px 640px at 72% 0%,#0f4a4a 0%,#04171b 62%);color:#eaf7f6}
+  .showcase-frame{margin:0;border-radius:30px;overflow:hidden;border:1px solid rgba(255,255,255,.14);background:#000;box-shadow:0 54px 90px -50px #000}
+  .showcase-video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#000}
+  @media (max-width:560px){.showcase-frame{border-radius:22px}}
+
+  /* ---------- waitlist ---------- */
+  .waitlist{background:radial-gradient(900px 620px at 50% -10%,#145658 0%,var(--deep) 60%);color:#f2fbfa;padding:clamp(70px,9vw,120px) 0}
+  .wait-panel{position:relative;overflow:hidden;border-radius:36px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.035);padding:clamp(30px,5vw,62px);display:grid;grid-template-columns:1fr .92fr;gap:clamp(28px,5vw,70px);align-items:center}
+  .wait-panel::after{content:"";position:absolute;width:420px;height:420px;right:-160px;top:-170px;border-radius:50%;background:radial-gradient(circle,rgba(94,234,212,.18),transparent 65%);pointer-events:none}
+  .wait-copy h2{font-size:clamp(2.3rem,4.8vw,4rem);margin-top:16px}
+  .wait-copy .lede{margin-top:18px;max-width:460px}
+  .wait-form{display:grid;gap:10px;position:relative;z-index:1}
+  .field{display:grid;gap:6px}
+  .field label{font-size:.66rem;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:#9bb5b7}
+  .field input,.field select{min-height:50px;width:100%;border-radius:14px;border:1px solid rgba(255,255,255,.2);background:rgba(0,0,0,.22);color:#fff;padding:0 15px;font-size:.94rem;transition:border-color .2s,background .2s}
+  .field input::placeholder{color:#7c9698}
+  .field input:focus,.field select:focus{outline:none;border-color:var(--aqua);background:rgba(0,0,0,.32)}
+  .field select option{color:#0f272e}
+  .wait-form .btn{width:100%;margin-top:4px}
+  .form-note{min-height:20px;font-size:.8rem;color:#9bb5b7;margin-top:2px}
+  .form-note.ok{color:var(--aqua)}
+  .form-note.err{color:#ffb28f}
+  .wa-link{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:46px;border-radius:14px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.04);color:#d9efed;font-size:.82rem;font-weight:700;transition:border-color .2s,background .2s,color .2s}
+  .wa-link svg{width:17px;height:17px;flex:0 0 17px;fill:currentColor}
+  .wa-link:hover{border-color:rgba(94,234,212,.6);background:rgba(94,234,212,.08);color:#fff}
+  @media (max-width:860px){.wait-panel{grid-template-columns:1fr;padding:28px 22px 26px;border-radius:26px}.wait-copy h2{font-size:clamp(2rem,8vw,2.8rem)}}
+  @media (max-width:400px){.wa-link{font-size:.78rem}}
+
+  /* ---------- footer ---------- */
+  footer{background:var(--deep);color:#8fa7aa;padding:54px 0 64px;font-size:.84rem}
+  .foot-top{display:flex;justify-content:space-between;gap:36px;flex-wrap:wrap;padding-bottom:34px;border-bottom:1px solid rgba(255,255,255,.11)}
+  .foot-brand{display:flex;align-items:flex-start;gap:14px;max-width:380px}
+  .foot-brand img{width:42px;height:42px;border-radius:11px}
+  .foot-brand b{display:block;color:#eef8f7;font-size:1rem;letter-spacing:-.02em}
+  .foot-brand p{margin-top:6px;line-height:1.5;color:#89a1a3;font-size:.82rem}
+  .foot-links{display:flex;gap:28px;flex-wrap:wrap;font-weight:700;color:#c5d8d8}
+  .foot-links a:hover{color:#fff}
+  .foot-bottom{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;padding-top:22px;font-size:.76rem;color:#728c8e}
+  @media (max-width:640px){.foot-links{gap:16px}}
+</style>
+</head>
+<body>
+
+<nav class="nav" id="nav" aria-label="Primary">
+  <div class="nav-in">
+    <a class="brand" href="#top" aria-label="ELLA Pond home">
+      <img src="assets/logo-mark.svg" alt="">
+      <span>ELLA Pond<small>ELECTRONIC LIFEGUARD</small></span>
+    </a>
+    <div class="nav-links">
+      <a href="#tour">Product</a>
+      <a href="#power">Backup air</a>
+      <a href="#camera">Camera</a>
+      <a href="#app">App</a>
+      <a href="#connect">Lite &amp; Pro</a>
+      <a href="#specs">Specs</a>
+    </div>
+    <a class="btn btn-warm nav-cta" href="#waitlist">Join the waitlist</a>
+    <button class="menu-btn" id="menuBtn" aria-label="Open menu" aria-expanded="false" aria-controls="mobileMenu"><span></span></button>
+  </div>
+</nav>
+
+<div class="mobile-menu" id="mobileMenu" aria-hidden="true">
+  <div class="menu-top">
+    <a class="brand" href="#top"><img src="assets/logo-mark.svg" alt=""><span>ELLA Pond<small>ELECTRONIC LIFEGUARD</small></span></a>
+    <button class="menu-close" id="menuClose" aria-label="Close menu">✕</button>
+  </div>
+  <nav aria-label="Mobile">
+    <a href="#tour">The product</a>
+    <a href="#power">Backup air</a>
+    <a href="#camera">Camera AI</a>
+    <a href="#app">The app</a>
+    <a href="#connect">Lite &amp; Pro</a>
+    <a href="#specs">Specs</a>
+    <a href="#faq">FAQ</a>
+  </nav>
+  <div class="menu-foot">
+    <a class="btn btn-warm" href="#waitlist">Join the waitlist</a>
+    <p>ELLA dey watch — so your fish no go die.<br>Lagos · Nigeria</p>
+  </div>
+</div>
+
+<header class="hero" id="top">
+  <div class="wrap">
+    <div class="hero-grid">
+      <div>
+        <p class="eyebrow on-dark">Electronic Lifeguard for Lakes &amp; Aquaculture</p>
+        <h1>Your fish,<br><span class="grad">safe</span> all night.</h1>
+        <p class="lede on-dark">When NEPA cuts, ELLA starts backup air, watches the bank with AI eyes, and calls your phone — in five languages, with or without internet.</p>
+        <div class="hero-ctas">
+          <a class="btn btn-warm" href="#tour">Explore the product</a>
+          <a class="btn btn-ghost" href="#waitlist">Join the waitlist</a>
+          <a class="btn btn-ghost" href="#showcase">Watch the 35s film</a>
+        </div>
+      </div>
+      <aside class="hero-aside" aria-label="ELLA Pond at a glance">
+        <div><b>Built for catfish &amp; tilapia</b><span>Comfort ranges and feeding expectations switch with your stock.</span></div>
+        <div><b>No internet? Still safe.</b><span>Backup air, sensing and camera run on the hub itself.</span></div>
+        <div><b>Made for Nigerian farms</b><span>Own Wi-Fi at the pond, or 4G for ponds far from the house.</span></div>
+      </aside>
+    </div>
+    <div class="hero-foot">
+      <span class="cue"><span class="cue-line" aria-hidden="true"></span> Scroll to disassemble</span>
+      <span>ELLA-1 · Pebble hub + pond pod</span>
+    </div>
+  </div>
+</header>
+
+<section class="film" id="tour" aria-label="ELLA Pond 3D film — scroll to explore">
+  <div class="film-pin">
+    <img class="poster" id="stagePoster" src="assets/01_opaque_hero.png" alt="ELLA Pond hub unit and sensor pod">
+    <canvas id="modelCanvas" role="img" aria-label="3D model of ELLA Pond hub and sensor pod"></canvas>
+    <div class="top-scrim" aria-hidden="true"></div>
+    <div class="scrim" aria-hidden="true"></div>
+    <div class="film-chapter" id="filmChapter"><b>01</b> MEET ELLA</div>
+    <span class="chip" id="stageHint">Scroll to disassemble</span>
+    <div class="film-progress" aria-hidden="true"><i id="filmProg"></i></div>
+    <div class="loadbar" id="loadbar" aria-hidden="true"><i id="loadFill"></i></div>
+
+    <div class="cap" data-cap="0"><span class="cap-num">01 / 05 · THE WATCHMAN</span><h3>Meet ELLA Pond</h3><p>The electronic lifeguard for lakes and aquaculture. It watches all night, so you can sleep.</p></div>
+    <div class="cap" data-cap="1"><span class="cap-num">02 / 05 · THE SHELL</span><h3>The shell comes off</h3><p>One sealed pebble hub, no exposed wiring on the bank. Lift the cover and the whole control tray comes with it.</p></div>
+    <div class="cap" data-cap="2"><span class="cap-num">03 / 05 · THE BRAIN</span><h3>Inside, it thinks</h3><p>Camera, 4G radio, battery pack and pump control. Every part has a job — and the pod cable stays connected.</p></div>
+    <div class="cap" data-cap="3"><span class="cap-num">04 / 05 · THE POD</span><h3>Eyes under the water</h3><p>Temperature, water level and feeding sound, sealed inside the pond pipe. The pod talks back through one waterproof cable.</p></div>
+    <div class="cap" data-cap="4"><span class="cap-num">05 / 05 · ON WATCH</span><h3>Back together. On watch.</h3><p>ELLA dey watch — so your fish no go die.</p></div>
+  </div>
+</section>
+
+<div class="stats">
+  <div class="wrap">
+    <div class="stats-grid">
+      <div class="stat reveal"><b>24/7</b><span>Camera, water, power and pond bank — watched continuously.</span></div>
+      <div class="stat reveal" style="--i:1"><b><span data-count="3">3</span><small>min</small></b><span>From power cut to backup air, automatically.</span></div>
+      <div class="stat reveal" style="--i:2"><b><span data-count="5">5</span><small>languages</small></b><span>English · Pidgin · Hausa · Yorùbá · Igbo.</span></div>
+      <div class="stat reveal" style="--i:3"><b><span data-count="0">0</span><small>internet</small></b><span>Needed for the safety systems to keep working.</span></div>
+    </div>
+  </div>
+</div>
+
+<section class="showcase section" id="showcase">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div>
+        <p class="eyebrow on-dark">The film</p>
+        <h2>ELLA Pond in 35 seconds.</h2>
+      </div>
+      <p class="lede on-dark">Backup air, the control tray, the pond pod and the night camera — one short film you can send to a farm, a dealer or an investor.</p>
+    </div>
+    <figure class="showcase-frame reveal reveal-media">
+      <video class="showcase-video" controls playsinline preload="metadata" poster="assets/film-poster.jpg">
+        <source src="assets/ella-pond-showcase.mp4" type="video/mp4">
+        Your browser cannot play this video. <a href="assets/ella-pond-showcase.mp4">Download it instead.</a>
+      </video>
+    </figure>
+  </div>
+</section>
+
+<section class="power section" id="power">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div>
+        <p class="eyebrow">01 — Power cut</p>
+        <h2>At 2 a.m., the pump stops.<br>ELLA starts.</h2>
+      </div>
+      <p class="lede">Most pond losses do not happen in the afternoon. They happen at night, when power cuts, the pump stops and oxygen crashes — hours before anyone notices.</p>
+    </div>
+
+    <div class="power-grid">
+      <div class="power-copy reveal reveal-left">
+        <p class="lede">A clamp on the pump cable feels the current stop. Three minutes later — long enough to ride out a flicker — ELLA switches your backup air pump on and keeps it running on battery.</p>
+        <div class="steps stagger">
+          <div class="step-row"><span class="num">01 · NOTICE</span><div><h3>Power cut, detected in seconds</h3><p>No guesswork. The clamp knows the difference between a power cut, a tripped breaker and a dead pump.</p></div></div>
+          <div class="step-row"><span class="num">02 · ACT</span><div><h3>Backup air starts itself</h3><p>ELLA switches your air pump over after three minutes without power. Your fish keep breathing while you sleep.</p></div></div>
+          <div class="step-row"><span class="num">03 · TELL</span><div><h3>You wake up informed</h3><p>An alert reaches your phone with the time, the duration and a camera photo if something moved at the bank.</p></div></div>
+        </div>
+      </div>
+
+      <figure class="power-visual reveal reveal-right">
+        <div class="status-panel" role="img" aria-label="ELLA Pond status at 2:14 a.m.: power cut detected, backup air running on battery at 82 percent">
+          <div class="sp-top">
+            <span class="sp-live"><i></i> ELLA Pond · Pond 01</span>
+            <span>02:14</span>
+          </div>
+          <div class="sp-main">
+            <span class="sp-kicker">Power cut · 02:11</span>
+            <strong>Backup air<br>is running.</strong>
+            <p>Your pump lost power. ELLA switched the air pump on and is carrying it on battery.</p>
+          </div>
+          <div class="sp-chart" aria-hidden="true">
+            <svg viewBox="0 0 520 118" preserveAspectRatio="none">
+              <path class="sp-grid-line" d="M0 26H520M0 58H520M0 90H520"/>
+              <path class="sp-mains" d="M0 30H252L258 86H520"/>
+              <path class="sp-air" d="M0 104H240C252 104 254 96 260 72L266 44H520"/>
+              <circle class="sp-cut" cx="257" cy="86" r="4.5"/>
+            </svg>
+            <div class="sp-axis"><span>02:00</span><span>02:11 · cut</span><span>02:20</span></div>
+          </div>
+          <div class="sp-metrics">
+            <div><span>Battery</span><b>82%</b></div>
+            <div><span>Water</span><b>26.4°C</b></div>
+            <div><span>Oxygen</span><b>6.4 mg/L</b></div>
+            <div><span>Air pump</span><b class="ok">ON</b></div>
+          </div>
+          <div class="sp-foot">Saved offline · syncs when the network returns</div>
+        </div>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="inside section" id="inside">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div>
+        <p class="eyebrow on-dark">02 — Anatomy</p>
+        <h2>Open it up.<br>Every part earns its place.</h2>
+      </div>
+      <p class="lede on-dark">Not a black box. Under the shell sits one serviceable control tray — camera, radio, battery and pump switch — with the sensor cable still feeding the pond pod. Drag it, open it, look inside.</p>
+    </div>
+
+    <div class="inside-grid">
+      <div class="inside-copy reveal reveal-left">
+        <p class="lede on-dark">A sealed weatherproof hub on the bank. A sensor pod in the water. One cable between them — and nothing you have to open in the rain.</p>
+        <div class="viewer-note">
+          <span>Real CAD assembly</span>
+          <span>184 × 160 × 56 mm</span>
+          <span>4 serviceable layers</span>
+        </div>
+        <div class="viewer-controls">
+          <div class="seg" role="group" aria-label="Explode position">
+            <button type="button" data-explode="0" class="on">Assembled</button>
+            <button type="button" data-explode="0.55">Inside</button>
+            <button type="button" data-explode="1">Exploded</button>
+          </div>
+          <div class="range-row">
+            <span>Explode</span>
+            <input id="explodeRange" type="range" min="0" max="100" value="0" aria-label="Explode the ELLA Pond assembly">
+            <span>100%</span>
+          </div>
+          <div class="viewer-actions">
+            <button class="mini-btn" id="xrayBtn" type="button" aria-pressed="false">X-ray shell</button>
+            <span class="mini-btn" style="border-color:transparent;color:#7f9b9d;padding-left:0">Drag to orbit · pinch to zoom</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="viewer-stage reveal reveal-media" id="viewerStage">
+        <img class="viewer-fallback" src="assets/02_xray_inside.png" alt="X-ray view of the ELLA Pond hub showing its control tray">
+        <div class="viewer-loader">Loading the real assembly…</div>
+        <canvas id="insideCanvas" role="img" aria-label="Interactive 3D cutaway of ELLA Pond with its control tray and sensor pod"></canvas>
+        <div class="viewer-labels labels" id="viewerLabels"></div>
+        <div class="viewer-caption" id="viewerCaption">Drag to orbit · tap a part to inspect.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="camera section" id="camera">
+  <div class="wrap">
+    <div class="camera-grid">
+      <div class="camera-media reveal reveal-left">
+        <svg class="bank-scene" viewBox="0 0 900 700" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Night camera view over a pond bank, with a heron detected at the water's edge">
+          <defs>
+            <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#0a262b"/><stop offset=".55" stop-color="#0c3539"/><stop offset="1" stop-color="#114747"/>
+            </linearGradient>
+            <linearGradient id="waterGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#0f3d40"/><stop offset=".55" stop-color="#092b30"/><stop offset="1" stop-color="#041114"/>
+            </linearGradient>
+            <radialGradient id="moonGlow">
+              <stop offset="0" stop-color="#fff6df" stop-opacity=".95"/>
+              <stop offset=".28" stop-color="#d9f2e8" stop-opacity=".28"/>
+              <stop offset="1" stop-color="#d9f2e8" stop-opacity="0"/>
+            </radialGradient>
+            <radialGradient id="vignette" cx=".5" cy=".45" r=".78">
+              <stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".58"/>
+            </radialGradient>
+            <linearGradient id="mist" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#8fe7da" stop-opacity="0"/><stop offset="1" stop-color="#8fe7da" stop-opacity=".07"/>
+            </linearGradient>
+          </defs>
+          <rect width="900" height="700" fill="url(#skyGrad)"/>
+          <circle cx="706" cy="146" r="150" fill="url(#moonGlow)"/>
+          <circle cx="706" cy="146" r="27" fill="#f5edd8" opacity=".9"/>
+          <g fill="#c8ede4" opacity=".4">
+            <circle cx="130" cy="120" r="1.4"/><circle cx="220" cy="88" r="1"/><circle cx="330" cy="150" r="1.2"/>
+            <circle cx="440" cy="80" r="1"/><circle cx="512" cy="170" r="1.3"/><circle cx="610" cy="72" r="1"/>
+            <circle cx="790" cy="230" r="1.2"/><circle cx="840" cy="120" r="1"/>
+          </g>
+          <path d="M0 402 Q70 378 138 396 T278 388 T430 400 T580 384 T726 398 T900 382 V440 H0Z" fill="#082326"/>
+          <g fill="#071f22" opacity=".85">
+            <path d="M0 412c34-8 42-28 60-28s22 18 44 18 28-16 48-16 26 14 48 14 30-18 52-18 24 16 46 16 30-14 52-14 28 16 48 16V440H0Z"/>
+          </g>
+          <rect y="426" width="900" height="214" fill="url(#waterGrad)"/>
+          <rect y="426" width="900" height="90" fill="url(#mist)"/>
+          <g stroke="#6fe4d2" stroke-linecap="round" opacity=".16">
+            <path d="M110 470h118M300 492h76M600 462h132M430 520h150M180 548h84M700 574h96" stroke-width="2"/>
+            <path d="M760 450h58M90 512h56M520 552h44" stroke-width="1.4"/>
+          </g>
+          <g fill="none" stroke="#03110f" stroke-linecap="round">
+            <path d="M52 700C64 610 44 548 74 466" stroke-width="4"/>
+            <path d="M88 700C96 616 82 560 112 500" stroke-width="3"/>
+            <path d="M126 700C130 626 120 578 146 534" stroke-width="2.6"/>
+            <path d="M74 466l-16-38M112 500l14-34M146 534l-12-26" stroke-width="2.6"/>
+            <path d="M848 700C836 612 856 548 826 470" stroke-width="4"/>
+            <path d="M812 700C804 618 818 562 788 498" stroke-width="3"/>
+            <path d="M826 470l16-38M788 498l-12-30" stroke-width="2.6"/>
+          </g>
+          <g fill="#03110f">
+            <ellipse cx="57" cy="424" rx="5" ry="17" transform="rotate(-12 57 424)"/>
+            <ellipse cx="842" cy="428" rx="5" ry="18" transform="rotate(11 842 428)"/>
+          </g>
+          <path d="M0 620 Q170 588 350 610 T720 600 T900 616 V700 H0Z" fill="#031012"/>
+          <g>
+            <ellipse cx="575" cy="506" rx="53" ry="30" fill="#041214" transform="rotate(-6 575 506)"/>
+            <path d="M612 492L662 510L610 519Z" fill="#041214"/>
+            <path d="M552 494C546 458 548 430 526 410" stroke="#041214" stroke-width="13" fill="none" stroke-linecap="round"/>
+            <circle cx="524" cy="408" r="12" fill="#041214"/>
+            <path d="M514 404L470 391L516 417Z" fill="#041214"/>
+            <path d="M518 398L533 383" stroke="#041214" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="520" cy="405" r="1.7" fill="#7ce3d3" opacity=".72"/>
+            <path d="M556 530L548 604M584 532L592 604" stroke="#041214" stroke-width="4.5" stroke-linecap="round"/>
+            <path d="M540 608H560M582 608H602" stroke="#041214" stroke-width="4" stroke-linecap="round"/>
+            <ellipse cx="566" cy="616" rx="44" ry="6" fill="#0b2b2d" opacity=".55"/>
+          </g>
+          <g class="detect" fill="none" stroke="#5eead4" stroke-width="2">
+            <path d="M474 400V376H500M628 376H654V400M474 592V616H500M628 616H654V592"/>
+          </g>
+          <text class="cam-label" x="474" y="366">HERON · 04:12</text>
+          <rect width="900" height="700" fill="url(#vignette)"/>
+        </svg>
+        <span class="tag"><i></i> CAM 01 · NIGHT</span>
+        <div class="cam-hud">
+          <div><b>Heron detected</b><span>04:12 · snapshot saved on device</span></div>
+          <span class="cam-score">94%</span>
+        </div>
+      </div>
+
+      <div class="camera-copy reveal reveal-right">
+        <p class="eyebrow">03 — Eyes on the bank</p>
+        <h2 style="margin-top:16px">It sees them before they reach the fish.</h2>
+        <p class="lede">A camera in the hub watches the pond bank day and night. On-device AI tells a heron from a thief, and saves the picture even when the network is down.</p>
+        <div class="feature-lines">
+          <div class="feature-line">
+            <span class="fi" aria-hidden="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="7" width="18" height="13" rx="2.5"/><circle cx="12" cy="13.5" r="3.4"/><path d="M8.5 7L10 4h4l1.5 3" stroke-linejoin="round"/></svg></span>
+            <div><h3>Night flash, colour by morning</h3><p>Predator and intruder snapshots are saved on the device, with or without a connection.</p></div>
+          </div>
+          <div class="feature-line">
+            <span class="fi" aria-hidden="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1" stroke-linecap="round"/><circle cx="12" cy="12" r="3.6"/></svg></span>
+            <div><h3>On-device intelligence</h3><p>No cloud round-trip. Bird, dog, goat or human — the hub decides at the pond, in the moment.</p></div>
+          </div>
+          <div class="feature-line">
+            <span class="fi" aria-hidden="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 7.5A10.5 10.5 0 0120 7.5M7 11a7 7 0 0110 0M10 14.5a3 3 0 014 0" stroke-linecap="round"/><circle cx="12" cy="18" r="1.2" fill="currentColor" stroke="none"/></svg></span>
+            <div><h3>Water intelligence too</h3><p>Green algae, muddy water and surface foam are spotted from colour and texture — offline.</p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="app section" id="app">
+  <div class="wrap">
+    <div class="app-grid">
+      <div class="app-copy reveal reveal-left">
+        <p class="eyebrow">04 — In your pocket</p>
+        <h2 style="margin-top:16px">The pond report, in plain language.</h2>
+        <p class="lede">Open the app and see comfort at a glance: warmth, level, fish activity and power — plus a six-hour outlook and what to do next. Tap Speak and ELLA reads it aloud.</p>
+        <div class="lang-chips" aria-label="Supported languages">
+          <span>English <em>Good morning</em></span>
+          <span>Pidgin <em>How you dey</em></span>
+          <span>Hausa <em>Barka da safiya</em></span>
+          <span>Yorùbá <em>Ẹ káàrọ̀</em></span>
+          <span>Igbo <em>Ụtụtụ ọma</em></span>
+        </div>
+        <div class="app-notes">
+          <div class="app-note"><b>Works at the pond with no internet</b><p>ELLA broadcasts its own Wi-Fi. Connect and everything is live.</p></div>
+          <div class="app-note"><b>From home too</b><p>Join house Wi-Fi on Lite, or use built-in 4G on Pro for ponds beyond the router.</p></div>
+        </div>
+      </div>
+      <div class="phone-wrap reveal reveal-right">
+        <div class="phone">
+          <div class="screen">
+            <span class="notch" aria-hidden="true"></span>
+            <img src="assets/app-pond.jpg" alt="ELLA Pond app showing pond health, comfort score and fish activity" width="700" height="900" loading="lazy">
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="connect section" id="connect">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div>
+        <p class="eyebrow on-dark">05 — Connection</p>
+        <h2>Lite or Pro.<br>Same guard.</h2>
+      </div>
+      <p class="lede on-dark">You do not need to mount Wi-Fi by the pond. ELLA is the Wi-Fi — and the safety systems keep working with no internet at all.</p>
+    </div>
+
+    <div class="plans">
+      <article class="plan reveal" style="--i:0">
+        <h3>ELLA Pond Lite</h3>
+        <p class="plan-sub">Wi-Fi only. For ponds within reach of the house.</p>
+        <ul>
+          <li>Broadcasts its own Wi-Fi at the pond — app works on site, offline</li>
+          <li>Joins farmhouse Wi-Fi when in range for alerts from anywhere</li>
+          <li>Backup air, water sensing and camera run on the device itself</li>
+          <li>Alerts and photos stored until you connect — no SIM, no airtime</li>
+        </ul>
+        <a class="btn btn-warm" href="#waitlist" data-plan="ELLA Pond Lite (Wi-Fi)">Join the Lite waitlist</a>
+      </article>
+
+      <article class="plan pro reveal" style="--i:1">
+        <span class="badge">For ponds far from the house</span>
+        <h3>ELLA Pond Pro</h3>
+        <p class="plan-sub">Built-in 4G. Same hub, same app, no house router.</p>
+        <ul>
+          <li>Everything in Lite, plus a 4G modem inside the unit</li>
+          <li>Live alerts and photos from anywhere with network coverage</li>
+          <li>No Wi-Fi mounting, no router range to worry about</li>
+          <li>Upgrade later by swapping the modem board — not the whole unit</li>
+        </ul>
+        <a class="btn btn-warm" href="#waitlist" data-plan="ELLA Pond Pro (4G)">Join the Pro waitlist</a>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="specs section" id="specs">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div>
+        <p class="eyebrow">06 — Tech specs</p>
+        <h2>Small box.<br>Long memory.</h2>
+      </div>
+      <p class="lede">A sealed hub on the bank, a pod in the water, and a phone app that speaks your language. Here is what is inside.</p>
+    </div>
+
+    <dl class="spec-grid">
+      <div class="spec reveal"><dt>Hub enclosure</dt><dd>184 × 160 × 56 mm weatherproof pebble hub with a 35° camera wedge, gasket seal and green / amber / red status lights.</dd></div>
+      <div class="spec reveal"><dt>Sensor pod</dt><dd>Sealed pod inside a protective pond pipe: water temperature, level float and feeding-sound listening.</dd></div>
+      <div class="spec reveal"><dt>Camera</dt><dd>Pond-bank camera with night flash. Predator and intruder snapshots are saved on the device.</dd></div>
+      <div class="spec reveal"><dt>Power sensing</dt><dd>Non-invasive clamp on the pump cable detects outage and pump failure. Backup air is switched on automatically.</dd></div>
+      <div class="spec reveal"><dt>Connectivity</dt><dd>Own Wi-Fi AP + farmhouse Wi-Fi station (Lite) · built-in 4G (Pro) · cloud relay for remote viewing.</dd></div>
+      <div class="spec reveal"><dt>App</dt><dd>Offline-first web app (PWA): English, Pidgin, Hausa, Yorùbá and Igbo, with spoken pond reports.</dd></div>
+      <div class="spec reveal"><dt>On-device AI</dt><dd>Pretrained predator / human detector plus water-colour AI for algae, muddy water and foam. No training needed.</dd></div>
+      <div class="spec reveal"><dt>Power &amp; data</dt><dd>Battery and solar options; low-battery survival mode protects alerts and backup air first. SD logging with store-and-forward sync.</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="faq section" id="faq">
+  <div class="wrap narrow">
+    <div class="reveal">
+      <p class="eyebrow">07 — Questions</p>
+      <h2 style="margin-top:16px">Everything farmers ask us.</h2>
+    </div>
+    <div class="acc reveal" id="acc">
+      <div class="acc-item">
+        <button class="acc-trigger" type="button" aria-expanded="false">Do I need to install Wi-Fi beside the pond?<span class="plus" aria-hidden="true"></span></button>
+        <div class="acc-panel"><div><p>No. ELLA broadcasts its own Wi-Fi at the pond — stand there, connect your phone, and the app is fully live with zero internet. If your farmhouse Wi-Fi reaches the pond, ELLA can join it so you also get alerts at home. Ponds far from the house use the 4G Pro model instead.</p></div></div>
+      </div>
+      <div class="acc-item">
+        <button class="acc-trigger" type="button" aria-expanded="false">What happens when there is no network at all?<span class="plus" aria-hidden="true"></span></button>
+        <div class="acc-panel"><div><p>Protection does not stop. Backup air, water monitoring and camera all run on the device itself. Alerts and photos are stored safely and sync automatically when a connection returns.</p></div></div>
+      </div>
+      <div class="acc-item">
+        <button class="acc-trigger" type="button" aria-expanded="false">Do I need SMS or airtime?<span class="plus" aria-hidden="true"></span></button>
+        <div class="acc-panel"><div><p>No SMS needed. Alerts arrive in the app and as phone notifications. The Lite model has no SIM and no monthly airtime at all. Pro uses a small data bundle only when it sends updates.</p></div></div>
+      </div>
+      <div class="acc-item">
+        <button class="acc-trigger" type="button" aria-expanded="false">Which fish is ELLA built for?<span class="plus" aria-hidden="true"></span></button>
+        <div class="acc-panel"><div><p>Catfish and tilapia. Temperature comfort ranges and feeding expectations switch between the two in the app — pick your stock and ELLA judges by the right numbers.</p></div></div>
+      </div>
+      <div class="acc-item">
+        <button class="acc-trigger" type="button" aria-expanded="false">Will it work during rainy season and harmattan?<span class="plus" aria-hidden="true"></span></button>
+        <div class="acc-panel"><div><p>The hub is a sealed weatherproof enclosure and the sensor pod sits protected inside the pond pipe. Rain noise is filtered out of the feeding-sound listening, so storms do not trigger false health alerts.</p></div></div>
+      </div>
+      <div class="acc-item">
+        <button class="acc-trigger" type="button" aria-expanded="false">Can I start with Lite and upgrade later?<span class="plus" aria-hidden="true"></span></button>
+        <div class="acc-panel"><div><p>Yes. Lite and Pro share the same hub, sensors and app. The 4G modem is a plug-in board — upgrade when your farm grows, without replacing the whole unit.</p></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="waitlist" id="waitlist">
+  <div class="wrap">
+    <div class="wait-panel reveal reveal-media">
+      <div class="wait-copy">
+        <p class="eyebrow on-dark">08 — Early access</p>
+        <h2>Be among the first farmers ELLA protects.</h2>
+        <p class="lede on-dark">Join the waitlist for launch pricing and pilot farms. We will only message you about ELLA Pond.</p>
+      </div>
+      <form id="waitForm" class="wait-form" novalidate>
+        <div class="field">
+          <label for="wfName">Your name</label>
+          <input id="wfName" name="name" type="text" placeholder="e.g. Ada Okeke" autocomplete="name" required>
+        </div>
+        <div class="field">
+          <label for="wfPhone">Phone / WhatsApp</label>
+          <input id="wfPhone" name="phone" type="tel" placeholder="0803 000 0000" autocomplete="tel" inputmode="tel" required>
+        </div>
+        <div class="field">
+          <label for="wfModel">Which ELLA?</label>
+          <select id="wfModel" name="model">
+            <option value="ELLA Pond Lite (Wi-Fi)">ELLA Pond Lite — Wi-Fi</option>
+            <option value="ELLA Pond Pro (4G)">ELLA Pond Pro — 4G</option>
+            <option value="Not sure yet">Not sure yet</option>
+          </select>
+        </div>
+        <button class="btn btn-warm" type="submit">Join the waitlist</button>
+        <p class="form-note" id="formNote" role="status" aria-live="polite">No spam. Launch updates only.</p>
+        <a class="wa-link" href="https://wa.me/2348135960962?text=Hello%20ELLA%20Pond%2C%20I%27d%20like%20to%20know%20more%20about%20protecting%20my%20pond." target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L0 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413z"/></svg>
+          Prefer WhatsApp? Message us directly
+        </a>
+      </form>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-top">
+      <div class="foot-brand">
+        <img src="assets/logo-mark.svg" alt="">
+        <div>
+          <b>ELLA Pond</b>
+          <p>Electronic Lifeguard for Lakes &amp; Aquaculture. Built for Nigerian fish farmers.</p>
+        </div>
+      </div>
+      <nav class="foot-links" aria-label="Footer">
+        <a href="#power">Backup air</a>
+        <a href="#inside">Inside</a>
+        <a href="#camera">Camera</a>
+        <a href="#app">App</a>
+        <a href="#showcase">Film</a>
+        <a href="#connect">Lite &amp; Pro</a>
+        <a href="#specs">Specs</a>
+        <a href="#faq">FAQ</a>
+        <a href="#waitlist">Waitlist</a>
+      </nav>
+    </div>
+    <div class="foot-bottom">
+      <span>© <span id="year">2026</span> ELLA Pond. All rights reserved.</span>
+      <span>Lagos · Nigeria · ellapond.com</span>
+    </div>
+  </div>
+</footer>
+
+<script type="importmap">
+{ "imports": {
+    "three": "https://unpkg.com/three@0.186.1/build/three.module.js",
+    "three/addons/": "https://unpkg.com/three@0.186.1/examples/jsm/"
+} }
+</script>
+<script type="module" src="assets/film.js"></script>
+<script type="module" src="assets/viewer.js"></script>
+<script type="module" src="assets/site.js"></script>
+</body>
+</html>

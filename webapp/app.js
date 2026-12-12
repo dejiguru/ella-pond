@@ -1303,7 +1303,7 @@
     try {
       if (!('Notification' in window) || Notification.permission !== 'granted') return;
       if (!document.hidden) return;
-      const n = new Notification(title, { body: body, icon: 'icon.svg', tag: 'aquaguard-alert' });
+      const n = new Notification(title, { body: body, icon: 'icon.svg', tag: 'ella-alert' });
       n.onclick = () => { window.focus(); n.close(); };
     } catch (_) {}
   }
@@ -1325,14 +1325,14 @@
     const mob = $('connectBtnMob');
     const setStatus = (btnTxt, badgeTxt) => {
       if (desk) desk.textContent = btnTxt;
-      if (mob) mob.textContent = btnTxt === 'Connect AquaGuard' ? 'Connect' : btnTxt;
+      if (mob) mob.textContent = btnTxt === 'Connect ELLA Pond' ? 'Connect' : btnTxt;
       if ($('liveBadgeDesk')) $('liveBadgeDesk').textContent = badgeTxt;
       if ($('liveBadgeMob')) $('liveBadgeMob').textContent = badgeTxt;
     };
     if (deviceTimer) {
       clearInterval(deviceTimer);
       deviceTimer = null;
-      setStatus('Connect AquaGuard', 'Demo Mode');
+      setStatus('Connect ELLA Pond', 'Demo Mode');
       isPlaying = true;
       return;
     }
@@ -1364,7 +1364,7 @@
         // Immediate alert snapshot pull when ESP32 spots animal/human movement!
         if (d.snapId !== undefined && d.snapId !== lastAlertSnapId && d.snapId > 0) {
           lastAlertSnapId = d.snapId;
-          showPhoneNotification('AquaGuard', pidgin ? 'Animal or person dey pond side! Check camera.' : 'Predator or visitor spotted at the pond! Check camera.');
+          showPhoneNotification('ELLA Pond', pidgin ? 'Animal or person dey pond side! Check camera.' : 'Predator or visitor spotted at the pond! Check camera.');
           fetchUnitPicture(true);
         } else if (d.camOk) {
           fetchUnitPicture(false);
@@ -1405,7 +1405,7 @@
             return;
           } catch (_) {}
         }
-        setStatus('Retry', cloudBase ? 'Join AquaGuard Wi-Fi or check cloud' : 'Join AquaGuard Wi-Fi');
+        setStatus('Retry', cloudBase ? 'Join ELLA Pond Wi-Fi or check cloud' : 'Join ELLA Pond Wi-Fi');
       }
     };
     poll();
@@ -1478,7 +1478,7 @@
           if (cloudBase) fetch(cloudBase + '/push/subscribe', { method: 'POST', body: JSON.stringify(sub) }).catch(() => {});
         }
       } catch (_) {}
-      showPhoneNotification('AquaGuard', pidgin ? 'Alert don on for dis phone!' : 'Phone alerts are on.');
+      showPhoneNotification('ELLA Pond', pidgin ? 'Alert don on for dis phone!' : 'Phone alerts are on.');
       refreshNotifyStatus();
     } catch (_) {}
   });

@@ -3,7 +3,7 @@ param(
   [string]$DataDir = (Join-Path $PSScriptRoot "relay-data")
 )
 
-# AquaGuard cloud relay — tiny single-file server (PowerShell, no dependencies).
+# ELLA Pond cloud relay — tiny single-file server (PowerShell, no dependencies).
 # Devices (firmware v2.2, AP+STA) POST telemetry/alerts here over house Wi-Fi;
 # the phone app reads /api, /history, /alert.jpg. Commands queued via POST /cmd
 # are returned to the device in the POST /ingest response body.
@@ -30,7 +30,7 @@ for ($p = $Port; $p -lt ($Port + 40); $p++) {
 if (-not $listener) { Write-Host "No free port near $Port." -ForegroundColor Red; exit 1 }
 
 Write-Host ""
-Write-Host "  AquaGuard cloud relay" -ForegroundColor Cyan
+Write-Host "  ELLA Pond cloud relay" -ForegroundColor Cyan
 Write-Host "  http://<this-machine-LAN-IP>:$Port/   (devices + phone app)" -ForegroundColor White
 Write-Host "  Data: $DataDir"
 if ($ntfyUrl) { Write-Host "  Push forwarding: $ntfyUrl" -ForegroundColor Green }
@@ -177,7 +177,7 @@ try {
       }
       elseif ($method -eq "GET" -and $path -eq "/") {
         $nHist = 0; $f = Join-Path $DataDir "history.jsonl"; if (Test-Path $f) { $nHist = ([System.IO.File]::ReadAllLines($f)).Count }
-        Send-Text $stream "200 OK" ("AquaGuard relay OK. Telemetry points stored: " + $nHist + "`nGET /api  ·  GET /history  ·  GET /alert.jpg  ·  POST /cmd {cmd}")
+        Send-Text $stream "200 OK" ("ELLA Pond relay OK. Telemetry points stored: " + $nHist + "`nGET /api  ·  GET /history  ·  GET /alert.jpg  ·  POST /cmd {cmd}")
       }
       else {
         Send-Text $stream "404 Not Found" "not found: $method $path"

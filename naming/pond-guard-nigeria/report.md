@@ -82,3 +82,14 @@ provisional until handles are confirmed. This is a pre-screen, not trademark cle
   software/services 42, retail/agritech 35) in Nigeria (and WIPO if exporting).
 - Register the .com + handles (Instagram/TikTok — verify by eye first) on the same day.
 - Sit with the top 2–3 for 24 hours and say them out loud to a farmer friend: the radio test with a real human beats any scorecard.
+
+## Decision (2026-12-12, founder)
+
+Native-language-rooted finalists removed at founder request. Founder proposed
+**ELLA** with a related acronym. Chosen: **ELLA Pond — Electronic Lifeguard for
+Lakes & Aquaculture**. Verified free at decision time: ellapond.com and
+ellapond.io (ella.com taken). Tagline direction: "ELLA dey watch — so your fish
+no go die." Product renamed across firmware (topics `ella/ella_pond_01/...`,
+AP `ELLA-Pond1`), web app, relay, docs, and deck files in the same commit.
+Pending from vetting above still applies: verify Instagram/TikTok handles,
+.com.ng availability, and trademark classes 9/38/42 with an agent before filing.

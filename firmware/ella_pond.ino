@@ -1,6 +1,6 @@
 /*
  * =========================================================================
- *  AQUAGUARD NG-1 ("THE PEBBLE") — Field-Hardened Dual-Core Firmware v2.0
+ *  ELLA POND NG-1 ("THE PEBBLE") — Field-Hardened Dual-Core Firmware v2.0
  *  Target MCU:  ESP32-S3 N16R8 CAM (OV3660/OV2640, 16MB Flash, 8MB PSRAM)
  *  Comms:       SIM800L Blue EVB -> 2G GPRS MQTT + N0 Missed-Call / SMS
  *               + Incoming SMS Commands (STATUS / AIR ON / AIR OFF / SNAP)
@@ -48,12 +48,12 @@
 #include "tinyml_pond.h"
 
 // ======================= DEFAULTS (Overridden by Flash Preferences) =======================
-const char* DEVICE_ID      = "ng1_pond_01";
+const char* DEVICE_ID      = "ella_pond_01";
 const char* MQTT_BROKER    = "broker.hivemq.com";   // Replace with private broker for production!
 const int   MQTT_PORT      = 1883;
 const char* MQTT_USER      = "";
 const char* MQTT_PASS      = "";
-const char* AP_SSID        = "AquaGuard-Pond1";
+const char* AP_SSID        = "ELLA-Pond1";
 const char* AP_PASS        = "12345678";
 const bool  USE_PIDGIN_SMS = true;
 
@@ -73,9 +73,9 @@ bool   cfgUseModem   = true;          // false = Wi-Fi-only Lite unit: SIM800L c
 String cfgRelayUrl   = "";            // optional HTTP relay e.g. http://192.168.1.50:8080 (blank = MQTT only)
 String cfgApPass     = "";            // AP password override (blank = default AP_PASS); CHANGE IT in production!
 
-String TOPIC_TELEMETRY = String("aquaguard/") + DEVICE_ID + "/telemetry";
-String TOPIC_ALERT     = String("aquaguard/") + DEVICE_ID + "/alert";
-String TOPIC_CMD       = String("aquaguard/") + DEVICE_ID + "/cmd";
+String TOPIC_TELEMETRY = String("ella/") + DEVICE_ID + "/telemetry";
+String TOPIC_ALERT     = String("ella/") + DEVICE_ID + "/alert";
+String TOPIC_CMD       = String("ella/") + DEVICE_ID + "/cmd";
 
 // Thresholds
 const uint32_t OUTAGE_DELAY_MS     = 180000;  // 3 min outage -> backup air
@@ -248,7 +248,7 @@ int pondHour() {
 
 // ======================= PREFERENCES (FLASH STORAGE) =======================
 void loadSettings() {
-  prefs.begin("aquaguard", true);
+  prefs.begin("ella", true);
   cfgPhone    = prefs.getString("phone", cfgPhone);
   cfgApn      = prefs.getString("apn",   cfgApn);
   cfgCtThresh = prefs.getInt("ct",       cfgCtThresh);
@@ -268,7 +268,7 @@ void loadSettings() {
 }
 
 void saveSettings() {
-  prefs.begin("aquaguard", false);
+  prefs.begin("ella", false);
   prefs.putString("phone", cfgPhone);
   prefs.putString("apn",   cfgApn);
   prefs.putInt("ct",       cfgCtThresh);
@@ -500,8 +500,8 @@ void runVisionAnalysis() {
     telemetry.predatorAlert = true;
     saveAlertSnapshot(false);
     enqueueAlert(USE_PIDGIN_SMS
-      ? "SHARP ALERT! Animal or person dey pond side. Check picture inside AquaGuard app!"
-      : "PREDATOR/INTRUDER ALERT! Movement near pond. Snapshot captured for AquaGuard app.",
+      ? "SHARP ALERT! Animal or person dey pond side. Check picture inside ELLA Pond app!"
+      : "PREDATOR/INTRUDER ALERT! Movement near pond. Snapshot captured for ELLA Pond app.",
       false, false);
   } else if (telemetry.camMotionPct < 8.0f) {
     telemetry.predatorAlert = false;
@@ -601,7 +601,7 @@ bool ensureWifiMqtt() {
   mqttWifi.setServer(cfgBroker.c_str(), MQTT_PORT);
   mqttWifi.setCallback(mqttCallback);
   if (mqttWifi.connected()) return true;
-  String cid = String("AGW-") + DEVICE_ID;
+  String cid = String("ELW-") + DEVICE_ID;
   bool ok = cfgMqttUser.length()
     ? mqttWifi.connect(cid.c_str(), cfgMqttUser.c_str(), cfgMqttPass.c_str())
     : mqttWifi.connect(cid.c_str());
@@ -644,7 +644,7 @@ bool ensureGprsAndMqtt() {
   telemetry.rssi = modem.getSignalQuality();
   if (!mqtt.connected()) {
     mqtt.setServer(cfgBroker.c_str(), MQTT_PORT);
-    String cid = String("AG-") + DEVICE_ID;
+    String cid = String("EL-") + DEVICE_ID;
     bool ok = strlen(MQTT_USER) ? mqtt.connect(cid.c_str(), MQTT_USER, MQTT_PASS) : mqtt.connect(cid.c_str());
     telemetry.mqttConnected = ok;
     if (ok) mqtt.subscribe(TOPIC_CMD.c_str());
@@ -971,7 +971,7 @@ void setupWebServer() {
       "Piezo: <b>${d.pz}</b> | Cam: <b>${d.cam}%</b> (${d.camOk?'OK':'OFF'}) | Blobs: <b>${d.blobs}</b><br>"
       "TinyML: <b>${d.ml} (${d.mlc}%)</b> | Risk: <b>${d.mls}</b><br>"
       "RSSI: <b>${d.rssi}</b> | Airtime: <b>N${d.ngn}</b> | Outages: <b>${d.outages}</b><br>House-WiFi STA: <b>${d.sta?'ON '+d.stai:'OFF (AP only)'}</b>`;try{const g=await (await fetch('/diag')).json();const el=document.getElementById('diag');if(el)el.innerHTML=`Temp sensor: <b>${g.tempOk?'OK '+g.tempC+'C':'MISSING?'}</b> | Camera: <b>${g.camOk?'OK':'OFF'}</b> | SD: <b>${g.sd?'OK':'none'}</b><br>CT threshold: <b>${g.ct}</b> (now ${g.ctE}) | Water green: <b>${g.wgr}%</b><br>Feed peaks piezo/cam: <b>${g.fpk} / ${g.cpk}%</b> | Clock hour: <b>${g.hr<0?'none':g.hr}</b>`;}catch(e){}}setInterval(upd,2500);window.onload=upd;</script></head>"
-      "<body><h2>AquaGuard NG-1</h2><div class='card' id='s'>Loading...</div>"
+      "<body><h2>ELLA Pond</h2><div class='card' id='s'>Loading...</div>"
       "<form action='/toggle' method='POST'><button>Toggle Backup Air</button></form>"
       "<div class='card'><h3>Settings (Saved to Flash)</h3><form action='/save' method='POST'>"
       "Phone (+234...):<input name='phone' value='" + cfgPhone + "'>"
@@ -1271,7 +1271,7 @@ void setup() {
 
   xTaskCreatePinnedToCore(safetyTask, "Safety", 4096, NULL, 2, NULL, 1);
   xTaskCreatePinnedToCore(commsTask,  "Comms",  10240, NULL, 1, NULL, 0);
-  Serial.println("AquaGuard NG-1 v2.0 Ready.");
+  Serial.println("ELLA Pond v2.0 Ready.");
 }
 
 void loop() {

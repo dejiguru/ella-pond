@@ -1,4 +1,4 @@
-# AquaGuard NG-1 ("The Pebble") — Complete Schematic & Pinout
+# ELLA Pond ("The Pebble") — Complete Schematic & Pinout
 
 **Single-MCU Architecture:** `ESP32-S3 N16R8 CAM` (`OV3660`) + `SIM800L` Blue EVB + `2× 18650` UPS + Single `PG9` Umbilical Sensor Cable.
 
@@ -79,7 +79,7 @@
 
 The ESP32-S3 runs **AP + STA simultaneously** (`WiFi.mode(WIFI_AP_STA)`):
 
-- **AP (always on):** broadcasts `AquaGuard-Pond1` — farmer connects directly at the pond (`http://192.168.4.1`), works fully offline. No router needs mounting beside the product.
+- **AP (always on):** broadcasts `ELLA-Pond1` — farmer connects directly at the pond (`http://192.168.4.1`), works fully offline. No router needs mounting beside the product.
 - **STA (when configured):** joins the farmhouse router (SSID/password set on the `192.168.4.1` settings page, saved to flash) and publishes telemetry/alerts to the MQTT broker over house internet. The phone app can then also use a cloud relay (`?cloud=https://…`, exposes the same `/api` JSON + `/alert.jpg`).
 
 **Lite (Wi-Fi only):** omit the `SIM800L`, its 2200 µF cap and antenna feed-through entirely. On the settings page set `Use SIM Modem = 0`. Nothing else in the pin table changes.

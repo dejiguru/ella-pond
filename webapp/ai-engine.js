@@ -1,6 +1,6 @@
 /**
- * AquaGuard AI Engine — Plain-Language Pond Intelligence
- * Uses ONLY real AquaGuard hardware sensors:
+ * ELLA Pond AI Engine — Plain-Language Pond Intelligence
+ * Uses ONLY real ELLA Pond hardware sensors:
  *  - Water Temperature (°C)
  *  - Water Level (Full / Low)
  *  - Underwater Sound (Fish splash energy & rhythm)

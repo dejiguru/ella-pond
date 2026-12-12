@@ -9,3 +9,9 @@ webapp/relay-data/
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# Video production scratch (huge frame dumps and audio stems)
+video/frames/
+video/*.wav
+video/*.mp4
+video/check_*.jpg

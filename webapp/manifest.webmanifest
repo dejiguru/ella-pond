@@ -1,6 +1,6 @@
 {
-  "name": "AquaGuard Pond Monitor",
-  "short_name": "AquaGuard",
+  "name": "ELLA Pond",
+  "short_name": "ELLA Pond",
   "description": "Offline pond monitor for catfish and tilapia: water warmth, level, fish activity, power backup, 6-hour comfort outlook and predator alerts.",
   "lang": "en",
   "start_url": ".",

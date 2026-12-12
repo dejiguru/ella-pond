@@ -1,4 +1,4 @@
-﻿$baseDir = "C:\Users\Admin\.gemini\antigravity\scratch\nigeria-aquaculture-hardware"
+$baseDir = "C:\Users\Admin\.gemini\antigravity\scratch\nigeria-aquaculture-hardware"
 $slidesDir = Join-Path $baseDir "video_slides"
 New-Item -ItemType Directory -Force -Path $slidesDir | Out-Null
 
@@ -99,13 +99,13 @@ $slides = @(
 <div class="slide" style="background: radial-gradient(circle at 50% 48%, rgba(14,159,150,0.26) 0%, #000 58%);">
   <div class="eyebrow">Built for Nigerian Aquaculture</div>
   <h1>Meet <span class="grad">The Pebble.</span></h1>
-  <div class="sub">AquaGuard NG-1 · A calm, IP67 waterproof guardian that saves fish farms while you sleep.</div>
+  <div class="sub">ELLA Pond · A calm, IP67 waterproof guardian that saves fish farms while you sleep.</div>
   <div class="pebble">
     <div class="leds"><i style="background:#22c55e;box-shadow:0 0 16px #22c55e;"></i><i></i><i></i></div>
     <div class="eye"></div>
     <div class="ports"><div class="port"></div><div class="port"></div><div class="port"></div><div class="port"></div><div class="port"></div><div class="port solar"></div><div class="port vent"></div></div>
   </div>
-  <div class="footer-tag">AquaGuard NG-1 · Nigeria</div>
+  <div class="footer-tag">ELLA Pond · Nigeria</div>
 </div>
 "@
   },
@@ -178,7 +178,7 @@ $slides = @(
     <div class="card"><div class="big">$18–41</div><h3>AliExpress Kit</h3><p>≈ ₦25.4k–₦59.6k core parts—under a tenth of fragile commercial DO probes.</p></div>
     <div class="card"><div class="big">&lt;1.5×</div><h3>Cycle Payback</h3><p>Protects ~200 catfish per 1,000-fish batch. Affordable via co-ops &amp; feed dealers.</p></div>
   </div>
-  <div class="footer-tag">AquaGuard NG-1 · Meet The Pebble</div>
+  <div class="footer-tag">ELLA Pond · Meet The Pebble</div>
 </div>
 "@
   }

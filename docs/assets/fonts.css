@@ -1,0 +1,9 @@
+﻿/* Plus Jakarta Sans variable font (latin subset) — vendored locally for offline use.
+   SIL Open Font License 1.1, via Google Fonts (https://fonts.google.com/specimen/Plus+Jakarta+Sans). */
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url('fonts/plus-jakarta-sans-var.woff2') format('woff2-variations');
+}

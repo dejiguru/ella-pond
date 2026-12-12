@@ -1,4 +1,4 @@
-# AquaGuard COCO-SSD detector
+# ELLA Pond COCO-SSD detector
 
 Pretrained **SSDLite MobileNetV2** object detector, served locally so the pond
 camera works without internet. It detects 80 everyday object classes, including:

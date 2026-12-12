@@ -35,11 +35,11 @@
 
 ## 4. Product Tiers — Lite (Wi-Fi only) vs Pro (4G)
 
-Farmers who buy AquaGuard use smartphones/apps, not SMS. The SIM800L is therefore **optional**, not standard:
+Farmers who buy ELLA Pond use smartphones/apps, not SMS. The SIM800L is therefore **optional**, not standard:
 
 | Tier | Connectivity | Modem cost | Farmer experience |
 | :--- | :--- | :--- | :--- |
-| **Lite** | ESP32-S3 **AP+STA**: own `AquaGuard-Pond1` Wi-Fi at the pond + joins farmhouse router → cloud MQTT over house internet | **₦0** (no modem, no SIM, no monthly airtime) | Live at the pond always; remote from anywhere when pond is within farmhouse Wi-Fi range |
+| **Lite** | ESP32-S3 **AP+STA**: own `ELLA-Pond1` Wi-Fi at the pond + joins farmhouse router → cloud MQTT over house internet | **₦0** (no modem, no SIM, no monthly airtime) | Live at the pond always; remote from anywhere when pond is within farmhouse Wi-Fi range |
 | **Pro** | Lite connectivity **plus** socketed **A7670E core board** (EMEA/LASE variant, LTE Cat-1 B1/B3/B5/B7/B8/B20 + 2G fallback) | ₦20–28k landed in batches of 10+ (AliExpress $10.51–13.65 core board; buy the *with-LTE-antenna* variant, skip GPS/FASE) | Works from anywhere with mobile coverage, no Wi-Fi mounting at the pond |
 
 Notes:

@@ -1,4 +1,4 @@
-# Free Aquaculture Datasets for TinyML / Edge Impulse (AquaGuard NG-1)
+# Free Aquaculture Datasets for TinyML / Edge Impulse (ELLA Pond)
 
 Since no single public dataset contains *every* Nigerian catfish pond signal, combine **one acoustic**, **one surface-vision**, and **one IoT telemetry** dataset — then fine-tune with CSV/JPEG/audio logs recorded straight onto your Pebble's `microSD` card.
 
@@ -35,6 +35,6 @@ Since no single public dataset contains *every* Nigerian catfish pond signal, co
 ---
 
 ## 4. Recommended TinyML Pipeline (Free)
-1. **Baseline (v1):** Flash `firmware/aquaguard_ng1.ino` — it automatically logs CSV sensor telemetry (`/logs.csv`) + alert JPEGs (`/img_*.jpg`) onto the `microSD` card.
+1. **Baseline (v1):** Flash `firmware/ella_ng1.ino` — it automatically logs CSV sensor telemetry (`/logs.csv`) + alert JPEGs (`/img_*.jpg`) onto the `microSD` card.
 2. **Pre-train:** Upload **MRS-FFIA** (audio) + **`floating-dead-fish`** / **`Fish Feeding 500`** (images) to **Edge Impulse** (free tier).
-3. **Fine-tune:** Add 2–3 weeks of your own Nigerian pond logs & images from the `microSD` card, quantize to **int8**, export as an Arduino library, and drop straight into `aquaguard_ng1.ino` (`ESP32-S3` `ESP-NN` runs it locally with zero internet!).
+3. **Fine-tune:** Add 2–3 weeks of your own Nigerian pond logs & images from the `microSD` card, quantize to **int8**, export as an Arduino library, and drop straight into `ella_ng1.ino` (`ESP32-S3` `ESP-NN` runs it locally with zero internet!).

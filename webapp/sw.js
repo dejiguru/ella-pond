@@ -1,6 +1,6 @@
-/* AquaGuard service worker: offline app shell + runtime cache for model files.
+/* ELLA Pond service worker: offline app shell + runtime cache for model files.
    Live device/relay data (/api, 192.168.4.1) is never cached. */
-const CACHE = 'aquaguard-v5';
+const CACHE = 'ella-v8';
 const SHELL = [
   './',
   'index.html',
@@ -53,10 +53,10 @@ self.addEventListener('push', (e) => {
   try { data = e.data ? e.data.json() : {}; }
   catch (_) { data = { body: e.data ? e.data.text() : '' }; }
   e.waitUntil(
-    self.registration.showNotification(data.title || 'AquaGuard', {
-      body: data.body || 'Pond alert — open AquaGuard to check.',
+    self.registration.showNotification(data.title || 'ELLA Pond', {
+      body: data.body || 'Pond alert — open ELLA Pond to check.',
       icon: 'icon.svg',
-      tag: 'aquaguard-alert'
+      tag: 'ella-alert'
     })
   );
 });

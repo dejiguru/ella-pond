@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>ELLA showcase preview</title>
+<style>
+  html,body{margin:0;padding:0;background:#111;overflow:hidden}
+  iframe{display:block;border:0;transform-origin:0 0;width:1600px;height:900px}
+</style>
+</head>
+<body>
+<iframe id="f" src="showcase.html" title="ELLA showcase"></iframe>
+<script>
+  const s = Number(new URLSearchParams(location.search).get('scale') || 0.4);
+  const f = document.getElementById('f');
+  f.style.transform = 'scale(' + s + ')';
+  document.documentElement.style.width = Math.round(1600 * s) + 'px';
+  document.documentElement.style.height = Math.round(900 * s) + 'px';
+</script>
+</body>
+</html>

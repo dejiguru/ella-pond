@@ -30,7 +30,7 @@
   <rect width="1400" height="880" fill="#090d13"/>
 
   <!-- Header -->
-  <text x="40" y="48" class="title">AquaGuard NG-1 ("The Pebble") — Complete Electrical Schematic</text>
+  <text x="40" y="48" class="title">ELLA Pond ("The Pebble") — Complete Electrical Schematic</text>
   <text x="40" y="70" class="sub">Single-MCU ESP32-S3 N16R8 CAM (OV3660) · SIM800L GPRS MQTT + Missed-Call/SMS · 2×18650 UPS · Single PG9 Umbilical Cable</text>
 
   <!-- ==================== POWER COLUMN (LEFT) ==================== -->

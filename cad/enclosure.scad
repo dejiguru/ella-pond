@@ -1,5 +1,5 @@
 // =========================================================================
-//  AQUAGUARD NG-1  |  "THE PEBBLE WEDGE" v3 — 100% FDM PRINT-FIRST DESIGN
+//  ELLA POND NG-1  |  "THE PEBBLE WEDGE" v3 — 100% FDM PRINT-FIRST DESIGN
 //  Every part sits 100% FLAT on the print bed · <= 45° self-supporting slopes
 //  ZERO floating brackets · ZERO mid-air bridges · ZERO support waste!
 // =========================================================================

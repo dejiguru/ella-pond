@@ -1,4 +1,4 @@
-# AquaGuard cloud relay (optional)
+# ELLA Pond cloud relay (optional)
 
 The phone app works **fully offline** against the pond unit's own Wi-Fi AP
 (`http://192.168.4.1/api`, `alert.jpg`, `cam.jpg`). A cloud relay is only needed
@@ -9,8 +9,8 @@ so the farmer can see the pond from home/town.
 - ESP32-S3 runs **AP+STA**: its own AP at the pond always works; the station
   joins the farmhouse router and publishes MQTT to the configured broker
   (settings page at `192.168.4.1`: broker host, user, password, interval).
-- Topics: telemetry `aquaguard/<device>/telemetry`, alerts
-  `aquaguard/<device>/alert`, commands `aquaguard/<device>/cmd`
+- Topics: telemetry `ella/<device>/telemetry`, alerts
+  `ella/<device>/alert`, commands `ella/<device>/cmd`
   (`air on`, `air off`, `snap`, `status`).
 - Over Wi-Fi the ESP32 can use authenticated/TLS brokers — prefer a private
   broker over the old public-broker default.
