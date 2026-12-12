@@ -1,0 +1,6 @@
+[
+  {"timestamp":"2026-12-12T06:00:00Z","device_id":"AG-NG1-OYO-04","temp_c":27.4,"do_mg_l":5.6,"ph":7.3,"turbidity_ntu":35,"tds_ppm":220,"water_level_cm":120,"pump_current_a":2.3,"grid_ok":1,"battery_v":13.2,"piezo_rms":0.78,"piezo_zcr":0.58,"sms_sent":0},
+  {"timestamp":"2026-12-12T07:00:00Z","device_id":"AG-NG1-OYO-04","temp_c":28.0,"do_mg_l":5.2,"ph":7.2,"turbidity_ntu":42,"tds_ppm":235,"water_level_cm":119,"pump_current_a":2.3,"grid_ok":1,"battery_v":13.1,"piezo_rms":0.45,"piezo_zcr":0.40,"sms_sent":0},
+  {"timestamp":"2026-12-12T08:00:00Z","device_id":"AG-NG1-OYO-04","temp_c":29.1,"do_mg_l":4.3,"ph":7.1,"turbidity_ntu":68,"tds_ppm":260,"water_level_cm":119,"pump_current_a":2.2,"grid_ok":1,"battery_v":13.0,"piezo_rms":0.22,"piezo_zcr":0.21,"sms_sent":0},
+  {"timestamp":"2026-12-12T09:00:00Z","device_id":"AG-NG1-OYO-04","temp_c":30.2,"do_mg_l":3.1,"ph":6.9,"turbidity_ntu":98,"tds_ppm":290,"water_level_cm":118,"pump_current_a":0.0,"grid_ok":0,"battery_v":12.4,"piezo_rms":0.10,"piezo_zcr":0.15,"sms_sent":1}
+]

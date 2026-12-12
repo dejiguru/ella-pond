@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AquaGuard NG-1 — Interactive 3D Explainer</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { background: #0b1016; color: #f4f4f1; overflow: hidden; height: 100vh; }
+  #canvas-wrap { position: fixed; inset: 0; }
+  .hud-top {
+    position: fixed; top: 20px; left: 24px; right: 24px;
+    display: flex; justify-content: space-between; align-items: center; pointer-events: none;
+  }
+  .brand {
+    background: rgba(16, 22, 30, 0.72); backdrop-filter: blur(14px);
+    border: 1px solid rgba(255,255,255,0.10); border-radius: 999px;
+    padding: 8px 18px; display: flex; align-items: center; gap: 10px;
+  }
+  .brand-dot { width: 10px; height: 10px; border-radius: 50%; background: #0e9f96; box-shadow: 0 0 12px #0e9f96; }
+  .brand b { font-size: 14px; letter-spacing: 0.4px; }
+  .brand span { font-size: 12px; color: #94a3b8; }
+  .status-pill {
+    background: rgba(16, 22, 30, 0.78); backdrop-filter: blur(14px);
+    border: 1px solid rgba(255,255,255,0.12); border-radius: 999px;
+    padding: 8px 16px; font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 8px;
+  }
+  .status-dot { width: 9px; height: 9px; border-radius: 50%; background: #22c55e; }
+
+  .card {
+    position: fixed; left: 24px; bottom: 24px; width: min(440px, calc(100vw - 48px));
+    background: rgba(15, 21, 28, 0.80); backdrop-filter: blur(18px);
+    border: 1px solid rgba(255,255,255,0.12); border-radius: 20px; padding: 20px 22px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.45);
+  }
+  .scene-tag { font-size: 11px; text-transform: uppercase; letter-spacing: 1.2px; color: #0e9f96; font-weight: 700; margin-bottom: 6px; }
+  .card h2 { font-size: 20px; line-height: 1.25; margin-bottom: 8px; }
+  .card p { font-size: 13.5px; line-height: 1.5; color: #cbd5e1; margin-bottom: 14px; }
+  .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+  .metric { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 8px 10px; }
+  .metric small { display: block; font-size: 10px; color: #94a3b8; margin-bottom: 2px; }
+  .metric strong { font-size: 13px; color: #f8fafc; }
+
+  .controls { display: flex; gap: 8px; align-items: center; }
+  button {
+    background: rgba(255,255,255,0.08); color: #f8fafc; border: 1px solid rgba(255,255,255,0.14);
+    border-radius: 999px; padding: 8px 14px; font-size: 12.5px; font-weight: 600; cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  button:hover { background: rgba(255,255,255,0.16); }
+  button.primary { background: #0e9f96; border-color: #0e9f96; color: #fff; }
+  button.primary:hover { background: #14b8ad; }
+  .dots { display: flex; gap: 6px; margin-left: auto; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,0.22); cursor: pointer; }
+  .dot.active { background: #0e9f96; width: 22px; border-radius: 999px; }
+
+  .phone-toast {
+    position: fixed; right: 24px; bottom: 24px; width: 250px;
+    background: rgba(17, 24, 39, 0.92); backdrop-filter: blur(16px);
+    border: 1px solid rgba(255,255,255,0.14); border-radius: 22px; padding: 14px 16px;
+    opacity: 0; transform: translateY(18px); transition: all 0.35s ease; pointer-events: none;
+  }
+  .phone-toast.show { opacity: 1; transform: translateY(0); }
+  .phone-toast small { color: #f59e0b; font-size: 10px; font-weight: 700; letter-spacing: 0.8px; text-transform: uppercase; }
+  .phone-toast div { font-size: 12.5px; color: #f1f5f9; margin-top: 4px; line-height: 1.4; }
+  .hint { position: fixed; top: 68px; right: 26px; font-size: 11px; color: rgba(255,255,255,0.45); pointer-events: none; }
+</style>
+</head>
+<body>
+<div id="canvas-wrap"></div>
+
+<div class="hud-top">
+  <div class="brand">
+    <div class="brand-dot"></div>
+    <b>AQUAGUARD NG-1</b>
+    <span>Interactive 3D Field Simulation</span>
+  </div>
+  <div class="status-pill">
+    <div class="status-dot" id="status-dot"></div>
+    <span id="status-text">Normal · Pump ON</span>
+  </div>
+</div>
+<div class="hint">Drag to orbit · Scroll to zoom</div>
+
+<div class="card">
+  <div class="scene-tag" id="scene-tag">Scene 1 of 5</div>
+  <h2 id="scene-title">Normal Operations (Day)</h2>
+  <p id="scene-desc"></p>
+  <div class="metrics" id="scene-metrics"></div>
+  <div class="controls">
+    <button class="primary" id="btn-play">Pause</button>
+    <button id="btn-prev">Prev</button>
+    <button id="btn-next">Next</button>
+    <div class="dots" id="dots"></div>
+  </div>
+</div>
+
+<div class="phone-toast" id="phone-toast">
+  <small id="toast-tag">MISSED CALL + PIDGIN SMS</small>
+  <div id="toast-msg">ALERT Pond 1: NEPA OFF 5min. Backup Air ON. Temp 29C.</div>
+</div>
+
+<script type="importmap">
+{ "imports": { "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+               "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/" } }
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const SCENES = [
+  {
+    tag: 'Scene 1 of 5 · Daytime Monitoring',
+    title: 'Always Watching the Pond',
+    desc: 'Mounted flush on the pond post, The Pebble aims its 35° downward camera eye straight at the water surface while the submerged capsule protects the float switch, DS18B20 temp probe, and piezo feeding sensor.',
+    status: 'Normal · Pump ON', dot: '#22c55e',
+    metrics: [['Camera', '35° Down'], ['Power', 'Grid + 18650'], ['Enclosure', 'IP67 Matte ASA']],
+    cam: [6.2, 4.4, 7.6], target: [0.3, 1.3, 0.0],
+    mode: 'day'
+  },
+  {
+    tag: 'Scene 2 of 5 · 3:00 AM Grid Outage',
+    title: 'NEPA Cuts Out. The Pebble Reacts.',
+    desc: 'The external SCT-013 CT clamp detects 0A on the main pump wire immediately—before dissolved oxygen crashes. The internal 2×18650 battery keeps the hub alive and fires a ₦0 missed-call + Pidgin SMS alert.',
+    status: 'ALERT · NEPA OFF (0A)', dot: '#ef4444',
+    metrics: [['Trigger', 'CT Clamp 0A'], ['Alert', 'Flash + SMS'], ['UPS', '12–24h Battery']],
+    cam: [3.2, 3.3, 4.4], target: [-2.2, 2.35, -1.6],
+    mode: 'outage',
+    toast: ['₦0 MISSED CALL + PIDGIN SMS', 'ALERT Pond 1: NEPA/Pump OFF! Starting Backup Air NOW. Temp 28.5°C.']
+  },
+  {
+    tag: 'Scene 3 of 5 · Autonomous Rescue',
+    title: 'Backup Air Kicks On Automatically',
+    desc: 'The internal 12V relay triggers the backup air pump (powered by optional external solar plugged into the amber SP13 port). Rising O₂ bubbles keep fish alive all night without the farmer waking up at 3 AM.',
+    status: 'Rescue Active · Backup Air ON', dot: '#f59e0b',
+    metrics: [['Action', 'Relay → Air ON'], ['Solar Port', 'SP13 IP67'], ['Wipeout Risk', 'Near Zero']],
+    cam: [4.8, 3.2, 6.2], target: [0.4, 0.8, 0.2],
+    mode: 'rescue',
+    toast: ['STATUS UPDATE', 'Backup Air running smoothly. Water level OK. Fish safe.']
+  },
+  {
+    tag: 'Scene 4 of 5 · Direct Fish Health',
+    title: 'Listening Through Murky Water',
+    desc: 'Inside the slotted PVC capsule, the 27 mm piezo acoustic sensor hears feeding crunches—flagging early sickness or ammonia stress days before fish die. The float switch catches tarpaulin tears instantly.',
+    status: 'Acoustic + Level Check', dot: '#0e9f96',
+    metrics: [['Piezo', 'Feeding Sound'], ['Float', 'Leak Alert'], ['DS18B20', '28.5 °C']],
+    cam: [3.4, 2.0, 4.1], target: [0.8, 0.55, -0.5],
+    mode: 'sensor'
+  },
+  {
+    tag: 'Scene 5 of 5 · Farmer Impact',
+    title: 'Saving ~₦600,000 Per Cycle',
+    desc: 'For a 1,000-fish smallholder cycle (₦1.0M–₦2.4M spend), stopping acute wipeouts cuts grow-out mortality by ~40%–65% relative—using ~$18–$41 in AliExpress core parts.',
+    status: 'Impact · Farm Protected', dot: '#0e9f96',
+    metrics: [['AliExpress BOM', '~$18–$41'], ['Loss Avoided', '~₦600k/cycle'], ['Payback', '< 1.5 Cycles']],
+    cam: [8.0, 5.2, 8.8], target: [0.0, 1.0, 0.0],
+    mode: 'impact'
+  }
+];
+
+// Renderer & Scene
+const wrap = document.getElementById('canvas-wrap');
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(innerWidth, innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+wrap.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#0f1722');
+scene.fog = new THREE.Fog('#0f1722', 14, 34);
+
+const camera = new THREE.PerspectiveCamera(44, innerWidth / innerHeight, 0.1, 100);
+camera.position.set(...SCENES[0].cam);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.target.set(...SCENES[0].target);
+
+// Lights
+const hemi = new THREE.HemisphereLight('#dcefff', '#1f2937', 0.9);
+scene.add(hemi);
+const sun = new THREE.DirectionalLight('#fff5e4', 1.6);
+sun.position.set(6, 10, 5);
+sun.castShadow = true;
+scene.add(sun);
+
+// Ground
+const ground = new THREE.Mesh(new THREE.CircleGeometry(18, 48), new THREE.MeshStandardMaterial({ color: '#1b242c', roughness: 0.95 }));
+ground.rotation.x = -Math.PI / 2;
+ground.receiveShadow = true;
+scene.add(ground);
+
+// Tarpaulin Pond Frame + Tank + Water
+const tankGroup = new THREE.Group();
+const frameMat = new THREE.MeshStandardMaterial({ color: '#64748b', metalness: 0.6, roughness: 0.4 });
+const wallMat = new THREE.MeshStandardMaterial({ color: '#1e3a5f', roughness: 0.65 });
+const tankOuter = new THREE.Mesh(new THREE.BoxGeometry(5.6, 1.25, 4.2), wallMat);
+tankOuter.position.set(0.3, 0.625, 0);
+tankOuter.castShadow = true; tankOuter.receiveShadow = true;
+tankGroup.add(tankOuter);
+
+const waterMat = new THREE.MeshPhysicalMaterial({
+  color: '#0d7377', transparent: true, opacity: 0.56, roughness: 0.18, metalness: 0.05
+});
+const water = new THREE.Mesh(new THREE.BoxGeometry(5.28, 1.0, 3.88), waterMat);
+water.position.set(0.3, 0.62, 0);
+tankGroup.add(water);
+scene.add(tankGroup);
+
+// Support Post + AquaGuard NG-1 "The Pebble"
+const post = new THREE.Mesh(new THREE.BoxGeometry(0.24, 3.3, 0.24), new THREE.MeshStandardMaterial({ color: '#475569', roughness: 0.7 }));
+post.position.set(-2.65, 1.65, -1.75);
+post.castShadow = true;
+scene.add(post);
+
+const pebble = new THREE.Group();
+pebble.position.set(-2.35, 2.55, -1.75);
+pebble.rotation.y = Math.PI / 4;
+const body = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.82, 0.36), new THREE.MeshStandardMaterial({ color: '#f4f4f1', roughness: 0.35 }));
+body.scale.set(1, 1, 1);
+pebble.add(body);
+const tealRing = new THREE.Mesh(new THREE.BoxGeometry(0.97, 0.84, 0.05), new THREE.MeshStandardMaterial({ color: '#0e9f96', emissive: '#0e9f96', emissiveIntensity: 0.35 }));
+tealRing.position.z = -0.10;
+pebble.add(tealRing);
+// 35° tilted optical camera brow
+const lensBrow = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.16, 0.16, 24), new THREE.MeshStandardMaterial({ color: '#14181f', metalness: 0.5, roughness: 0.2 }));
+lensBrow.rotation.x = Math.PI / 2 + 0.61; // ~35 deg downward
+lensBrow.position.set(0, 0.06, 0.18);
+pebble.add(lensBrow);
+// Status LED dot
+const ledMat = new THREE.MeshBasicMaterial({ color: '#22c55e' });
+const led = new THREE.Mesh(new THREE.SphereGeometry(0.04, 16, 16), ledMat);
+led.position.set(0, 0.28, 0.185);
+pebble.add(led);
+// Amber SP13 Solar Port on bottom edge
+const solarPort = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.08, 6), new THREE.MeshStandardMaterial({ color: '#f59e0b' }));
+solarPort.position.set(0.26, -0.44, -0.02);
+pebble.add(solarPort);
+scene.add(pebble);
+
+// Camera FOV cone (shows 35° view onto pond!)
+const fovCone = new THREE.Mesh(
+  new THREE.ConeGeometry(1.5, 3.6, 24, 1, true),
+  new THREE.MeshBasicMaterial({ color: '#0e9f96', transparent: true, opacity: 0.13, side: THREE.DoubleSide })
+);
+fovCone.position.set(-1.1, 1.55, -0.55);
+fovCone.rotation.set(-0.95, 0.1, -0.82);
+scene.add(fovCone);
+
+// SCT-013 CT Clamp on Pump Cable
+const ctClamp = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.36, 0.22), new THREE.MeshStandardMaterial({ color: '#1d4ed8', roughness: 0.4 }));
+ctClamp.position.set(-2.55, 1.35, -1.2);
+scene.add(ctClamp);
+
+// Submerged sensor_pebble hanging on PVC pipe
+const pvcPipe = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 1.35, 16), new THREE.MeshStandardMaterial({ color: '#cbd5e1' }));
+pvcPipe.position.set(0.8, 1.15, -0.5);
+scene.add(pvcPipe);
+const sensorPod = new THREE.Mesh(new THREE.CapsuleGeometry(0.16, 0.42, 8, 20), new THREE.MeshStandardMaterial({ color: '#ecece8', roughness: 0.4 }));
+sensorPod.position.set(0.8, 0.65, -0.5);
+scene.add(sensorPod);
+const podRing = new THREE.Mesh(new THREE.TorusGeometry(0.165, 0.018, 8, 24), new THREE.MeshStandardMaterial({ color: '#0e9f96' }));
+podRing.rotation.x = Math.PI / 2; podRing.position.set(0.8, 0.84, -0.5);
+scene.add(podRing);
+
+// Acoustic rings (Scene 4)
+const sonarRings = [];
+for (let i = 0; i < 3; i++) {
+  const r = new THREE.Mesh(new THREE.RingGeometry(0.22, 0.27, 32), new THREE.MeshBasicMaterial({ color: '#0e9f96', transparent: true, opacity: 0.0, side: THREE.DoubleSide }));
+  r.rotation.x = -Math.PI / 2; r.position.set(0.8, 0.68, -0.5);
+  scene.add(r); sonarRings.push(r);
+}
+
+// Radio SMS Alert Rings (Scene 2)
+const alertRings = [];
+for (let i = 0; i < 3; i++) {
+  const r = new THREE.Mesh(new THREE.RingGeometry(0.3, 0.36, 32), new THREE.MeshBasicMaterial({ color: '#ef4444', transparent: true, opacity: 0.0, side: THREE.DoubleSide }));
+  r.position.copy(pebble.position);
+  r.rotation.y = Math.PI / 4;
+  scene.add(r); alertRings.push(r);
+}
+
+// Animated Fish
+const fishList = [];
+const fishMat = new THREE.MeshStandardMaterial({ color: '#94a3b8', roughness: 0.4 });
+for (let i = 0; i < 14; i++) {
+  const f = new THREE.Mesh(new THREE.CapsuleGeometry(0.055, 0.24, 4, 10), fishMat);
+  f.rotation.z = Math.PI / 2;
+  scene.add(f);
+  fishList.push({ mesh: f, angle: (i / 14) * Math.PI * 2, rad: 0.7 + (i % 4) * 0.42, speed: 0.35 + (i % 3) * 0.14, y: 0.4 + (i % 3) * 0.18 });
+}
+
+// Animated O₂ Bubbles (Scene 3)
+const bubbles = [];
+const bubMat = new THREE.MeshBasicMaterial({ color: '#a5f3fc', transparent: true, opacity: 0.8 });
+for (let i = 0; i < 42; i++) {
+  const b = new THREE.Mesh(new THREE.SphereGeometry(0.032 + Math.random() * 0.025, 8, 8), bubMat);
+  b.position.set(-0.6 + Math.random() * 2.4, 0.2 + Math.random() * 0.9, -0.8 + Math.random() * 1.6);
+  b.visible = false;
+  scene.add(b);
+  bubbles.push({ mesh: b, speed: 0.55 + Math.random() * 0.55 });
+}
+
+// UI State
+let idx = 0, playing = true, timer = 0, camGoal = new THREE.Vector3(...SCENES[0].cam), tgtGoal = new THREE.Vector3(...SCENES[0].target);
+const dotsEl = document.getElementById('dots');
+SCENES.forEach((_, i) => {
+  const d = document.createElement('div'); d.className = 'dot' + (i === 0 ? ' active' : '');
+  d.onclick = () => goScene(i); dotsEl.appendChild(d);
+});
+
+function goScene(i) {
+  idx = (i + SCENES.length) % SCENES.length;
+  timer = 0;
+  const s = SCENES[idx];
+  document.getElementById('scene-tag').textContent = s.tag;
+  document.getElementById('scene-title').textContent = s.title;
+  document.getElementById('scene-desc').textContent = s.desc;
+  document.getElementById('status-text').textContent = s.status;
+  document.getElementById('status-dot').style.background = s.dot;
+  document.getElementById('scene-metrics').innerHTML = s.metrics.map(([k, v]) => `<div class="metric"><small>${k}</small><strong>${v}</strong></div>`).join('');
+  [...dotsEl.children].forEach((d, k) => d.classList.toggle('active', k === idx));
+  camGoal.set(...s.cam); tgtGoal.set(...s.target);
+  ledMat.color.set(s.dot);
+
+  const toast = document.getElementById('phone-toast');
+  if (s.toast) {
+    document.getElementById('toast-tag').textContent = s.toast[0];
+    document.getElementById('toast-msg').textContent = s.toast[1];
+    toast.classList.add('show');
+  } else toast.classList.remove('show');
+}
+goScene(0);
+
+document.getElementById('btn-play').onclick = (e) => { playing = !playing; e.target.textContent = playing ? 'Pause' : 'Play'; };
+document.getElementById('btn-prev').onclick = () => goScene(idx - 1);
+document.getElementById('btn-next').onclick = () => goScene(idx + 1);
+
+const clock = new THREE.Clock();
+function animate() {
+  requestAnimationFrame(animate);
+  const dt = clock.getDelta();
+  const t = clock.elapsedTime;
+  const mode = SCENES[idx].mode;
+
+  if (playing) {
+    timer += dt;
+    if (timer > 7.5) goScene(idx + 1);
+  }
+
+  // Lighting mood (Day vs 3AM NEPA Blackout)
+  const night = mode === 'outage' || mode === 'rescue';
+  sun.intensity += ((night ? 0.25 : 1.6) - sun.intensity) * 0.05;
+  hemi.intensity += ((night ? 0.35 : 0.9) - hemi.intensity) * 0.05;
+  scene.background.lerp(new THREE.Color(night ? '#060a10' : '#0f1722'), 0.05);
+
+  // Smooth camera transition
+  camera.position.lerp(camGoal, 0.035);
+  controls.target.lerp(tgtGoal, 0.04);
+  controls.update();
+
+  // Swim fish
+  fishList.forEach(f => {
+    f.angle += f.speed * dt * (mode === 'outage' ? 1.8 : 1.0);
+    f.mesh.position.set(0.3 + Math.cos(f.angle) * f.rad, mode === 'outage' ? 0.98 : f.y, Math.sin(f.angle) * (f.rad * 0.72));
+    f.mesh.rotation.y = -f.angle;
+  });
+
+  // O2 bubbles during rescue / impact
+  const showBub = mode === 'rescue' || mode === 'impact';
+  bubbles.forEach(b => {
+    b.mesh.visible = showBub;
+    if (showBub) {
+      b.mesh.position.y += b.speed * dt;
+      if (b.mesh.position.y > 1.12) b.mesh.position.y = 0.18;
+    }
+  });
+
+  // Alert rings (Scene 2)
+  alertRings.forEach((r, i) => {
+    if (mode === 'outage') {
+      const p = ((t * 0.9 + i * 0.33) % 1);
+      r.scale.setScalar(1 + p * 5.2);
+      r.material.opacity = (1 - p) * 0.75;
+    } else r.material.opacity = 0;
+  });
+
+  // Acoustic sonar rings (Scene 4)
+  sonarRings.forEach((r, i) => {
+    if (mode === 'sensor') {
+      const p = ((t * 0.8 + i * 0.33) % 1);
+      r.scale.setScalar(1 + p * 6.0);
+      r.material.opacity = (1 - p) * 0.85;
+    } else r.material.opacity = 0;
+  });
+
+  // Camera FOV cone toggle
+  fovCone.visible = mode === 'day' || mode === 'impact';
+
+  renderer.render(scene, camera);
+}
+animate();
+
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,1136 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>AquaGuard NG-1 — Pond Monitor</title>
+  <meta name="description" content="AquaGuard NG-1 — offline pond monitor for catfish and tilapia. Water warmth, level, fish activity, power backup, a 6-hour comfort outlook and predator alerts." />
+  <meta name="theme-color" content="#f3f7f7" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#081116" media="(prefers-color-scheme: dark)" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="AquaGuard" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <script>
+    try { document.documentElement.dataset.theme = localStorage.getItem('ag_theme') || 'light'; } catch (e) {}
+  </script>
+  <script src="vendor/tailwindcss.min.js"></script>
+  <link rel="stylesheet" href="vendor/fonts.css">
+  <style>
+    :root {
+      color-scheme: light;
+      --bg-app: #f3f7f7;
+      --bg-card: #ffffff;
+      --bg-muted: #edf3f3;
+      --bg-glass: rgba(255, 255, 255, 0.84);
+      --border-hair: rgba(15, 39, 46, 0.10);
+      --border-strong: rgba(15, 39, 46, 0.18);
+      --text-main: #0f272e;
+      --text-sub: #4b5a60;
+      --brand: #0f766e;
+      --brand-strong: #115e59;
+      --brand-soft: rgba(15, 118, 110, 0.10);
+      --brand-text: #0f766e;
+      --on-brand: #ffffff;
+      --warm: #c2410c;
+      --warm-hover: #9a3412;
+      --warm-soft: rgba(194, 65, 12, 0.10);
+      --on-warm: #ffffff;
+      --accent: var(--warm);
+      --accent-hover: var(--warm-hover);
+      --accent-soft: var(--warm-soft);
+      --accent-text: var(--warm);
+      --good-fg: #166534;
+      --good-bg: #e9f9ef;
+      --warn-fg: #92400e;
+      --warn-bg: #fef6e0;
+      --bad-fg: #991b1b;
+      --bad-bg: #fdecec;
+      --fc-good: #0f766e;
+      --fc-warn: #92400e;
+      --fc-danger: #dc2626;
+      --ring: #0f766e;
+      --shadow-card: 0 1px 2px rgba(15, 39, 46, 0.04), 0 10px 30px -18px rgba(15, 39, 46, 0.28);
+    }
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --bg-app: #081116;
+      --bg-card: #0f1c22;
+      --bg-muted: #16272e;
+      --bg-glass: rgba(9, 25, 30, 0.82);
+      --border-hair: rgba(255, 255, 255, 0.10);
+      --border-strong: rgba(255, 255, 255, 0.20);
+      --text-main: #f1f7f8;
+      --text-sub: #9fb3b8;
+      --brand: #2dd4bf;
+      --brand-strong: #5eead4;
+      --brand-soft: rgba(45, 212, 191, 0.14);
+      --brand-text: #5eead4;
+      --on-brand: #04211f;
+      --warm: #fb923c;
+      --warm-hover: #fdba74;
+      --warm-soft: rgba(251, 146, 60, 0.16);
+      --on-warm: #1a0b02;
+      --accent-text: #fdba74;
+      --good-fg: #86efac;
+      --good-bg: rgba(34, 197, 94, 0.14);
+      --warn-fg: #fcd34d;
+      --warn-bg: rgba(245, 158, 11, 0.14);
+      --bad-fg: #fca5a5;
+      --bad-bg: rgba(239, 68, 68, 0.16);
+      --fc-good: #2dd4bf;
+      --fc-warn: #fbbf24;
+      --fc-danger: #f87171;
+      --ring: #2dd4bf;
+      --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.30), 0 12px 30px -18px rgba(0, 0, 0, 0.80);
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      -webkit-tap-highlight-color: transparent;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    main {
+      scrollbar-width: thin;
+      scrollbar-color: var(--border-strong) transparent;
+    }
+    main::-webkit-scrollbar { width: 10px; }
+    main::-webkit-scrollbar-track { background: transparent; }
+    main::-webkit-scrollbar-thumb {
+      background: var(--border-strong);
+      border-radius: 99px;
+      border: 3px solid transparent;
+      background-clip: padding-box;
+    }
+
+    :where(button, a, input, select, textarea, [tabindex]):focus-visible {
+      outline: 2px solid var(--ring);
+      outline-offset: 2px;
+    }
+
+    .skip-link {
+      position: fixed;
+      left: 12px;
+      top: 12px;
+      z-index: 100;
+      transform: translateY(-200%);
+      background: var(--brand);
+      color: var(--on-brand);
+      padding: 0.6rem 0.9rem;
+      border-radius: 0.75rem;
+      font-weight: 700;
+      font-size: 0.8rem;
+      transition: transform 0.15s ease;
+    }
+    .skip-link:focus { transform: none; }
+
+    .num { font-variant-numeric: tabular-nums; }
+
+    .app-surface {
+      background-color: var(--bg-card);
+      border-color: var(--border-hair);
+    }
+    .app-muted {
+      background-color: var(--bg-muted);
+      border: 1px solid var(--border-hair);
+    }
+    .app-card {
+      background-color: var(--bg-card);
+      border-radius: 20px;
+      border: 1px solid var(--border-hair);
+      box-shadow: var(--shadow-card);
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .brand-mark {
+      width: 40px;
+      height: 40px;
+      flex: 0 0 40px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 0.85rem;
+      letter-spacing: 0.02em;
+      color: #ffffff;
+      background: linear-gradient(135deg, #0f766e 0%, #0891b2 100%);
+      box-shadow: 0 8px 18px -8px rgba(15, 118, 110, 0.7);
+    }
+
+    .icon-btn {
+      width: 44px;
+      height: 44px;
+      min-width: 44px;
+      min-height: 44px;
+      flex: 0 0 auto;
+      border-radius: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg-muted);
+      border: 1px solid var(--border-hair);
+      color: var(--text-main);
+      font-size: 0.75rem;
+      font-weight: 700;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+    .icon-btn:hover { border-color: var(--border-strong); background: var(--bg-card); }
+    .icon-btn--text { width: auto; padding: 0 0.7rem; }
+
+    .btn-primary {
+      background-color: var(--warm);
+      color: var(--on-warm);
+      font-weight: 700;
+      border: 1px solid transparent;
+      transition: background-color 0.15s ease, transform 0.15s ease;
+    }
+    .btn-primary:hover { background-color: var(--warm-hover); }
+    .btn-primary:active { transform: translateY(1px); }
+
+    .btn-secondary {
+      background-color: var(--bg-muted);
+      color: var(--text-main);
+      border: 1px solid var(--border-hair);
+      font-weight: 700;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+    .btn-secondary:hover { background-color: var(--bg-card); border-color: var(--border-strong); }
+
+    .text-main { color: var(--text-main); }
+    .text-sub { color: var(--text-sub); }
+    .accent-soft-bg { background-color: var(--accent-soft); color: var(--accent-text); }
+    .accent-text { color: var(--accent-text); }
+
+    .tab-view { display: none; }
+    .tab-view.active {
+      display: block;
+      animation: tabRise 0.24s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+    }
+    @keyframes tabRise {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: none; }
+    }
+
+    /* Sidebar navigation (styles survive app.js class resets) */
+    #sideNav [data-tab] {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      width: 100%;
+      padding: 0.55rem 0.7rem;
+      border-radius: 14px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--text-sub);
+      text-align: left;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+    #sideNav [data-tab]:hover { background: var(--bg-muted); color: var(--text-main); }
+    #sideNav [data-tab].active {
+      background: var(--brand-soft);
+      color: var(--brand-text);
+      font-weight: 800;
+    }
+    .nav-ico {
+      width: 34px;
+      height: 34px;
+      flex: 0 0 34px;
+      border-radius: 11px;
+      display: grid;
+      place-items: center;
+      background: var(--bg-muted);
+      border: 1px solid var(--border-hair);
+      color: var(--text-sub);
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+    #sideNav [data-tab].active .nav-ico {
+      background: var(--brand);
+      border-color: transparent;
+      color: var(--on-brand);
+    }
+
+    /* Mobile tab bar (styles survive app.js class resets) */
+    #mobileNav { padding-bottom: max(0.45rem, env(safe-area-inset-bottom)); }
+    #mobileNav [data-tab] {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      min-width: 64px;
+      min-height: 54px;
+      padding: 0.35rem 0.55rem;
+      border-radius: 14px;
+      color: var(--text-sub);
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+    #mobileNav [data-tab] .nav-ico {
+      width: auto;
+      height: auto;
+      flex: none;
+      display: block;
+      background: transparent;
+      border: 0;
+      border-radius: 0;
+      color: inherit;
+    }
+    #mobileNav [data-tab].active { background: var(--brand-soft); color: var(--brand-text); }
+
+    .alert-banner {
+      background: linear-gradient(180deg, var(--bad-bg), var(--bg-card));
+      border-color: #dc2626 !important;
+    }
+    .alert-ping {
+      position: absolute;
+      top: -3px;
+      right: -3px;
+      width: 11px;
+      height: 11px;
+      border-radius: 999px;
+      background: #ef4444;
+      box-shadow: 0 0 0 3px var(--bg-card);
+    }
+
+    .pond-hero canvas { display: block; width: 100%; }
+    .hero-glass {
+      background: var(--bg-glass);
+      -webkit-backdrop-filter: blur(14px) saturate(1.15);
+      backdrop-filter: blur(14px) saturate(1.15);
+      border: 1px solid var(--border-hair);
+      border-radius: 16px;
+      box-shadow: 0 10px 30px -18px rgba(0, 0, 0, 0.55);
+    }
+    .score-chip {
+      --val: 90;
+      --ring: #14b8a6;
+      width: 76px;
+      height: 76px;
+      flex: 0 0 76px;
+      border-radius: 999px;
+      padding: 5px;
+      background: conic-gradient(var(--ring) calc(var(--val) * 1%), rgba(255, 255, 255, 0.72) 0);
+      box-shadow: 0 10px 24px -10px rgba(0, 0, 0, 0.5);
+    }
+    .score-chip[data-tone="warn"] { --ring: #f59e0b; }
+    .score-chip[data-tone="danger"] { --ring: #ef4444; }
+    .score-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 999px;
+      background: rgba(6, 42, 46, 0.82);
+      -webkit-backdrop-filter: blur(10px);
+      backdrop-filter: blur(10px);
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+    }
+    .score-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #b8e8e0;
+    }
+    .score-value { font-size: 1.15rem; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      flex: 0 0 auto;
+      border-radius: 999px;
+      background: var(--warm);
+      box-shadow: 0 0 0 3px var(--warm-soft);
+    }
+    .status-dot[data-tone="good"] { background: var(--brand); box-shadow: 0 0 0 3px var(--brand-soft); }
+    .status-dot[data-tone="warn"] { background: #d97706; box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.22); }
+    .status-dot[data-tone="danger"] { background: #dc2626; box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.22); }
+
+    .eyebrow {
+      font-size: 0.66rem;
+      font-weight: 800;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--text-sub);
+    }
+
+    .advice-icon {
+      width: 36px;
+      height: 36px;
+      flex: 0 0 36px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 0.9rem;
+      background: var(--good-bg);
+      color: var(--good-fg);
+    }
+    .advice-icon[data-tone="warn"] { background: var(--warn-bg); color: var(--warn-fg); }
+    .advice-icon[data-tone="danger"] { background: var(--bad-bg); color: var(--bad-fg); }
+
+    .advice-list { display: flex; flex-direction: column; gap: 0.35rem; margin-top: 0.45rem; }
+    .advice-list li {
+      position: relative;
+      padding-left: 1.05rem;
+      font-size: 0.875rem;
+      font-weight: 600;
+      line-height: 1.35;
+      color: var(--text-main);
+    }
+    .advice-list li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0.48em;
+      width: 6px;
+      height: 6px;
+      border-radius: 2px;
+      background: var(--brand);
+      transform: rotate(45deg);
+    }
+    .advice-list[data-tone="warn"] li::before { background: #d97706; }
+    .advice-list[data-tone="danger"] li::before { background: #dc2626; }
+
+    .mini-btn {
+      min-height: 44px;
+      padding: 0 0.7rem;
+      border-radius: 10px;
+      background: var(--bg-muted);
+      border: 1px solid var(--border-hair);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-main);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+    .mini-btn:hover { background: var(--bg-card); border-color: var(--border-strong); }
+
+    /* Touch targets ≥44px (UI skill P2) + press feedback + no tap delay */
+    .pill-btn { min-height: 44px; }
+    .pill-btn:active { transform: scale(0.98); }
+    #clearTrainBtn, #notifyBtn { min-height: 44px; }
+    button, a, select, input, label { touch-action: manipulation; }
+
+    .action-status {
+      display: none;
+      margin-top: 0.55rem;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--good-fg);
+    }
+    .action-status:not(:empty) { display: block; }
+
+    .metric { padding: 0.9rem 0.95rem; }
+    .metric-head { display: flex; align-items: center; gap: 0.5rem; min-width: 0; }
+    .metric-ico {
+      width: 26px;
+      height: 26px;
+      flex: 0 0 26px;
+      border-radius: 9px;
+      display: grid;
+      place-items: center;
+      background: var(--brand-soft);
+      color: var(--brand-text);
+    }
+    .metric-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      color: var(--text-sub);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .metric-value {
+      font-size: 1.5rem;
+      font-weight: 800;
+      line-height: 1.15;
+      margin-top: 0.55rem;
+      color: var(--text-main);
+      font-variant-numeric: tabular-nums;
+    }
+    .metric-value.is-danger { color: var(--bad-fg); }
+    .metric-value.is-good { color: var(--brand-text); }
+    .metric-value--sm { font-size: 1rem; line-height: 1.3; }
+    .metric-sub {
+      font-size: 0.72rem;
+      font-weight: 600;
+      line-height: 1.3;
+      color: var(--text-sub);
+      margin-top: 0.2rem;
+    }
+    .metric-sub.accent-text { color: var(--accent-text); }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      min-height: 24px;
+      padding: 0.15rem 0.55rem;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      line-height: 1;
+      border: 1px solid var(--border-hair);
+      background: var(--bg-muted);
+      color: var(--text-sub);
+      white-space: nowrap;
+    }
+    .chip-good { background: var(--good-bg); color: var(--good-fg); border-color: transparent; }
+    .chip-warn { background: var(--warn-bg); color: var(--warn-fg); border-color: transparent; }
+    .chip-bad { background: var(--bad-bg); color: var(--bad-fg); border-color: transparent; }
+    .chip-brand { background: var(--brand-soft); color: var(--brand-text); border-color: transparent; }
+    .chip .dot { width: 6px; height: 6px; border-radius: 999px; background: currentColor; }
+
+    .fc-row {
+      display: grid;
+      grid-template-columns: 52px minmax(0, 1fr) 46px;
+      align-items: center;
+      gap: 0.7rem;
+      padding: 0.7rem 0.9rem;
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border-hair);
+    }
+    .fc-row:last-child { border-bottom: 0; }
+    .fc-row.is-now { background: var(--brand-soft); }
+    .fc-time { font-size: 0.72rem; font-weight: 800; color: var(--text-main); }
+    .fc-row.is-now .fc-time { color: var(--brand-text); }
+    .fc-meta { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.3rem; }
+    .fc-state {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      font-size: 0.66rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      color: var(--text-sub);
+    }
+    .fc-state::before { content: ""; width: 6px; height: 6px; border-radius: 999px; background: currentColor; }
+    .fc-state.good { color: var(--good-fg); }
+    .fc-state.warn { color: var(--warn-fg); }
+    .fc-state.danger { color: var(--bad-fg); }
+    .fc-temp { font-size: 0.66rem; font-weight: 600; color: var(--text-sub); font-variant-numeric: tabular-nums; }
+    .fc-track { height: 8px; border-radius: 999px; overflow: hidden; background: var(--bg-muted); }
+    .fc-fill { height: 100%; border-radius: 999px; transition: width 0.35s ease; }
+    .fc-pct { text-align: right; font-size: 0.8rem; font-weight: 800; color: var(--text-main); font-variant-numeric: tabular-nums; }
+
+    .takeaway {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.7rem;
+      padding: 0.85rem 0.9rem;
+      border-radius: 14px;
+      background: var(--good-bg);
+      color: var(--good-fg);
+    }
+    .takeaway[data-tone="warn"] { background: var(--warn-bg); color: var(--warn-fg); }
+    .takeaway[data-tone="danger"] { background: var(--bad-bg); color: var(--bad-fg); }
+    .takeaway-ico {
+      width: 30px;
+      height: 30px;
+      flex: 0 0 30px;
+      border-radius: 9px;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      background: rgba(255, 255, 255, 0.55);
+    }
+    html[data-theme="dark"] .takeaway-ico { background: rgba(0, 0, 0, 0.25); }
+    .takeaway-title {
+      font-size: 0.62rem;
+      font-weight: 800;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      opacity: 0.8;
+    }
+    .takeaway-text { font-size: 0.84rem; font-weight: 600; line-height: 1.4; margin-top: 2px; }
+
+    .pill-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      font-weight: 700;
+      line-height: 1.15;
+      text-align: center;
+      border: 1px solid var(--border-hair);
+      background: var(--bg-muted);
+      color: var(--text-sub);
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+    .pill-btn.active {
+      background: var(--brand);
+      color: var(--on-brand);
+      border-color: transparent;
+      box-shadow: 0 6px 16px -10px rgba(15, 118, 110, 0.65);
+    }
+    .pill-btn.inactive:hover {
+      background: var(--bg-card);
+      color: var(--text-main);
+      border-color: var(--border-strong);
+    }
+
+    .train-btn {
+      min-height: 52px;
+      padding: 0.5rem 0.65rem;
+      border-radius: 14px;
+      background: var(--bg-muted);
+      border: 1px solid var(--border-hair);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      font-size: 0.74rem;
+      font-weight: 700;
+      line-height: 1.2;
+      color: var(--text-main);
+      text-align: left;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+    .train-btn:hover { background: var(--brand-soft); border-color: var(--brand); }
+    .train-count {
+      min-width: 24px;
+      height: 24px;
+      flex: 0 0 24px;
+      padding: 0 0.3rem;
+      border-radius: 8px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-hair);
+      display: grid;
+      place-items: center;
+      font-size: 0.68rem;
+      font-weight: 800;
+      color: var(--text-sub);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stat-tile {
+      padding: 0.75rem 0.5rem;
+      border-radius: 14px;
+      background: var(--bg-muted);
+      border: 1px solid var(--border-hair);
+      text-align: center;
+    }
+    .stat-label { font-size: 0.65rem; font-weight: 700; color: var(--text-sub); }
+    .stat-value {
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-top: 0.2rem;
+      font-variant-numeric: tabular-nums;
+    }
+    .stat-value.is-danger { color: var(--bad-fg); }
+    .stat-value--sm { font-size: 0.85rem; color: var(--brand-text); }
+
+    @media (max-width: 767px) {
+      main { padding-bottom: calc(86px + env(safe-area-inset-bottom)); }
+      .mobile-header { padding-top: max(0.625rem, env(safe-area-inset-top)); }
+      #comfortChip { width: 68px; height: 68px; flex-basis: 68px; }
+      .metric-value { font-size: 1.35rem; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.001ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body class="h-screen flex flex-col md:flex-row overflow-hidden antialiased">
+
+  <a href="#appMain" class="skip-link">Skip to pond status</a>
+
+  <!-- Desktop App Sidebar -->
+  <aside class="hidden md:flex md:w-[272px] shrink-0 app-surface border-r flex-col justify-between p-4 gap-4">
+    <div class="space-y-5">
+      <div class="flex items-center justify-between gap-2 px-1 pt-1">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="brand-mark" aria-hidden="true">AG</div>
+          <div class="min-w-0">
+            <div class="font-extrabold text-main text-lg leading-tight truncate">AquaGuard</div>
+            <div id="liveBadgeDesk" class="text-xs font-semibold accent-text truncate">Demo Mode</div>
+          </div>
+        </div>
+        <button type="button" data-theme-toggle title="Light / Dark" aria-label="Switch color theme" class="icon-btn">
+          <span class="theme-icon" aria-hidden="true">☾</span>
+        </button>
+      </div>
+
+      <nav id="sideNav" class="space-y-1" aria-label="App sections">
+        <button type="button" data-tab="pond" class="nav-btn sidebar-btn active" aria-current="page">
+          <span class="nav-ico" aria-hidden="true">
+            <svg class="w-[18px] h-[18px]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"/></svg>
+          </span>
+          <span data-i18n="navPond">My Pond</span>
+        </button>
+        <button type="button" data-tab="forecast" class="nav-btn sidebar-btn inactive">
+          <span class="nav-ico" aria-hidden="true">
+            <svg class="w-[18px] h-[18px]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          </span>
+          <span data-i18n="navForecast">Next 6 Hours</span>
+        </button>
+        <button type="button" data-tab="camera" class="nav-btn sidebar-btn inactive">
+          <span class="nav-ico" aria-hidden="true">
+            <svg class="w-[18px] h-[18px]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><circle cx="12" cy="13" r="3"/></svg>
+          </span>
+          <span data-i18n="navCam">Water &amp; Guard</span>
+        </button>
+        <button type="button" data-tab="unit" class="nav-btn sidebar-btn inactive">
+          <span class="nav-ico" aria-hidden="true">
+            <svg class="w-[18px] h-[18px]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><circle cx="12" cy="12" r="3"/></svg>
+          </span>
+          <span data-i18n="navUnit">Pond Unit</span>
+        </button>
+      </nav>
+    </div>
+
+    <div class="space-y-2.5">
+      <div class="p-3 rounded-2xl app-muted space-y-1">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-bold text-sub uppercase tracking-wide" data-i18n="smsLabel">Phone SMS</span>
+          <span class="status-dot" data-tone="good" aria-hidden="true"></span>
+        </div>
+        <div id="smsStatusDesk" class="text-xs font-bold text-main">Phone Alerts Ready</div>
+      </div>
+      <div class="flex items-center justify-between gap-2 px-1">
+        <span class="text-xs font-semibold text-sub" data-i18n="brandTag">Offline pond monitor</span>
+        <button type="button" data-lang-toggle class="text-xs font-bold accent-text hover:underline rounded-lg px-1 py-1">Pidgin</button>
+      </div>
+      <button id="connectBtnDesk" class="w-full h-11 rounded-xl btn-primary text-xs">
+        Connect AquaGuard
+      </button>
+    </div>
+  </aside>
+
+  <!-- Mobile App Top Status Bar -->
+  <header class="md:hidden mobile-header shrink-0 app-surface border-b px-4 py-2.5 flex items-center justify-between gap-2">
+    <div class="flex items-center gap-2.5 min-w-0">
+      <div class="w-9 h-9 rounded-xl brand-mark" style="width:36px;height:36px;flex-basis:36px;border-radius:12px;font-size:0.7rem;" aria-hidden="true">AG</div>
+      <div class="min-w-0">
+        <div class="font-extrabold text-main text-sm leading-none truncate">AquaGuard</div>
+        <div id="liveBadgeMob" class="text-xs font-semibold accent-text mt-1 truncate">Demo Mode</div>
+      </div>
+    </div>
+    <div class="flex items-center gap-1.5 shrink-0">
+      <button type="button" data-theme-toggle aria-label="Switch color theme" class="icon-btn" style="width:38px;height:38px;">
+        <span class="theme-icon" aria-hidden="true">☾</span>
+      </button>
+      <button type="button" data-lang-toggle aria-label="Switch language" class="icon-btn icon-btn--text" style="height:38px;">
+        Pidgin
+      </button>
+      <button id="connectBtnMob" class="h-10 px-3 rounded-xl btn-primary text-xs">
+        Connect
+      </button>
+    </div>
+  </header>
+
+  <!-- Scrollbar-Free Main Viewport -->
+  <main id="appMain" tabindex="-1" class="flex-1 overflow-y-auto px-4 py-4 md:p-6">
+    <div class="max-w-4xl mx-auto">
+
+      <!-- TAB 1: MY POND -->
+      <section id="tab-pond" class="tab-view active space-y-3.5" aria-label="My Pond">
+        <!-- Urgent Predator / Intruder Alert Card (Appears Automatically when Predator or Human Detected) -->
+        <div id="predatorBanner" class="hidden app-card alert-banner p-3.5 border-2 flex items-center justify-between gap-3" role="alert">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="relative shrink-0">
+              <canvas id="predatorThumb" width="72" height="54" class="w-16 h-12 rounded-xl border shrink-0 bg-zinc-900" style="border-color: var(--border-hair);" aria-hidden="true"></canvas>
+              <span class="alert-ping" aria-hidden="true"></span>
+            </div>
+            <div class="min-w-0">
+              <div id="predatorTitle" class="text-sm font-extrabold text-red-600 truncate">Predator Detected Near Pond!</div>
+              <div id="predatorSub" class="text-xs text-sub truncate">Picture captured automatically — open Water &amp; Guard to inspect.</div>
+            </div>
+          </div>
+          <button type="button" id="viewPredatorBtn" class="h-10 px-3.5 rounded-xl btn-primary text-xs shrink-0" data-i18n="seePhoto">See Photo</button>
+        </div>
+
+        <!-- Living Pond Visual -->
+        <div class="app-card pond-hero overflow-hidden relative">
+          <canvas id="pondScene" class="w-full h-[260px] sm:h-[320px] block" aria-label="Animated pond view showing fish, water level and pump status" role="img"></canvas>
+
+          <div class="absolute top-3 left-3 right-3 flex items-start justify-between gap-2 pointer-events-none">
+            <div class="hero-glass px-3.5 py-2.5 max-w-[72%]">
+              <div class="flex items-center gap-1.5">
+                <span id="statusDot" class="status-dot" data-tone="good" aria-hidden="true"></span>
+                <span class="text-[10px] font-extrabold text-sub uppercase tracking-[0.08em]" data-i18n="pondCheck">Pond Check</span>
+              </div>
+              <h1 id="heroHeadline" class="text-[15px] sm:text-xl font-extrabold text-main leading-tight mt-1">
+                Your pond is healthy. Feed normally.
+              </h1>
+            </div>
+
+            <div id="comfortChip" class="score-chip pointer-events-none" style="--val:92" data-tone="good">
+              <div class="score-inner">
+                <span class="score-label" data-i18n="comfortLabel">Comfort</span>
+                <span id="comfortScore" class="score-value num">92%</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- What To Do Now + Smart Feed Timer + Voice Readout -->
+        <div class="app-card p-3.5 flex items-start gap-3">
+          <div id="adviceIconWrap" class="advice-icon" data-tone="good" aria-hidden="true">✓</div>
+          <div class="min-w-0 flex-1">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="eyebrow" data-i18n="whatToDo">What To Do Now</span>
+              <div class="flex items-center gap-1.5">
+                <button type="button" id="feedNowBtn" class="mini-btn" aria-pressed="false">Feed Now</button>
+                <button type="button" id="speakBtn" class="mini-btn"><svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H3v6h3l5 4V5z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15.5 8.5a5 5 0 010 7M18.5 5.5a9 9 0 010 13"/></svg><span data-i18n="speakAlert">Speak</span></button>
+              </div>
+            </div>
+            <ul id="heroAdviceList" class="advice-list"></ul>
+            <p id="actionStatus" class="action-status" role="status" aria-live="polite"></p>
+          </div>
+        </div>
+
+        <!-- 4 Real Readings -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="app-card metric">
+            <div class="metric-head">
+              <span class="metric-ico" aria-hidden="true">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 3.5a1.5 1.5 0 013 0v8.2a4 4 0 11-3 0V3.5z"/><path stroke-linecap="round" d="M12 14v-4"/></svg>
+              </span>
+              <span class="metric-label" data-i18n="lblWarmth">Water Warmth</span>
+            </div>
+            <div id="valTemp" class="metric-value">--</div>
+            <div id="subTemp" class="metric-sub accent-text">--</div>
+          </div>
+
+          <div class="app-card metric">
+            <div class="metric-head">
+              <span class="metric-ico" aria-hidden="true">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8c2.5-2 5.5-2 8 0s5.5 2 8 0M3 13c2.5-2 5.5-2 8 0s5.5 2 8 0M3 18c2.5-2 5.5-2 8 0s5.5 2 8 0"/></svg>
+              </span>
+              <span class="metric-label" data-i18n="lblLevel">Water Level</span>
+            </div>
+            <div id="valLevel" class="metric-value">--</div>
+            <div id="subLevel" class="metric-sub">--</div>
+          </div>
+
+          <div class="app-card metric">
+            <div class="metric-head">
+              <span class="metric-ico" aria-hidden="true">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12h3l2.5-6 4 12 2.5-6H21"/></svg>
+              </span>
+              <span class="metric-label" data-i18n="lblActivity">Fish Activity</span>
+            </div>
+            <div id="valSound" class="metric-value metric-value--sm">--</div>
+            <div id="subSound" class="metric-sub accent-text">--</div>
+          </div>
+
+          <div class="app-card metric">
+            <div class="metric-head">
+              <span class="metric-ico" aria-hidden="true">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></svg>
+              </span>
+              <span class="metric-label" data-i18n="lblPower">Pump &amp; Power</span>
+            </div>
+            <div id="valPower" class="metric-value metric-value--sm">--</div>
+            <div id="subPower" class="metric-sub">--</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: WEATHER-STYLE NEXT 6 HOURS WATCH -->
+      <section id="tab-forecast" class="tab-view space-y-4" aria-label="Next 6 hours">
+        <div class="app-card p-4 sm:p-5 space-y-4">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div class="flex items-start gap-3 min-w-0">
+              <span class="metric-ico" style="width:34px;height:34px;flex-basis:34px;" aria-hidden="true">
+                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              </span>
+              <div class="min-w-0">
+                <h2 class="text-base sm:text-lg font-extrabold text-main leading-snug" data-i18n="forecastTitle">Hourly Pond Outlook (Next 6 Hours)</h2>
+                <p class="text-xs text-sub mt-1" data-i18n="forecastSub">Just like a weather report: see at a glance if fish stay comfortable or need extra air.</p>
+              </div>
+            </div>
+            <span id="forecastBadge" class="chip chip-good">Steady</span>
+          </div>
+
+          <!-- Clean Horizontal 6-Hour Outlook Rows (Easy-to-Read Phone List Style) -->
+          <div id="hourlyStrip" role="list" class="rounded-2xl border overflow-hidden" style="border-color: var(--border-hair);"></div>
+
+          <div id="forecastTakeaway" class="takeaway" data-tone="good">
+            <span id="forecastTakeawayIcon" class="takeaway-ico" aria-hidden="true">✓</span>
+            <div class="min-w-0">
+              <div class="takeaway-title" data-i18n="takeawayTitle">Bottom line</div>
+              <p id="forecastTakeawayText" class="takeaway-text">Pond stays safe and steady for the next 6 hours. Normal feeding is fine.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: WATER & GUARD (PHOTO CHECK + PREDATOR / HUMAN AI + ON-PHONE TRAINER) -->
+      <section id="tab-camera" class="tab-view space-y-4" aria-label="Water and guard">
+        <div class="app-card p-4 sm:p-5 space-y-4">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-2">
+                <h2 class="text-base sm:text-lg font-extrabold text-main" data-i18n="camTitle">Pond Camera &amp; Predator AI</h2>
+                <span id="visionEngineBadge" class="chip chip-brand">On-Phone AI Ready</span>
+              </div>
+              <p class="text-xs text-sub mt-1" data-i18n="camSub">Auto-checks pictures from pond unit for Predators, Humans, Algae &amp; Muddy Water.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" id="snapFromUnitBtn" class="h-10 px-3 rounded-xl btn-secondary text-xs inline-flex items-center gap-2" aria-pressed="true">
+                <span id="autoCamDot" class="status-dot" data-tone="good" aria-hidden="true"></span>
+                <span id="autoCamLabel">Auto-Cam: ON</span>
+              </button>
+              <button type="button" id="uploadPhotoBtn" class="h-10 px-3.5 rounded-xl btn-primary text-xs inline-flex items-center gap-2">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M12 16V4m0 0L7 9m5-5l5 5"/></svg>
+                <span data-i18n="uploadPhoto">Upload Photo</span>
+              </button>
+              <input id="photoInput" type="file" accept="image/*" class="sr-only" aria-label="Upload a pond photo" />
+            </div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row items-center gap-4 p-3.5 rounded-2xl border" style="background-color: var(--bg-muted); border-color: var(--border-hair);">
+            <canvas id="photoPreviewCanvas" width="192" height="144" class="w-full sm:w-48 h-36 rounded-xl border shrink-0" style="border-color: var(--border-hair);" aria-label="Current pond photo preview" role="img"></canvas>
+            <div class="space-y-2 flex-1 min-w-0 w-full">
+              <div class="flex flex-wrap items-center gap-2">
+                <span id="waterStatus" class="text-base font-extrabold text-main leading-tight">Healthy Pond Green</span>
+                <span id="visionConfBadge" class="chip num">--%</span>
+              </div>
+              <p id="waterAction" class="text-sm text-sub leading-relaxed">Water clarity looks healthy for fish.</p>
+              <div class="flex flex-wrap items-center gap-2 pt-0.5">
+                <span id="smsStatus" class="chip chip-warn">Phone Alerts Ready</span>
+                <span id="camFeedMeta" class="text-xs text-sub leading-snug">Waiting for photo or live unit camera</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Uniform Neutral On-Phone Training Grid -->
+        <div class="app-card p-4 sm:p-5 space-y-3">
+          <div class="flex items-start justify-between gap-3">
+            <div class="min-w-0">
+              <h3 class="text-sm font-extrabold text-main" data-i18n="trainTitle">Teach Your Phone AI (Works Offline)</h3>
+              <p class="text-xs text-sub mt-0.5" data-i18n="trainSub">Snap or upload any photo above, then tap what it shows so your phone detects it next time.</p>
+            </div>
+            <button type="button" id="clearTrainBtn" class="text-xs font-bold accent-text hover:underline shrink-0 min-h-[36px] px-1 rounded-lg" data-i18n="resetTrain">Reset</button>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 pt-1">
+            <button type="button" data-train="good_pond" class="train-btn">
+              <span data-i18n="trainGood">+ Good Pond</span>
+              <span id="cnt-good_pond" class="train-count">0</span>
+            </button>
+            <button type="button" data-train="algae_bloom" class="train-btn">
+              <span data-i18n="trainAlgae">+ Algae</span>
+              <span id="cnt-algae_bloom" class="train-count">0</span>
+            </button>
+            <button type="button" data-train="muddy_water" class="train-btn">
+              <span data-i18n="trainMuddy">+ Muddy</span>
+              <span id="cnt-muddy_water" class="train-count">0</span>
+            </button>
+            <button type="button" data-train="dead_fish_foam" class="train-btn">
+              <span data-i18n="trainFoam">+ Foam / Dead Fish</span>
+              <span id="cnt-dead_fish_foam" class="train-count">0</span>
+            </button>
+            <button type="button" data-train="predator" class="train-btn">
+              <span data-i18n="trainPredator">+ Predator / Animal</span>
+              <span id="cnt-predator" class="train-count">0</span>
+            </button>
+            <button type="button" data-train="human" class="train-btn">
+              <span data-i18n="trainHuman">+ Human</span>
+              <span id="cnt-human" class="train-count">0</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: UNIT SETTINGS & DEMO SCENARIOS -->
+      <section id="tab-unit" class="tab-view space-y-4" aria-label="Pond unit settings">
+        <div class="app-card p-4 sm:p-5 space-y-4">
+          <h2 class="text-base font-extrabold text-main" data-i18n="unitTitle">Theme, Fish &amp; Language</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="space-y-2">
+              <div class="eyebrow" data-i18n="lblTheme">Theme</div>
+              <div class="flex gap-2">
+                <button type="button" data-theme-set="light" class="pill-btn active flex-1 h-10 rounded-xl text-xs font-bold transition" aria-pressed="true">
+                  <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path stroke-linecap="round" d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4l1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+                  <span data-i18n="themeLight">Light</span>
+                </button>
+                <button type="button" data-theme-set="dark" class="pill-btn inactive flex-1 h-10 rounded-xl text-xs font-bold transition" aria-pressed="false">
+                  <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M20 14.5A8 8 0 019.5 4a8 8 0 1010.5 10.5z"/></svg>
+                  <span data-i18n="themeDark">Dark</span>
+                </button>
+              </div>
+            </div>
+            <div class="space-y-2">
+              <div class="eyebrow" data-i18n="lblSpecies">Fish Species</div>
+              <div class="flex gap-2">
+                <button type="button" data-species="catfish" class="pill-btn active flex-1 h-10 rounded-xl text-xs font-bold transition" aria-pressed="true">
+                  <span data-i18n="speciesCatfish">Catfish</span>
+                </button>
+                <button type="button" data-species="tilapia" class="pill-btn inactive flex-1 h-10 rounded-xl text-xs font-bold transition" aria-pressed="false">
+                  <span data-i18n="speciesTilapia">Tilapia</span>
+                </button>
+              </div>
+            </div>
+            <div class="space-y-2">
+              <div class="eyebrow" data-i18n="lblLang">Language</div>
+              <div class="flex flex-wrap gap-2">
+                <button type="button" data-lang="en" class="pill-btn active flex-1 basis-[30%] h-10 rounded-xl text-xs font-bold transition" aria-pressed="true">
+                  <span data-i18n="langEnglish">English</span>
+                </button>
+                <button type="button" data-lang="pcm" class="pill-btn inactive flex-1 basis-[30%] h-10 rounded-xl text-xs font-bold transition" aria-pressed="false">
+                  <span data-i18n="langPidgin">Pidgin</span>
+                </button>
+                <button type="button" data-lang="ha" class="pill-btn inactive flex-1 basis-[30%] h-10 rounded-xl text-xs font-bold transition" aria-pressed="false">
+                  <span data-i18n="langHausa">Hausa</span>
+                </button>
+                <button type="button" data-lang="yo" class="pill-btn inactive flex-1 basis-[30%] h-10 rounded-xl text-xs font-bold transition" aria-pressed="false">
+                  <span data-i18n="langYoruba">Yorùbá</span>
+                </button>
+                <button type="button" data-lang="ig" class="pill-btn inactive flex-1 basis-[30%] h-10 rounded-xl text-xs font-bold transition" aria-pressed="false">
+                  <span data-i18n="langIgbo">Igbo</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="app-card p-4 sm:p-5 space-y-3">
+          <div class="text-sm font-extrabold text-main" data-i18n="devicesTitle">My Pond Units</div>
+          <label class="block text-xs text-sub" for="deviceSelect">Unit</label>
+          <select id="deviceSelect" class="w-full rounded-xl border px-3 py-2 text-sm" aria-label="Pond unit"></select>
+          <div class="grid grid-cols-1 sm:grid-cols-[1fr_1.4fr_auto] gap-2 items-end">
+            <div>
+              <label class="block text-xs text-sub mb-1" for="deviceName">Pond name</label>
+              <input id="deviceName" type="text" placeholder="e.g. Main Pond" class="w-full min-h-[44px] rounded-xl border px-3 py-2 text-sm">
+            </div>
+            <div>
+              <label class="block text-xs text-sub mb-1" for="deviceUrl">Cloud relay URL (optional)</label>
+              <input id="deviceUrl" type="url" placeholder="https://your-relay:8080" class="w-full min-h-[44px] rounded-xl border px-3 py-2 text-sm">
+            </div>
+            <button type="button" id="addDeviceBtn" class="btn-warm min-h-[44px] h-11 rounded-xl px-4 text-xs font-bold" data-i18n="addDevice">Add Unit</button>
+          </div>
+          <p class="text-xs text-sub leading-relaxed">Local Wi-Fi works anywhere near the pond with no relay. Add a relay URL (see CLOUD.md) to watch a far pond from home.</p>
+        </div>
+
+        <div class="app-card p-4 sm:p-5 space-y-3">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <div class="text-sm font-extrabold text-main" data-i18n="notifyTitle">Phone Alerts</div>
+            <button type="button" id="notifyBtn" class="btn-warm h-10 rounded-xl px-4 text-xs font-bold" data-i18n="notifyBtn">Enable Phone Alerts</button>
+          </div>
+          <p id="notifyStatus" class="text-xs text-sub" data-i18n="notifyOff">Enable to get alert notifications on this phone</p>
+        </div>
+
+        <div class="app-card p-4 sm:p-5 space-y-3">
+          <div class="flex items-center gap-2">
+            <span class="metric-ico" style="width:30px;height:30px;flex-basis:30px;" aria-hidden="true">
+              <svg class="w-[18px] h-[18px]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+            </span>
+            <div class="text-sm font-extrabold text-main" data-i18n="unitStatsTitle">NEPA &amp; Unit Health Scorecard</div>
+          </div>
+          <div class="grid grid-cols-3 gap-2.5 text-center">
+            <div class="stat-tile">
+              <div class="stat-label" data-i18n="statOutages">Power Cuts</div>
+              <div id="statOutages" class="stat-value">0</div>
+            </div>
+            <div class="stat-tile">
+              <div class="stat-label" data-i18n="statAirtime">SIM Credit</div>
+              <div id="statAirtime" class="stat-value">₦350</div>
+            </div>
+            <div class="stat-tile">
+              <div class="stat-label" data-i18n="statWeather">Rain Filter</div>
+              <div id="statWeather" class="stat-value stat-value--sm">Clear</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="app-card p-4 sm:p-5 space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="text-sm font-extrabold text-main" data-i18n="demoTitle">Test Farm Situations</div>
+              <p class="text-xs text-sub mt-0.5" data-i18n="demoSub">Try real pond problems including predator detection and watch alerts trigger right away.</p>
+            </div>
+            <span class="chip chip-brand shrink-0" data-i18n="demoBadge">Demo</span>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 pt-1">
+            <button type="button" data-scenario="normal" class="pill-btn active h-11 rounded-xl text-xs font-bold transition" aria-pressed="true">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path stroke-linecap="round" d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4l1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+              <span data-i18n="scnNormal">Normal Day</span>
+            </button>
+            <button type="button" data-scenario="predator" class="pill-btn inactive h-11 rounded-xl text-xs font-bold transition" aria-pressed="false">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M4 10c0-2 1.5-3.5 3.5-3.5S11 8 11 10s-1.5 3.5-3.5 3.5S4 12 4 10zm9 0c0-2 1.5-3.5 3.5-3.5S20 8 20 10s-1.5 3.5-3.5 3.5S13 12 13 10zM7 14.5c1.5 2.5 3.5 4 5 4s3.5-1.5 5-4"/></svg>
+              <span data-i18n="scnPredator">Predator</span>
+            </button>
+            <button type="button" data-scenario="power_cut" class="pill-btn inactive h-11 rounded-xl text-xs font-bold transition" aria-pressed="false">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/><path stroke-linecap="round" d="M3 3l18 18"/></svg>
+              <span data-i18n="scnPower">Power Cut</span>
+            </button>
+            <button type="button" data-scenario="air_fault" class="pill-btn inactive h-11 rounded-xl text-xs font-bold transition" aria-pressed="false">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8h9a3 3 0 10-3-3M3 12h13a3 3 0 11-3 3M3 16h7"/><path stroke-linecap="round" d="M19 19l-3-3"/></svg>
+              <span data-i18n="scnAir">Air Hose Blocked</span>
+            </button>
+            <button type="button" data-scenario="warm_stress" class="pill-btn inactive h-11 rounded-xl text-xs font-bold transition" aria-pressed="false">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 3.5a1.5 1.5 0 013 0v8.2a4 4 0 11-3 0V3.5z"/><path stroke-linecap="round" d="M12 14v-4"/></svg>
+              <span data-i18n="scnWarm">Too Hot / Low Water</span>
+            </button>
+            <button type="button" data-scenario="green_water" class="pill-btn inactive h-11 rounded-xl text-xs font-bold transition" aria-pressed="false">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3s6 6.5 6 10.5a6 6 0 11-12 0C6 9.5 12 3 12 3z"/><path stroke-linecap="round" d="M9 14c0 1.5 1.2 2.5 3 2.5"/></svg>
+              <span data-i18n="scnGreen">Water Too Green</span>
+            </button>
+          </div>
+          <p class="text-xs text-sub leading-relaxed pt-0.5" data-i18n="demoNote">Demo data only — these buttons simulate pond events on this phone.</p>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- Mobile Fixed Bottom Navigation Bar -->
+  <nav id="mobileNav" class="md:hidden fixed bottom-0 left-0 right-0 app-surface border-t px-2 pt-1.5 flex items-center justify-around z-40" aria-label="Mobile navigation">
+    <button type="button" data-tab="pond" class="nav-btn active" aria-current="page">
+      <span class="nav-ico" aria-hidden="true">
+        <svg class="w-[22px] h-[22px]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"/></svg>
+      </span>
+      <span data-i18n="navPondMob">Pond</span>
+    </button>
+    <button type="button" data-tab="forecast" class="nav-btn inactive">
+      <span class="nav-ico" aria-hidden="true">
+        <svg class="w-[22px] h-[22px]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+      </span>
+      <span data-i18n="navForecastMob">6h Watch</span>
+    </button>
+    <button type="button" data-tab="camera" class="nav-btn inactive">
+      <span class="nav-ico" aria-hidden="true">
+        <svg class="w-[22px] h-[22px]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><circle cx="12" cy="13" r="3"/></svg>
+      </span>
+      <span data-i18n="navCamMob">Guard</span>
+    </button>
+    <button type="button" data-tab="unit" class="nav-btn inactive">
+      <span class="nav-ico" aria-hidden="true">
+        <svg class="w-[22px] h-[22px]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><circle cx="12" cy="12" r="3"/></svg>
+      </span>
+      <span data-i18n="navUnitMob">Unit</span>
+    </button>
+  </nav>
+
+  <script src="vendor/tf.min.js"></script>
+  <script src="vendor/coco-ssd.min.js"></script>
+  <script src="ai-engine.js"></script>
+  <script src="vision-model.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

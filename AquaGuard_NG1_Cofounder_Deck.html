@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>AquaGuard NG-1 — Complete Co-Founder Hardware Briefing</title>
+<style>
+  @page { size: 1280px 720px; margin: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+    background: #000; color: #f5f5f7;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+  .slide {
+    width: 1280px; height: 720px; position: relative; overflow: hidden;
+    page-break-after: always; break-after: page;
+    background: #000; display: flex; flex-direction: column;
+    padding: 44px 66px 50px;
+  }
+  .slide.paper { background: #fbfbfd; color: #111315; }
+  .slide.studio { background: #141619; color: #f5f5f7; }
+
+  .topbar {
+    display: flex; justify-content: space-between; align-items: center;
+    padding-bottom: 14px; border-bottom: 1px solid rgba(255,255,255,0.10);
+    font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; color: #86868b;
+    flex-shrink: 0;
+  }
+  .paper .topbar { border-color: rgba(0,0,0,0.09); color: #6e6e73; }
+  .brand-mark { display: flex; align-items: center; gap: 8px; color: #f5f5f7; font-weight: 600; }
+  .paper .brand-mark { color: #111315; }
+  .brand-mark i { width: 8px; height: 8px; border-radius: 50%; background: #0e9f96; display: inline-block; }
+
+  .body { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+
+  .kicker {
+    font-size: 11.5px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase;
+    color: #14d8cb; margin-bottom: 8px;
+  }
+  .paper .kicker { color: #0a7f78; }
+  h1 { font-size: 66px; font-weight: 700; letter-spacing: -0.045em; line-height: 0.98; margin-bottom: 16px; }
+  h2 { font-size: 38px; font-weight: 700; letter-spacing: -0.035em; line-height: 1.07; margin-bottom: 10px; }
+  .deck-sub { font-size: 17.5px; color: #a1a1aa; line-height: 1.48; max-width: 600px; }
+  .paper .deck-sub { color: #52525b; }
+  .accent { color: #14d8cb; }
+  .paper .accent { color: #0a7f78; }
+
+  .split { display: grid; grid-template-columns: 0.9fr 1.1fr; gap: 44px; align-items: center; }
+  .split-eq { display: grid; grid-template-columns: 1fr 1fr; gap: 36px; align-items: center; }
+  .split-wide { display: grid; grid-template-columns: 1.28fr 0.72fr; gap: 38px; align-items: center; }
+
+  .frame {
+    background: #1d1f21; border-radius: 18px; overflow: hidden;
+    border: 1px solid rgba(255,255,255,0.09);
+    display: flex; align-items: center; justify-content: center; padding: 8px;
+  }
+  .paper .frame { border-color: rgba(0,0,0,0.10); box-shadow: 0 20px 50px rgba(0,0,0,0.10); }
+  .frame img { width: 100%; height: 100%; object-fit: contain; display: block; border-radius: 12px; }
+
+  .stats {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 34px;
+    margin-top: 38px; padding-top: 28px; border-top: 1px solid rgba(0,0,0,0.10);
+  }
+  .stat-num { font-size: 54px; font-weight: 700; letter-spacing: -0.045em; color: #0a7f78; line-height: 1; }
+  .stat-lbl { font-size: 16px; font-weight: 600; margin: 10px 0 6px; color: #111315; }
+  .stat-desc { font-size: 13.5px; color: #6e6e73; line-height: 1.5; }
+
+  .spec-list { display: grid; gap: 0; margin-top: 14px; }
+  .spec {
+    display: grid; grid-template-columns: 152px 1fr; gap: 14px;
+    padding: 11px 0; border-bottom: 1px solid rgba(255,255,255,0.10); font-size: 13.5px; line-height: 1.42;
+  }
+  .paper .spec { border-color: rgba(0,0,0,0.09); }
+  .spec:last-child { border-bottom: none; }
+  .spec b { color: #f5f5f7; font-weight: 600; }
+  .paper .spec b { color: #111315; }
+  .spec span { color: #a1a1aa; }
+  .paper .spec span { color: #52525b; }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 20px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 20px; }
+  .panel {
+    background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.10);
+    border-radius: 18px; padding: 20px 22px;
+  }
+  .paper .panel { background: #fff; border-color: rgba(0,0,0,0.08); box-shadow: 0 8px 24px rgba(0,0,0,0.04); }
+  .panel h3 { font-size: 16px; font-weight: 700; margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+  .panel p { font-size: 13px; color: #cbd5e1; line-height: 1.5; }
+  .paper .panel p { color: #52525b; }
+  .swatch { width: 12px; height: 12px; border-radius: 4px; display: inline-block; flex-shrink: 0; }
+
+  .flow {
+    display: flex; align-items: center; gap: 10px; flex-wrap: nowrap;
+    margin-top: 22px; padding: 16px 20px; border-radius: 16px;
+    background: rgba(14,159,150,0.10); border: 1px solid rgba(20,216,203,0.25);
+    font-size: 13px; color: #e2e8f0;
+  }
+  .paper .flow { background: rgba(10,127,120,0.07); border-color: rgba(10,127,120,0.22); color: #1f2937; }
+  .flow .step { flex: 1; text-align: center; }
+  .flow .step b { display: block; color: #5eead4; font-size: 13px; margin-bottom: 2px; }
+  .paper .flow .step b { color: #0a7f78; }
+  .flow .arr { color: #64748b; font-size: 18px; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 12.2px; margin-top: 10px; }
+  th, td { text-align: left; padding: 6.5px 8px; border-bottom: 1px solid rgba(255,255,255,0.09); }
+  th { color: #14d8cb; font-weight: 700; text-transform: uppercase; font-size: 10.5px; letter-spacing: 0.8px; }
+  td { color: #cbd5e1; }
+  td.r, th.r { text-align: right; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+  .chip {
+    font-size: 11.5px; font-weight: 600; padding: 6px 13px; border-radius: 999px;
+    background: rgba(14,159,150,0.14); color: #5eead4; border: 1px solid rgba(20,216,203,0.28);
+  }
+  .paper .chip { background: rgba(10,127,120,0.08); color: #0a7f78; border-color: rgba(10,127,120,0.22); }
+  .code-pill {
+    font-family: Consolas, monospace; font-size: 11.5px; color: #5eead4;
+    background: rgba(255,255,255,0.07); padding: 2px 6px; border-radius: 5px;
+  }
+  .paper .code-pill { color: #0a7f78; background: rgba(10,127,120,0.09); }
+  .schem-box {
+    width: 100%; height: 435px; background: #090d13; border-radius: 16px;
+    border: 1px solid rgba(255,255,255,0.12); padding: 10px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .schem-box img { width: 100%; height: 100%; object-fit: contain; }
+  .foot {
+    position: absolute; left: 66px; right: 66px; bottom: 20px;
+    display: flex; justify-content: space-between; font-size: 11px; color: #6b7280;
+  }
+</style>
+</head>
+<body>
+
+<!-- 01 COVER -->
+<section class="slide">
+  <div class="topbar">
+    <div class="brand-mark"><i></i>AQUAGUARD NG-1</div>
+    <div>Complete Co-Founder Hardware Briefing · 2026</div>
+  </div>
+  <div class="body">
+    <div class="split">
+      <div>
+        <div class="kicker">Introducing The Pebble</div>
+        <h1>Smart pond<br/>protection.<br/><span class="accent">Simplified.</span></h1>
+        <p class="deck-sub">Full technical walkthrough of the enclosure, every electronic part, how each sensor works, the wiring schematic, MQTT + SMS firmware, 3D-print STLs, and exact AliExpress pricing.</p>
+        <div class="chips">
+          <div class="chip">Single ESP32-S3 CAM</div>
+          <div class="chip">IP67 Waterproof</div>
+          <div class="chip">4 Print-Ready STLs</div>
+          <div class="chip">₦52,735 Core Cart</div>
+        </div>
+      </div>
+      <div class="frame" style="height:445px;"><img src="deck_shots/01_opaque_hero.png" /></div>
+    </div>
+  </div>
+  <div class="foot"><span>Built for Nigerian Catfish &amp; Tilapia Farms</span><span>01 / 12</span></div>
+</section>
+
+<!-- 02 PROBLEM & STRATEGY -->
+<section class="slide paper">
+  <div class="topbar">
+    <div class="brand-mark"><i></i>AQUAGUARD NG-1</div>
+    <div>Problem &amp; Strategy</div>
+  </div>
+  <div class="body">
+    <div class="kicker">Why We Built This Way</div>
+    <h2 style="font-size:44px;max-width:980px;">Stop silent 3:00 AM wipeouts without fragile ₦300,000+ oxygen probes.</h2>
+    <p class="deck-sub" style="max-width:860px;margin-top:6px;">Most sudden farm deaths in Nigerian concrete and tarpaulin ponds happen when NEPA cuts out, pumps stop, and oxygen crashes overnight. Commercial dissolved-oxygen (DO) probes cost 4–8× our entire kit and foul with catfish slime within days unless cleaned weekly and calibrated monthly. We monitor the root causes instead and automatically trigger backup air.</p>
+    <div class="stats">
+      <div>
+        <div class="stat-num">40–65%</div>
+        <div class="stat-lbl">Relative mortality reduction</div>
+        <div class="stat-desc">Lifts grow-out survival from ~60–85% toward ~88–92%+ by eliminating acute power, pump, and drainage wipeouts.</div>
+      </div>
+      <div>
+        <div class="stat-num">₦600k</div>
+        <div class="stat-lbl">Protected per 1,000 fish</div>
+        <div class="stat-desc">Saving 200 catfish at ~₦3,000/kg farm-gate preserves revenue alongside sunk feed (60–84% of cycle spend).</div>
+      </div>
+      <div>
+        <div class="stat-num">₦0</div>
+        <div class="stat-lbl">Emergency alert cost</div>
+        <div class="stat-desc">Missed-call “flash” + plain Pidgin/local SMS works with zero data or smartphone; MQTT streams live data when online.</div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>Problem Statement, Realistic Target &amp; Unit Economics</span><span>02 / 12</span></div>
+</section>
+
+<!-- 03 EXTERIOR & WATERPROOFING -->
+<section class="slide studio">
+  <div class="topbar">
+    <div class="brand-mark"><i></i>AQUAGUARD NG-1</div>
+    <div>Industrial Design &amp; Waterproofing</div>
+  </div>
+  <div class="body">
+    <div class="kicker">Matte Chalk-White ASA Shell</div>
+    <h2>Zero front screws. Bottom-only ports. Built for Nigerian rain and sun.</h2>
+    <div class="split-eq" style="margin-top:20px;">
+      <div>
+        <div class="frame" style="height:365px;"><img src="deck_shots/01_opaque_hero.png" /></div>
+        <p class="deck-sub" style="font-size:13px;margin-top:10px;max-width:none;"><b>Opaque exterior:</b> White ASA reflects sunlight so internal electronics stay cool. Unified 35° pill brow houses the camera glass and a 5.2 mm white night-flash LED side by side.</p>
+      </div>
+      <div>
+        <div class="frame" style="height:365px;"><img src="deck_shots/04_bottom_ports.png" /></div>
+        <p class="deck-sub" style="font-size:13px;margin-top:10px;max-width:none;"><b>Bottom edge (drip-loop):</b> 3× PG9 cable glands (umbilical sensor tube, CT clamp, backup air pump), amber <b>SP13</b> optional solar port with dust cap, ePTFE breather vent, and unpierced rear keyhole plate.</p>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>Exterior Silhouette, Bottom Ports &amp; Zero-Penetration Mounting</span><span>03 / 12</span></div>
+</section>
+
+<!-- 04 X-RAY + EVERY BLUE PART EXPLAINED -->
+<section class="slide">
+  <div class="topbar">
+    <div class="brand-mark"><i></i>AQUAGUARD NG-1</div>
+    <div>Inside The Pebble · Component Guide</div>
+  </div>
+  <div class="body">
+    <div class="split-wide">
+      <div class="frame" style="height:495px;"><img src="deck_shots/02_xray_inside.png" /></div>
+      <div>
+        <div class="kicker">What Every Color-Coded Part Is</div>
+        <h2 style="font-size:32px;">Including every <span style="color:#60a5fa;">blue part</span>.</h2>
+        <div class="spec-list">
+          <div class="spec"><b style="color:#60a5fa;">Big Blue Box (Outside)</b><span><b>SCT-013-000 CT Clamp</b> — clips around one live AC pump wire to detect NEPA outages with zero wire cutting.</span></div>
+          <div class="spec"><b style="color:#60a5fa;">Blue Cube (Inside)</b><span><b>KY-019 1-Ch Relay</b> — electronic switch on the green PCB that turns on the backup air pump &amp; siren.</span></div>
+          <div class="spec"><b style="color:#60a5fa;">Blue Small PCB</b><span><b>LM2596 Buck Converter</b> — steps battery voltage down to a rock-solid <b>5.00 V</b> for ESP32 &amp; SIM800L.</span></div>
+          <div class="spec"><b style="color:#60a5fa;">Blue Cylinder</b><span><b>2200 µF Capacitor</b> — sits across SIM800L 5V/GND to stop brownouts during 2A GSM call bursts.</span></div>
+          <div class="spec"><b style="color:#f87171;">Red PCB</b><span><b>SIM800L Blue EVB</b> — 2G GPRS MQTT streaming + ₦0 missed calls &amp; Pidgin SMS.</span></div>
+          <div class="spec"><b style="color:#34d399;">Green Cylinders</b><span><b>2× 18650 Li-ion UPS</b> + 2S 20A BMS keeps hub alive 12–24h+ during blackouts.</span></div>
+          <div class="spec"><b style="color:#fb923c;">Orange Ring</b><span><b>2.5 mm Silicone Sponge</b> O-ring compressing smoothly around the entire waist seam.</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>Transparent X-Ray Cutaway · Aligned 35° Camera Pivot (1.6mm Lens-to-Glass)</span><span>04 / 12</span></div>
+</section>
+
+<!-- 05 OPEN CHASSIS & SNAP-IN CRADLES -->
+<section class="slide studio">
+  <div class="topbar">
+    <div class="brand-mark"><i></i>AQUAGUARD NG-1</div>
+    <div>Tool-Free Internal Assembly</div>
+  </div>
+  <div class="body">
+    <div class="split-wide">
+      <div class="frame" style="height:495px;"><img src="deck_shots/03_open_chassis.png" /></div>
+      <div>
+        <div class="kicker">Open Chassis View</div>
+        <h2 style="font-size:34px;">No internal screws.<br/>Color-coded wiring.</h2>
+        <div class="spec-list">
+          <div class="spec"><b>Teal Snap Cradles</b><span>Printed right into the chassis—just press LM2596, relay, LM358, SIM800L &amp; battery pack in until they click.</span></div>
+          <div class="spec"><b>4× M3 Chimneys</b><span>Case screws enter from the back through solid plastic tubes isolated from the wet electronics cavity.</span></div>
+          <div class="spec"><b>PG9 #1 Umbilical</b><span>One single 5-core shielded cable carries DS18B20 (yellow), Float (cyan) &amp; Piezo (purple) straight into the pod.</span></div>
+          <div class="spec"><b>Ghost Status LEDs</b><span>Green, Amber &amp; Red shine straight through 0.7 mm thin-wall plastic—zero drilled holes on the face.</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>Snap-In PCB Mounts, M3 Dry-Well Chimneys &amp; Wiring Harness</span><span>05 / 12</span></div>
+</section>
+
+<!-- 06 HOW POWER & OUTAGE RESCUE WORK -->
+<section class="slide">
+  <div class="topbar">
+    <div class="brand-mark"><i></i>AQUAGUARD NG-1</div>
+    <div>Sensor Deep Dive · Power &amp; Rescue</div>
+  </div>
+  <div class="body">
+    <div class="kicker">Acute Wipeout Prevention</div>
+    <h2>How the CT clamp, relay &amp; optional solar stop oxygen crashes.</h2>
+    <div class="grid-3">
+      <div class="panel">
+        <h3><span class="swatch" style="background:#3b82f6;"></span>SCT-013-000 CT Clamp</h3>
+        <p>The <b>big blue hinged clamp</b> snaps around <b>ONE</b> live AC wire feeding your pond pump or aerator. Using magnetic induction, it measures AC current safely with zero exposed high voltage. On a 50 Hz Nigerian grid, Core 1 samples 60 ms (3 full cycles) every second.</p>
+      </div>
+      <div class="panel">
+        <h3><span class="swatch" style="background:#2563eb;"></span>KY-019 1-Channel Relay</h3>
+        <p>If pump current reads <b>0 A for 3 continuous minutes</b> (NEPA outage, tripped breaker, or burnt pump motor), the ESP32-S3 energizes the <b>blue relay cube</b> on GPIO 20. Its COM/NO green screw terminals instantly start your 12V DC backup air pump and loud siren.</p>
+      </div>
+      <div class="panel">
+        <h3><span class="swatch" style="background:#f59e0b;"></span>Internal UPS &amp; SP13 Solar</h3>
+        <p>The internal <b>2× 18650 pack</b> powers monitoring, alerts, and camera snapshots for 12–24h+ without any solar panel. Plug an optional 80–100W farmhouse solar/12V pack into the <b>amber SP13 waterproof port</b> whenever you want to drive backup aeration all night.</p>
+      </div>
+    </div>
+    <div class="flow">
+      <div class="step"><b>1. NEPA Cuts Out</b>Pump stops · Oxygen starts falling</div>
+      <div class="arr">→</div>
+      <div class="step"><b>2. CT Clamp = 0 A</b>Confirmed for 3 min (no false flickers)</div>
+      <div class="arr">→</div>
+      <div class="step"><b>3. Relay Clicks ON</b>12V backup air + siren start automatically</div>
+      <div class="arr">→</div>
+      <div class="step"><b>4. Alert Fires</b>MQTT alert + ₦0 flash + Pidgin SMS</div>
+    </div>
+  </div>
+  <div class="foot"><span>Non-Invasive Power Sensing &amp; Autonomous Rescue Sequence</span><span>06 / 12</span></div>
+</section>
+
+<!-- 07 UNDERWATER SENSOR POD DEEP DIVE -->
+<section class="slide paper">
+  <div class="topbar">
+    <div class="brand-mark"><i></i>AQUAGUARD NG-1</div>
+    <div>Sensor Deep Dive · Submerged Pod</div>
+  </div>
+  <div class="body">
+    <div class="split">
+      <div>
+        <div class="kicker">30° Bayonet Twist-Lock · Zero Rust</div>
+        <h2 style="font-size:36px;">How all 3 sensors inside the cone work.</h2>
+        <div class="spec-list">
+          <div class="spec"><b>ZP2508 Float Switch</b><span>Hollow ring with a hidden magnet slides on a sealed reed switch. Water UP = closed (LOW = OK). Leak/tear drops ring = open (HIGH = LOW WATER) after <b>5 s debounce</b> to ignore waves.</span></div>
+          <div class="spec"><b>DS18B20 Temp Probe</b><span>Digital stainless-steel probe wired with one <b>4.7 kΩ pull-up resistor</b> to 3.3V. Clipped clear of the float ring. Alerts if pond water exits safe <b>20–34 °C</b> zone.</span></div>
+          <div class="spec"><b>27 mm Piezo Disc</b><span>Acts like an unpowered underwater mic seated in the top nose pocket. Feeding crunches &amp; panic splashes bend the disc → mV spikes → <b>LM358 100× amp</b> → <b>2× 10 kΩ divider</b> → GPIO 1 ADC.</span></div>
+          <div class="spec"><b>1-Second Cleaning</b><span>No screws underwater—twist the slotted cap 30° off to rinse algae/snails off the float switch and twist back on.</span></div>
+        </div>
+      </div>
+      <div class="frame" style="height:495px;"><img src="deck_shots/05_pod_assembled.png" /></div>
+    </div>
+  </div>
+  <div class="foot"><span>Mounted on 40mm PVC Pipe · Single 5-Core Shielded Umbilical Cable</span><span>07 / 12</span></div>
+</section>
+
+<!-- 08 CAMERA & NIGHT FLASH -->
+<section class="slide studio">
+  <div class="topbar">
+    <div class="brand-mark"><i></i>AQUAGUARD NG-1</div>
+    <div>Sensor Deep Dive · Camera &amp; Night Flash</div>
+  </div>
+  <div class="body">
+    <div class="kicker">ESP32-S3 N16R8 CAM · OV3660 (35° Downward)</div>
+    <h2>Surface vision without cloud AI—and honest limits.</h2>
+    <div class="grid-3">
+      <div class="panel">
+        <h3><span class="swatch" style="background:#0e9f96;"></span>Frame-Difference Score</h3>
+        <p>Every 5 seconds on Core 0, takes a tiny <b>320×240 grayscale frame</b> (masks top 15% sky/wall) and compares every 4th pixel to the previous frame. Takes <b>~2–5 ms (&lt;0.1% CPU)</b>. High % at feeding = healthy frenzy; sudden quiet = appetite drop / early sickness.</p>
+      </div>
+      <div class="panel">
+        <h3><span class="swatch" style="background:#94a3b8;"></span>Rolling Dead-Fish Check</h3>
+        <p>Checks for pale bright shapes staying motionless on dark water compared against a <b>rolling 5-minute baseline</b> (so shifting sunlight doesn't create false alarms). Triggers a daytime “check pond for floating dead fish” alert and saves a JPEG proof image.</p>
+      </div>
+      <div class="panel">
+        <h3><span class="swatch" style="background:#fef08a;"></span>0.2 s White Night Flash</h3>
+        <p>Stock OV3660 lenses block IR light, and PIR sensors cannot detect cold-blooded fish. At 3:00 AM, your piezo, CT clamp, temp &amp; float watch 24/7—and when an alert fires, the <b>5.2 mm white LED</b> flashes 0.2 s for a clear verification photo on microSD.</p>
+      </div>
+    </div>
+    <div class="flow">
+      <div class="step"><b>Daytime &amp; Feeding</b>Motion score + still-blob check</div>
+      <div class="arr">+</div>
+      <div class="step"><b>27 mm Piezo Fusion</b>Confirms feeding vs. rain/wind</div>
+      <div class="arr">+</div>
+      <div class="step"><b>3:00 AM Night Alerts</b>0.2s white flash → microSD JPEG</div>
+      <div class="arr">→</div>
+      <div class="step"><b>Honest Limit</b>Watches surface only, not murky bottom</div>
+    </div>
+  </div>
+  <div class="foot"><span>Aligned 1.6mm Lens-to-Glass · Shared CAM_ORIGIN Pivot</span><span>08 / 12</span></div>
+</section>
+
+<!-- 09 SCHEMATIC -->
+<section class="slide">
+  <div class="topbar">
+    <div class="brand-mark"><i></i>AQUAGUARD NG-1</div>
+    <div>Electrical Schematic</div>
+  </div>
+  <div class="body">
+    <div class="kicker">Complete Pin-to-Pin Diagram</div>
+    <h2 style="font-size:31px;margin-bottom:12px;">Single-MCU schematic — tune LM2596 to 5.00 V before first power-up.</h2>
+    <div class="schem-box"><img src="schematic.svg" /></div>
+  </div>
+  <div class="foot"><span>Full vector file saved as schematic.svg · Verify camera pins on exact clone PCB</span><span>09 / 12</span></div>
+</section>
+
+<!-- 10 FIRMWARE, MQTT, SMS & TINYML -->
+<section class="slide studio">
+  <div class="topbar">
+    <div class="brand-mark"><i></i>AQUAGUARD NG-1</div>
+    <div>Software &amp; AI Roadmap</div>
+  </div>
+  <div class="body">
+    <div class="kicker">Dual-Core FreeRTOS Firmware v2.0</div>
+    <h2>Works online, offline, on smartphones, or on a Nokia button phone.</h2>
+    <div class="grid-2">
+      <div class="panel">
+        <h3>Core 1 — Real-Time Safety (Never Freezes)</h3>
+        <p>• SCT-013 AC check every 1 s (3-min outage → backup air)<br/>
+           • ZP2508 float switch (5 s debounce) &amp; DS18B20 temp every 10 s<br/>
+           • 27 mm piezo peak tracker + panic thrashing detection<br/>
+           • 2S 18650 voltage % monitor + survival mode &lt;6.2 V<br/>
+           • 10 s Hardware Watchdog auto-reboots if anything ever stalls</p>
+      </div>
+      <div class="panel">
+        <h3>Core 0 — Comms, App &amp; Storage</h3>
+        <p>• <b>MQTT over SIM800L GPRS:</b> ~220 B JSON / 60 s (~10 MB/mo) + remote <span class="code-pill">air_on</span> <span class="code-pill">air_off</span> <span class="code-pill">snap</span> <span class="code-pill">status</span><br/>
+           • <b>SMS Fallback:</b> ₦0 missed-call + Pidgin SMS + incoming SMS control<br/>
+           • <b>Daily *310# check:</b> warns automatically below ₦200 airtime<br/>
+           • <b>Local Wi-Fi App (<span class="code-pill">192.168.4.1</span>):</b> live telemetry + Flash settings<br/>
+           • <b>Exponential backoff (1m→5m→15m)</b> saves battery on weak towers</p>
+      </div>
+    </div>
+    <div class="panel" style="margin-top:18px;">
+      <h3><span class="swatch" style="background:#14d8cb;"></span>Free Datasets Ready for V2 TinyML (Edge Impulse on ESP32-S3)</h3>
+      <p><b>Acoustic Feeding:</b> MRS-FFIA (Mendeley/Zenodo), Fish Sound Detector (GitHub), GLUBS (Zenodo) &nbsp;·&nbsp; <b>Overhead Vision:</b> Roboflow <span class="code-pill">dead fish 3</span>, <span class="code-pill">floating-dead-fish</span>, <span class="code-pill">Fish Feeding 500</span> &nbsp;·&nbsp; <b>Catfish Telemetry:</b> Kaggle NRF Aquaponics Catfish + Aquaponic IoT time-series. Plus our v2.0 firmware logs real pond CSV + JPEGs to microSD for fine-tuning!</p>
+    </div>
+  </div>
+  <div class="foot"><span>aquaguard_ng1.ino v2.0 · FREE_DATASETS.md</span><span>10 / 12</span></div>
+</section>
+
+<!-- 11 3D PRINT STLs -->
+<section class="slide">
+  <div class="topbar">
+    <div class="brand-mark"><i></i>AQUAGUARD NG-1</div>
+    <div>3D Printing &amp; Manufacturing</div>
+  </div>
+  <div class="body">
+    <div class="split-wide">
+      <div class="frame" style="height:495px;"><img src="deck_shots/06_print_layout.png" /></div>
+      <div>
+        <div class="kicker">4 Pure-Plastic STLs (OpenSCAD 2021.01)</div>
+        <h2 style="font-size:34px;">Verified manifold.<br/><span class="accent">Ready to print.</span></h2>
+        <div class="spec-list">
+          <div class="spec"><b>pebble_chassis.stl</b><span>Flat on back · no supports needed</span></div>
+          <div class="spec"><b>pebble_shell.stl</b><span>Dome-down · tree supports on 35° brow only</span></div>
+          <div class="spec"><b>sensor_pod_base.stl</b><span>Flat · bayonet lugs + bulkhead, no supports</span></div>
+          <div class="spec"><b>sensor_pod_cap.stl</b><span>Upright · slotted guard + piezo pocket, no supports</span></div>
+          <div class="spec"><b>Print Settings</b><span>Matte white ASA or PETG · 0.2 mm · 4–5 walls · 25–30% gyroid · +5°C / 102% flow</span></div>
+          <div class="spec"><b>Fasteners</b><span>4× M3×20–25 mm self-tapping into 2.5 mm pilot bosses</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>Seal camera window with neutral-cure silicone (NOT acidic bathroom silicone)</span><span>11 / 12</span></div>
+</section>
+
+<!-- 12 FULL BOM & PILOT ROADMAP -->
+<section class="slide studio">
+  <div class="topbar">
+    <div class="brand-mark"><i></i>AQUAGUARD NG-1</div>
+    <div>Complete Verified BOM &amp; Pilot Plan</div>
+  </div>
+  <div class="body">
+    <div class="kicker">Actual Prototype Cart (Ikorodu Delivery)</div>
+    <h2 style="font-size:34px;margin-bottom:4px;">₦52,735 AliExpress Choice + local consumables</h2>
+    <div class="split-eq" style="margin-top:8px;align-items:start;">
+      <table>
+        <tr><th>Component</th><th class="r">Cart Price</th></tr>
+        <tr><td>ESP32-S3 N16R8 CAM (OV3660)</td><td class="r">₦12,327</td></tr>
+        <tr><td>SCT-013-000 100A CT Clamp</td><td class="r">₦7,519</td></tr>
+        <tr><td>SIM800L Blue EVB + Antenna</td><td class="r">₦5,976</td></tr>
+        <tr><td>PG9 White Cable Glands (10 pcs)</td><td class="r">₦4,368</td></tr>
+        <tr><td>27 mm Piezo Discs (10 pcs)</td><td class="r">₦3,445</td></tr>
+        <tr><td>ZP2508 Mini Float Switch</td><td class="r">₦2,680</td></tr>
+        <tr><td>LM2596 DC-DC Buck Converter</td><td class="r">₦2,004</td></tr>
+        <tr><td>2S 20A 18650 BMS Board</td><td class="r">₦1,906</td></tr>
+        <tr><td>KY-019 1-Channel Relay</td><td class="r">₦1,816</td></tr>
+        <tr><td>2.5 mm Silicone Sponge Seal (1 m)</td><td class="r">₦1,708</td></tr>
+        <tr><td>Blue 0–25V Voltage Sensor (Batt V)</td><td class="r">₦1,283</td></tr>
+        <tr><td>LM358 100× Gain Preamp</td><td class="r">₦1,252</td></tr>
+      </table>
+      <div>
+        <div class="panel">
+          <h3><span class="swatch" style="background:#0e9f96;"></span>Buy Locally in Lagos / Hub360</h3>
+          <p>• <b>Resistors (&lt;₦300 total):</b> 2×10k, 1×4.7k, 1×1M, 3×220Ω (₦10–₦50 ea)<br/>
+             • <b>2200 µF cap</b> (~₦1,600), <b>3× 5mm LEDs</b> + <b>white flash LED</b><br/>
+             • <b>2× 18650 Li-ion cells</b> + <b>SP13 2-pin solar port</b> + <b>DS18B20</b><br/>
+             • <b>18.6 mm clear acrylic disc</b>, neutral silicone, 40 mm PVC pipe, white ASA/PETG</p>
+        </div>
+        <div class="panel" style="margin-top:16px;">
+          <h3><span class="swatch" style="background:#f59e0b;"></span>16-Week Nigeria Field Pilot</h3>
+          <p><b>Weeks 1–2:</b> Print 4 STLs, bench-test 5.00 V, MQTT, SMS &amp; relay.<br/>
+             <b>Weeks 3–16:</b> 10–12 concrete/tarpaulin farms in <b>Eriwe (Ogun) &amp; Epe (Lagos)</b>.<br/>
+             <b>Pass Gates:</b> ≥95% uptime, 0 acute blackout/leak wipeouts, ≥10–15% survival lift vs. control farms, &lt;1.5-cycle payback.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>AquaGuard NG-1 · Complete Hardware &amp; Pilot Package Ready</span><span>12 / 12</span></div>
+</section>
+
+</body>
+</html>

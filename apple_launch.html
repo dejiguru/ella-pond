@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AquaGuard NG-1 — Meet The Pebble</title>
+<style>
+  :root {
+    --bg-dark: #000000;
+    --bg-dark-2: #0a0d11;
+    --bg-light: #f5f5f7;
+    --ink-light: #f5f5f7;
+    --ink-muted: #86868b;
+    --ink-dark: #1d1d1f;
+    --teal: #0e9f96;
+    --teal-glow: #14d8cb;
+    --amber: #f59e0b;
+    --red: #ef4444;
+    --green: #22c55e;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+    background: var(--bg-dark); color: var(--ink-light);
+    overflow-x: hidden; -webkit-font-smoothing: antialiased;
+  }
+
+  /* Glass Nav */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; height: 52px; z-index: 100;
+    background: rgba(0,0,0,0.72); backdrop-filter: saturate(180%) blur(20px);
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    display: flex; align-items: center; justify-content: space-between; padding: 0 max(24px, 6vw);
+  }
+  nav .logo { font-weight: 600; font-size: 14px; letter-spacing: 0.4px; display: flex; align-items: center; gap: 8px; }
+  nav .logo span { width: 8px; height: 8px; border-radius: 50%; background: var(--teal); box-shadow: 0 0 10px var(--teal-glow); }
+  nav .links { display: flex; gap: 22px; font-size: 12px; color: var(--ink-muted); }
+  nav .links a { color: inherit; text-decoration: none; transition: color .2s; }
+  nav .links a:hover { color: #fff; }
+  nav .cta {
+    background: var(--teal); color: #fff; padding: 6px 14px; border-radius: 999px;
+    font-size: 12px; font-weight: 600; text-decoration: none;
+  }
+
+  /* Sections */
+  section { position: relative; padding: 110px max(24px, 7vw); }
+  .center { text-align: center; max-width: 900px; margin: 0 auto; }
+  .eyebrow {
+    font-size: 13px; font-weight: 600; letter-spacing: 1.4px; text-transform: uppercase;
+    color: var(--teal-glow); margin-bottom: 16px;
+  }
+  h1 {
+    font-size: clamp(44px, 7.5vw, 88px); font-weight: 700; letter-spacing: -0.04em;
+    line-height: 1.02; margin-bottom: 20px;
+  }
+  h1 .grad {
+    background: linear-gradient(120deg, #ffffff 10%, #86efac 55%, #14d8cb 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  h2 {
+    font-size: clamp(32px, 5vw, 58px); font-weight: 700; letter-spacing: -0.03em; line-height: 1.06;
+    margin-bottom: 18px;
+  }
+  .lead {
+    font-size: clamp(17px, 2vw, 22px); color: var(--ink-muted); line-height: 1.45; font-weight: 400;
+    max-width: 680px; margin: 0 auto;
+  }
+  .light-sec { background: var(--bg-light); color: var(--ink-dark); }
+  .light-sec .lead { color: #6e6e73; }
+  .light-sec .eyebrow { color: #0a7f78; }
+
+  /* Reveal Animation */
+  .reveal { opacity: 0; transform: translateY(34px); transition: opacity .9s cubic-bezier(.22,1,.36,1), transform .9s cubic-bezier(.22,1,.36,1); }
+  .reveal.in { opacity: 1; transform: translateY(0); }
+
+  /* Hero */
+  .hero { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; padding-top: 100px;
+    background: radial-gradient(circle at 50% 42%, rgba(14,159,150,0.20) 0%, rgba(0,0,0,0) 55%), #000;
+  }
+  .hero-stage {
+    position: relative; width: min(520px, 88vw); margin: 46px auto 12px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .pebble-hero {
+    width: 300px; height: 266px; border-radius: 78px;
+    background: linear-gradient(155deg, #ffffff 0%, #f1f2ee 48%, #d8dad4 100%);
+    position: relative;
+    box-shadow:
+      0 32px 70px rgba(0,0,0,0.65),
+      0 14px 0 0 #0e9f96,
+      0 26px 0 0 #c7c9c2,
+      inset 0 2px 3px rgba(255,255,255,0.95),
+      inset 0 -10px 24px rgba(0,0,0,0.08);
+    transition: transform .6s cubic-bezier(.22,1,.36,1), box-shadow .6s ease;
+  }
+  .pebble-hero:hover { transform: translateY(-6px) scale(1.015); }
+  .pebble-eye {
+    position: absolute; left: 50%; top: 44%; transform: translate(-50%,-50%);
+    width: 82px; height: 74px; border-radius: 50%;
+    background: radial-gradient(circle at 40% 35%, #24303e 0%, #0a0d12 58%, #000 100%);
+    border: 4px solid #e4e5e0;
+    box-shadow: 0 12px 24px rgba(0,0,0,0.28), inset 0 4px 12px rgba(20,216,203,0.25);
+  }
+  .pebble-eye::after {
+    content: ""; position: absolute; left: 50%; top: 56%; transform: translate(-50%,-50%);
+    width: 24px; height: 24px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #38bdf8 0%, #0f172a 45%, #000 100%);
+    box-shadow: 0 0 0 4px #111827;
+  }
+  .pebble-leds {
+    position: absolute; left: 50%; top: 18%; transform: translateX(-50%);
+    display: flex; gap: 14px;
+  }
+  .pebble-leds i {
+    display: block; width: 7px; height: 7px; border-radius: 50%;
+    background: rgba(0,0,0,0.08); transition: all .4s ease;
+  }
+  .pebble-leds i.on-green { background: var(--green); box-shadow: 0 0 12px var(--green); }
+  .pebble-leds i.on-amber { background: var(--amber); box-shadow: 0 0 12px var(--amber); }
+  .pebble-leds i.on-red { background: var(--red); box-shadow: 0 0 14px var(--red); }
+  .pebble-ports {
+    position: absolute; bottom: -36px; left: 50%; transform: translateX(-50%);
+    display: flex; gap: 12px; align-items: center;
+  }
+  .port { width: 16px; height: 14px; border-radius: 3px; background: #374151; box-shadow: 0 4px 8px rgba(0,0,0,.4); }
+  .port.solar { background: var(--amber); width: 18px; }
+  .port.vent { background: #e5e7eb; border: 2px solid #374151; width: 12px; height: 10px; border-radius: 50%; }
+
+  /* State Pill Switcher */
+  .sim-bar {
+    display: inline-flex; gap: 6px; padding: 6px; border-radius: 999px;
+    background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.12);
+    margin: 34px auto 0;
+  }
+  .sim-bar button {
+    border: none; background: transparent; color: #a1a1aa; padding: 10px 18px;
+    border-radius: 999px; font-size: 13px; font-weight: 600; cursor: pointer; transition: all .25s;
+  }
+  .sim-bar button.active { background: #fff; color: #000; }
+  .sim-caption {
+    margin-top: 18px; min-height: 44px; font-size: 15px; color: #cbd5e1; max-width: 560px; margin-inline: auto;
+  }
+  .sms-pill {
+    display: inline-block; margin-top: 12px; padding: 10px 18px; border-radius: 16px;
+    background: rgba(17,24,39,0.9); border: 1px solid rgba(245,158,11,0.45);
+    font-size: 13px; color: #fef3c7; opacity: 0; transform: translateY(8px); transition: all .3s;
+  }
+  .sms-pill.show { opacity: 1; transform: translateY(0); }
+
+  /* Feature Bento Grid */
+  .bento {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 20px; max-width: 1120px; margin: 56px auto 0;
+  }
+  .tile {
+    background: #fff; border-radius: 28px; padding: 34px 30px;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.05); text-align: left;
+    transition: transform .3s ease;
+  }
+  .tile:hover { transform: translateY(-4px); }
+  .tile.dark { background: #141920; color: #f5f5f7; border: 1px solid rgba(255,255,255,0.07); }
+  .tile .num { font-size: 42px; font-weight: 700; letter-spacing: -0.04em; color: var(--teal); margin-bottom: 10px; }
+  .tile h3 { font-size: 21px; font-weight: 600; letter-spacing: -0.02em; margin-bottom: 10px; }
+  .tile p { font-size: 14.5px; line-height: 1.55; color: #6e6e73; }
+  .tile.dark p { color: #9ca3af; }
+
+  /* Interactive Exploded Layers */
+  .explode-wrap { max-width: 820px; margin: 48px auto 0; text-align: center; }
+  .explode-stage {
+    position: relative; height: 340px; display: flex; align-items: center; justify-content: center;
+    perspective: 1100px;
+  }
+  .layer {
+    position: absolute; width: 280px; height: 180px; border-radius: 44px;
+    display: flex; align-items: center; justify-content: center; flex-direction: column;
+    font-size: 12px; font-weight: 600; letter-spacing: 0.4px;
+    transition: transform .15s linear;
+    transform: rotateX(56deg) rotateZ(-22deg);
+    box-shadow: 0 24px 40px rgba(0,0,0,0.45);
+  }
+  .l-shell { background: linear-gradient(145deg, #ffffff, #d9dcd6); color: #1d1d1f; z-index: 4; }
+  .l-seal  { background: transparent; border: 7px solid #f97316; color: #fdba74; z-index: 3; }
+  .l-pcb   { background: linear-gradient(145deg, #0f766e, #111827); color: #ccfbf1; z-index: 2; border: 2px solid #14d8cb; }
+  .l-base  { background: linear-gradient(145deg, #d7d9d4, #a8aba5); color: #1f2937; z-index: 1; }
+  input[type=range] {
+    width: min(380px, 85%); accent-color: var(--teal); margin-top: 12px; cursor: pointer;
+  }
+  .slider-label { font-size: 12px; color: var(--ink-muted); margin-top: 8px; }
+
+  /* Pricing Comparison */
+  .price-row {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 22px; max-width: 960px; margin: 52px auto 0;
+  }
+  .price-card {
+    background: #10151c; border: 1px solid rgba(255,255,255,0.10); border-radius: 28px;
+    padding: 36px 30px; text-align: left;
+  }
+  .price-card.featured { border-color: var(--teal); box-shadow: 0 0 0 1px var(--teal), 0 24px 60px rgba(14,159,150,0.22); }
+  .price-card .tag { font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--teal-glow); }
+  .price-card .big { font-size: 46px; font-weight: 700; letter-spacing: -0.04em; margin: 12px 0 6px; }
+  .price-card .sub { color: var(--ink-muted); font-size: 13.5px; margin-bottom: 18px; }
+  .price-card ul { list-style: none; display: grid; gap: 10px; font-size: 14px; color: #d1d5db; }
+  .price-card li::before { content: "✓  "; color: var(--teal-glow); font-weight: 700; }
+
+  footer { text-align: center; padding: 60px 24px 80px; color: var(--ink-muted); font-size: 13px; border-top: 1px solid rgba(255,255,255,0.08); }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo"><span></span>AQUAGUARD NG-1</div>
+  <div class="links">
+    <a href="#design">Design</a>
+    <a href="#inside">Inside</a>
+    <a href="#impact">Impact</a>
+    <a href="#cost">Cost</a>
+  </div>
+  <a class="cta" href="#cost">See BOM</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="center">
+    <div class="eyebrow">Built for Nigerian Aquaculture</div>
+    <h1>Meet <span class="grad">The Pebble.</span></h1>
+    <p class="lead">One calm, waterproof guardian watching your pond at 3:00 AM—so a blackout never wipes out a 6-month harvest again.</p>
+
+    <div class="hero-stage">
+      <div class="pebble-hero" id="pebble-hero">
+        <div class="pebble-leds">
+          <i id="led-g" class="on-green"></i>
+          <i id="led-a"></i>
+          <i id="led-r"></i>
+        </div>
+        <div class="pebble-eye"></div>
+        <div class="pebble-ports">
+          <div class="port" title="PG7 DS18B20"></div>
+          <div class="port" title="PG7 Float Switch"></div>
+          <div class="port" title="PG7 Piezo Sensor"></div>
+          <div class="port" title="PG9 CT Clamp"></div>
+          <div class="port" title="PG9 Backup Air Pump"></div>
+          <div class="port solar" title="Amber SP13 Optional Solar Input"></div>
+          <div class="port vent" title="ePTFE Breather Vent"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sim-bar">
+      <button class="active" data-state="day">Day · Normal</button>
+      <button data-state="outage">3:00 AM · NEPA OFF</button>
+      <button data-state="rescue">Backup Air ON</button>
+      <button data-state="sick">Appetite Drop</button>
+    </div>
+    <div class="sim-caption" id="sim-caption">Pump running normally. 35° camera eye watches the water surface. Internal 2×18650 pack topped off.</div>
+    <div class="sms-pill" id="sms-pill"></div>
+  </div>
+</section>
+
+<!-- DESIGN -->
+<section class="light-sec" id="design">
+  <div class="center reveal">
+    <div class="eyebrow">Obsessively Simple Design</div>
+    <h2>Zero exposed screws.<br/>Zero leaks. Built for rain.</h2>
+    <p class="lead">Matte chalk-white ASA reflects brutal Nigerian sunlight while keeping electronics cool inside a seamless, continuous pebble shell.</p>
+  </div>
+  <div class="bento">
+    <div class="tile reveal">
+      <div class="num">35°</div>
+      <h3>Angled straight at the fish.</h3>
+      <p>Mounted flush on a wall or post, the recessed smoked-glass eye tilts downward 35° to watch feeding frenzy, gasping, and floating fish—not the sky.</p>
+    </div>
+    <div class="tile reveal">
+      <div class="num">IP67</div>
+      <h3>Waterproof by geometry.</h3>
+      <p>Zero-penetration rear keyhole plate, isolated solid M4 screw chimneys, continuous silicone O-ring groove, bottom-only cable glands, and an ePTFE breather vent.</p>
+    </div>
+    <div class="tile reveal">
+      <div class="num">0.7mm</div>
+      <h3>Invisible status LEDs.</h3>
+      <p>No drilled holes. Green, amber, and red LEDs glow gently straight through thin-wall matte plastic when active—blank and serene when off.</p>
+    </div>
+  </div>
+</section>
+
+<!-- EXPLODED INSIDE -->
+<section id="inside">
+  <div class="center reveal">
+    <div class="eyebrow">One Single Board. Everything Inside.</div>
+    <h2>Engineered from the inside out.</h2>
+    <p class="lead">Drag the slider to peel apart The Pebble and inspect every waterproof layer.</p>
+  </div>
+  <div class="explode-wrap reveal">
+    <div class="explode-stage">
+      <div class="layer l-base" id="l-base">Rear Chassis + Keyhole Plate<br/><small style="opacity:.7">Unbroken 3.2mm wall · Bottom PG7/PG9 + SP13 Solar</small></div>
+      <div class="layer l-pcb" id="l-pcb">ESP32-S3 CAM · SIM800L · Relay<br/><small style="opacity:.8">LM2596 · Piezo Preamp · 2×18650 Backup Pack</small></div>
+      <div class="layer l-seal" id="l-seal">2.5 mm Silicone O-Ring Gasket</div>
+      <div class="layer l-shell" id="l-shell">Chalk-White ASA Pebble Shell<br/><small style="opacity:.7">35° Optical Brow + Integrated Camera Cradle</small></div>
+    </div>
+    <input type="range" id="explode-slider" min="0" max="100" value="48" />
+    <div class="slider-label">Slide to assemble / explode layers</div>
+  </div>
+</section>
+
+<!-- IMPACT -->
+<section class="light-sec" id="impact">
+  <div class="center reveal">
+    <div class="eyebrow">Real Impact on Nigerian Farms</div>
+    <h2>Stops wipeouts before they start.</h2>
+    <p class="lead">Most catastrophic fish losses happen silently between 2:00 AM and sunrise. The Pebble reacts in seconds—autonomously.</p>
+  </div>
+  <div class="bento">
+    <div class="tile dark reveal">
+      <div class="num">40–65%</div>
+      <h3>Less grow-out mortality.</h3>
+      <p>Realistically lifts smallholder survival from ~60%–85% toward ~88%–92%+ by eliminating unnoticed power, pump, and drainage wipeouts.</p>
+    </div>
+    <div class="tile dark reveal">
+      <div class="num">₦600k</div>
+      <h3>Protected per 1,000 fish.</h3>
+      <p>Saving 200 catfish at ~₦3,000/kg farm-gate preserves roughly ₦600,000 in revenue that would otherwise vanish alongside sunk feed costs.</p>
+    </div>
+    <div class="tile dark reveal">
+      <div class="num">₦0</div>
+      <h3>Zero-data alerting.</h3>
+      <p>Fires a missed-call “flash” first (everyone checks a ringing phone), followed by a plain Pidgin, Yoruba, Igbo, or Hausa SMS. No smartphone needed.</p>
+    </div>
+  </div>
+</section>
+
+<!-- COST -->
+<section id="cost">
+  <div class="center reveal">
+    <div class="eyebrow">Accessible Economics</div>
+    <h2>Built to cost a fraction of a harvest.</h2>
+    <p class="lead">Skip fragile ₦300,000 dissolved-oxygen probes. Spend every Naira where it actually keeps fish alive.</p>
+  </div>
+  <div class="price-row reveal">
+    <div class="price-card featured">
+      <div class="tag">AliExpress Prototype Kit</div>
+      <div class="big">$18–$41</div>
+      <div class="sub">≈ ₦25,400 – ₦59,600 core electronics (at ₦1,450/$)</div>
+      <ul>
+        <li>ESP32-S3 N16R8 CAM (single MCU)</li>
+        <li>SIM800L GSM + LM2596 + 1-Ch Relay</li>
+        <li>SCT-013 CT Clamp + DS18B20 + Float Switch</li>
+        <li>Piezo Disc + MAX9814 Acoustic Preamp</li>
+        <li>2×18650 Holder, 2S BMS, PG7/PG9, ePTFE & O-ring</li>
+      </ul>
+    </div>
+    <div class="price-card">
+      <div class="tag">Optional Solar Rescue Pack</div>
+      <div class="big">Plug-In</div>
+      <div class="sub">Plugs straight into the amber bottom SP13 IP67 port</div>
+      <ul>
+        <li>No need for solar on day one (internal UPS built in)</li>
+        <li>Add 80W–100W panel + 12V battery later</li>
+        <li>Drives 12V DC backup air pump + PVC airlift</li>
+        <li>Mounts at farmhouse roof to prevent pondside theft</li>
+        <li>Payback in under 1.5 catfish cycles</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <b>AquaGuard NG-1 · “The Pebble”</b><br/>
+  OpenSCAD 3D-printable prototype · Engineered for Nigerian catfish &amp; tilapia farmers.
+</footer>
+
+<script>
+// Scroll reveal
+const io = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('in'); });
+}, { threshold: 0.16 });
+document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+// Interactive Hero State Switcher
+const STATES = {
+  day: {
+    leds: ['on-green', '', ''],
+    cap: 'Pump running normally. 35° camera eye watches the water surface. Internal 2×18650 pack topped off.',
+    sms: ''
+  },
+  outage: {
+    leds: ['', '', 'on-red'],
+    cap: '3:00 AM blackout: SCT-013 CT clamp detects 0A immediately. Internal battery keeps the hub alive and calls the farmer.',
+    sms: 'MISSED CALL + SMS → "ALERT Pond 1: NEPA/Pump OFF! Starting Backup Air NOW. Temp 28.5C."'
+  },
+  rescue: {
+    leds: ['', 'on-amber', ''],
+    cap: '12V relay kicks on the backup air pump via the amber SP13 port. Rising O₂ bubbles protect the fish all night.',
+    sms: 'STATUS → "Backup Air ON. Water level OK. Fish safe."'
+  },
+  sick: {
+    leds: ['', 'on-amber', 'on-red'],
+    cap: 'Piezo acoustic sensor detects sudden silence at feeding time—warning of stress, ammonia, or disease days before die-off.',
+    sms: 'HEALTH ALERT → "Pond 1: Low feeding sound today. Check water/pH before next feed."'
+  }
+};
+const ledG = document.getElementById('led-g'), ledA = document.getElementById('led-a'), ledR = document.getElementById('led-r');
+const cap = document.getElementById('sim-caption'), sms = document.getElementById('sms-pill');
+document.querySelectorAll('.sim-bar button').forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll('.sim-bar button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const s = STATES[btn.dataset.state];
+    ledG.className = s.leds[0]; ledA.className = s.leds[1]; ledR.className = s.leds[2];
+    cap.textContent = s.cap;
+    if (s.sms) { sms.textContent = s.sms; sms.classList.add('show'); }
+    else sms.classList.remove('show');
+  };
+});
+
+// Interactive Exploded View Slider
+const slider = document.getElementById('explode-slider');
+const lShell = document.getElementById('l-shell'), lSeal = document.getElementById('l-seal');
+const lPcb = document.getElementById('l-pcb'), lBase = document.getElementById('l-base');
+function updateExplode() {
+  const v = Number(slider.value) / 100;
+  lShell.style.transform = `translateY(${-v * 98}px) rotateX(56deg) rotateZ(-22deg)`;
+  lSeal.style.transform  = `translateY(${-v * 34}px) rotateX(56deg) rotateZ(-22deg)`;
+  lPcb.style.transform   = `translateY(${ v * 28}px) rotateX(56deg) rotateZ(-22deg)`;
+  lBase.style.transform  = `translateY(${ v * 92}px) rotateX(56deg) rotateZ(-22deg)`;
+}
+slider.oninput = updateExplode;
+updateExplode();
+</script>
+</body>
+</html>

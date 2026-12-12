@@ -1,0 +1,11 @@
+# Tooling / local agent state (not product code)
+.opencode/
+
+# Runtime data from local test runs
+webapp/relay-data/
+*.log
+
+# OS noise
+.DS_Store
+Thumbs.db
+desktop.ini

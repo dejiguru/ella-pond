@@ -1,0 +1,21 @@
+.com: self-test ok (google.com taken, zqx11554k24200v763.com free)
+.com: checking 8 via rdap (https://rdap.verisign.com/com/v1/), 8 at a time
+.io: self-test ok (google.io taken, zqx26225k20717v763.io free)
+.io: checking 8 via rdap (https://rdap.identitydigital.services/rdap/), 4 at a time
+.app: self-test ok (google.app taken, zqx6246k14379v763.app free)
+.app: checking 8 via rdap (https://pubapi.registry.google/rdap/), 1 at a time
+.com.ng: no RDAP or whois server found; 8 marked unknown
+.app: 1 free, 0 taken, 7 unknown, 0 invalid
+.com.ng: 0 free, 0 taken, 8 unknown, 0 invalid
+.com: 8 free, 0 taken, 0 unknown, 0 invalid
+.io: 8 free, 0 taken, 0 unknown, 0 invalid
+unknown is not free: re-run those names later; if an extension failed its self-test, check it another way
+name         .com      .io       .app      .com.ng 
+deywatch     FREE      FREE      ?         ?       
+kifigadi     FREE      FREE      ?         ?       
+deysafe      FREE      FREE      ?         ?       
+azunche      FREE      FREE      ?         ?       
+ejaago       FREE      FREE      ?         ?       
+pondlevel    FREE      FREE      ?         ?       
+nodiepond    FREE      FREE      ?         ?       
+lanternpond  FREE      FREE      FREE      ?       

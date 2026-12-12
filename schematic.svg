@@ -1,0 +1,165 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 880" width="1400" height="880" font-family="-apple-system,Segoe UI,Roboto,sans-serif">
+  <defs>
+    <marker id="dot" markerWidth="6" markerHeight="6" refX="3" refY="3">
+      <circle cx="3" cy="3" r="2.5" fill="#cbd5e1"/>
+    </marker>
+    <style>
+      .title { font-size: 26px; font-weight: 700; fill: #f8fafc; letter-spacing: -0.5px; }
+      .sub { font-size: 13px; fill: #94a3b8; }
+      .box { fill: #151c26; stroke: #334155; stroke-width: 2; rx: 14; }
+      .box-accent { fill: #102027; stroke: #0e9f96; stroke-width: 2.5; rx: 14; }
+      .box-pwr { fill: #1c1917; stroke: #f59e0b; stroke-width: 2; rx: 14; }
+      .box-sim { fill: #231418; stroke: #ef4444; stroke-width: 2; rx: 14; }
+      .box-pod { fill: #0f1b24; stroke: #38bdf8; stroke-width: 2; stroke-dasharray: 8 5; rx: 18; }
+      .mod-t { font-size: 15px; font-weight: 700; fill: #f8fafc; }
+      .pin { font-size: 11.5px; fill: #cbd5e1; font-family: Consolas, monospace; }
+      .lbl { font-size: 10.5px; font-weight: 600; }
+      .w-red { stroke: #ef4444; stroke-width: 2.8; fill: none; stroke-linejoin: round; stroke-linecap: round; }
+      .w-blk { stroke: #64748b; stroke-width: 2.6; fill: none; stroke-linejoin: round; stroke-linecap: round; }
+      .w-org { stroke: #f97316; stroke-width: 3.0; fill: none; stroke-linejoin: round; stroke-linecap: round; }
+      .w-blu { stroke: #3b82f6; stroke-width: 2.6; fill: none; stroke-linejoin: round; stroke-linecap: round; }
+      .w-yel { stroke: #eab308; stroke-width: 2.6; fill: none; stroke-linejoin: round; stroke-linecap: round; }
+      .w-cyn { stroke: #06b6d4; stroke-width: 2.6; fill: none; stroke-linejoin: round; stroke-linecap: round; }
+      .w-pur { stroke: #a855f7; stroke-width: 2.6; fill: none; stroke-linejoin: round; stroke-linecap: round; }
+      .w-grn { stroke: #22c55e; stroke-width: 2.6; fill: none; stroke-linejoin: round; stroke-linecap: round; }
+      .w-wht { stroke: #e2e8f0; stroke-width: 2.2; fill: none; stroke-linejoin: round; stroke-linecap: round; }
+    </style>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1400" height="880" fill="#090d13"/>
+
+  <!-- Header -->
+  <text x="40" y="48" class="title">AquaGuard NG-1 ("The Pebble") — Complete Electrical Schematic</text>
+  <text x="40" y="70" class="sub">Single-MCU ESP32-S3 N16R8 CAM (OV3660) · SIM800L GPRS MQTT + Missed-Call/SMS · 2×18650 UPS · Single PG9 Umbilical Cable</text>
+
+  <!-- ==================== POWER COLUMN (LEFT) ==================== -->
+  <rect x="40" y="105" width="245" height="92" class="box-pwr"/>
+  <text x="58" y="132" class="mod-t">Amber SP13 IP67 Port</text>
+  <text x="58" y="152" class="pin">Optional 12V Solar / Adapter</text>
+  <text x="58" y="172" class="pin" fill="#f59e0b">Pin 1: +12V IN   |   Pin 2: GND</text>
+
+  <rect x="40" y="232" width="245" height="118" class="box-pwr"/>
+  <text x="58" y="259" class="mod-t">2S 20A BMS + 2×18650</text>
+  <text x="58" y="280" class="pin">7.4V nom / 8.4V max (UPS)</text>
+  <text x="58" y="302" class="pin">P+ : VBAT+ OUT</text>
+  <text x="58" y="324" class="pin">P− : Shared GND</text>
+
+  <rect x="40" y="390" width="245" height="118" class="box-pwr"/>
+  <text x="58" y="417" class="mod-t">LM2596 Buck Converter</text>
+  <text x="58" y="438" class="pin" fill="#fbbf24">TUNE TO EXACT 5.00V FIRST!</text>
+  <text x="58" y="462" class="pin">IN+ / IN−  ←  BMS P+ / P−</text>
+  <text x="58" y="484" class="pin">OUT+ (+5.0V)  |  OUT− (GND)</text>
+
+  <rect x="40" y="548" width="245" height="106" class="box"/>
+  <text x="58" y="575" class="mod-t">Blue 0–25V Voltage Sensor</text>
+  <text x="58" y="596" class="pin">5:1 Divider (Battery Monitor)</text>
+  <text x="58" y="618" class="pin">VOL/GND ← BMS P+ / P−</text>
+  <text x="58" y="640" class="pin">SIG → GPIO 3 (ADC1_CH2)</text>
+
+  <!-- ==================== CENTER MCU ==================== -->
+  <rect x="520" y="160" width="330" height="430" class="box-accent"/>
+  <text x="546" y="196" class="mod-t" font-size="18">ESP32-S3 N16R8 CAM</text>
+  <text x="546" y="218" class="sub">Dual-Core 240 MHz · 8MB PSRAM · 16MB Flash</text>
+  <rect x="546" y="232" width="278" height="36" fill="#0d171c" stroke="#0e9f96" rx="8"/>
+  <text x="562" y="255" class="pin" fill="#5eead4">OV3660 Cam (35° down) + microSD</text>
+
+  <!-- Left Pins on MCU -->
+  <text x="536" y="305" class="pin">5V IN   (from LM2596 +5.0V)</text>
+  <text x="536" y="335" class="pin">GND     (Shared GND Bus)</text>
+  <text x="536" y="370" class="pin">3.3V    (DS18B20 VCC + Pullup)</text>
+  <text x="536" y="405" class="pin">GPIO 1  (ADC1_CH0 ← LM358)</text>
+  <text x="536" y="438" class="pin">GPIO 2  (ADC1_CH1 ← CT Clamp)</text>
+  <text x="536" y="471" class="pin">GPIO 3  (ADC1_CH2 ← Batt 5:1)</text>
+  <text x="536" y="504" class="pin">GPIO 19 (INPUT_PULLUP ← Float)</text>
+  <text x="536" y="537" class="pin">GPIO 21 (1-Wire ← DS18B20)</text>
+
+  <!-- Right Pins on MCU -->
+  <text x="690" y="305" class="pin">GPIO 43 TX → SIM RX</text>
+  <text x="690" y="335" class="pin">GPIO 44 RX ← SIM TX</text>
+  <text x="690" y="375" class="pin">GPIO 20 → Relay IN</text>
+  <text x="690" y="415" class="pin">GPIO 45 → Green LED</text>
+  <text x="690" y="445" class="pin">GPIO 46 → Amber LED</text>
+  <text x="690" y="475" class="pin">GPIO 41 → Red LED</text>
+  <text x="690" y="505" class="pin">GPIO 42 → White Flash</text>
+
+  <!-- ==================== RIGHT COLUMN ==================== -->
+  <rect x="975" y="110" width="380" height="165" class="box-sim"/>
+  <text x="996" y="138" class="mod-t">SIM800L Blue EVB (2G GPRS + SMS)</text>
+  <text x="996" y="159" class="sub">MQTT telemetry every 60s + ₦0 Missed Call / SMS</text>
+  <text x="996" y="186" class="pin">5V  ← LM2596 +5.0V  [+ 2200µF Cap!]</text>
+  <text x="996" y="208" class="pin">GND ← Shared GND</text>
+  <text x="996" y="230" class="pin">RXD ← GPIO 43   |   TXD → GPIO 44</text>
+  <text x="996" y="254" class="pin" fill="#fca5a5">Antenna: PCB/Helical (transparent ASA shell)</text>
+
+  <rect x="975" y="310" width="380" height="145" class="box"/>
+  <text x="996" y="338" class="mod-t">KY-019 1-Channel Relay (PG9 #3 Out)</text>
+  <text x="996" y="362" class="pin">VCC / GND ← +5.0V / Shared GND</text>
+  <text x="996" y="384" class="pin">IN ← GPIO 20 (Auto on 3 min blackout)</text>
+  <text x="996" y="408" class="pin" fill="#fdba74">COM / NO → 12V Backup Air Pump + Siren</text>
+  <text x="996" y="430" class="pin">Pump (−) returns directly to Battery (−)</text>
+
+  <rect x="975" y="490" width="380" height="126" class="box"/>
+  <text x="996" y="518" class="mod-t">Status LEDs + 35° Night Flash</text>
+  <text x="996" y="544" class="pin" fill="#86efac">Green (220Ω): OK / Pump ON  [GPIO 45]</text>
+  <text x="996" y="566" class="pin" fill="#fde047">Amber (220Ω): Backup Air ON [GPIO 46]</text>
+  <text x="996" y="588" class="pin" fill="#fca5a5">Red (220Ω):   Fault / Leak  [GPIO 41]</text>
+  <text x="996" y="608" class="pin" fill="#f8fafc">White Flash (220Ω): 0.2s Night Snap [GPIO 42]</text>
+
+  <!-- ==================== BOTTOM SENSOR COLUMN ==================== -->
+  <rect x="330" y="650" width="390" height="190" class="box-pod"/>
+  <text x="350" y="678" class="mod-t" fill="#7dd3fc">Submerged sensor_pebble (PG9 #1 Umbilical)</text>
+  <text x="350" y="698" class="sub">Single 5-core shielded cable · 40mm PVC guard</text>
+  <text x="350" y="726" class="pin" fill="#fde047">● DS18B20 Temp   → GPIO 21 (+ 4.7kΩ to 3.3V)</text>
+  <text x="350" y="754" class="pin" fill="#67e8f9">● ZP2508 Float   → GPIO 19 (INPUT_PULLUP)</text>
+  <text x="350" y="782" class="pin" fill="#d8b4fe">● 27mm Piezo (+) → LM358 IN (+ 1MΩ to GND)</text>
+  <text x="350" y="810" class="pin" fill="#94a3b8">● Shared GND / Shield → Common GND Bus</text>
+
+  <rect x="755" y="650" width="290" height="190" class="box"/>
+  <text x="774" y="678" class="mod-t">LM358 100× Amp + Divider</text>
+  <text x="774" y="704" class="pin">VCC / GND ← +5.0V / GND</text>
+  <text x="774" y="728" class="pin" fill="#d8b4fe">IN  ← 27mm Piezo (+)</text>
+  <text x="774" y="752" class="pin">OUT → 10kΩ ─┬─ 10kΩ → GND</text>
+  <text x="774" y="776" class="pin" fill="#c084fc">            └─→ GPIO 1 (ADC)</text>
+  <text x="774" y="808" class="sub">Caps max signal safely &lt; 2.5V!</text>
+
+  <rect x="1080" y="650" width="275" height="190" class="box"/>
+  <text x="1100" y="678" class="mod-t">SCT-013-000 CT (PG9 #2)</text>
+  <text x="1100" y="706" class="pin" fill="#93c5fd">Clips onto ONE live AC</text>
+  <text x="1100" y="726" class="pin" fill="#93c5fd">pond pump wire (non-invasive)</text>
+  <text x="1100" y="762" class="pin">Wire 1 → GPIO 2 (ADC1_CH1)</text>
+  <text x="1100" y="786" class="pin">Wire 2 → Shared GND</text>
+  <text x="1100" y="818" class="sub">0A for 3 min → Auto Backup Air</text>
+
+  <!-- ==================== WIRING PATHS ==================== -->
+  <!-- Power: Solar -> BMS -> LM2596 -> MCU -->
+  <path d="M 162 197 L 162 232" class="w-red"/>
+  <path d="M 162 350 L 162 390" class="w-red"/>
+  <path d="M 285 478 L 410 478 L 410 301 L 520 301" class="w-red"/>
+  <path d="M 285 488 L 424 488 L 424 331 L 520 331" class="w-blk"/>
+  <!-- BMS -> Battery Voltage Sensor -->
+  <path d="M 40 315 L 22 315 L 22 612 L 40 612" class="w-red"/>
+  <path d="M 285 636 L 395 636 L 395 467 L 520 467" class="w-cyn"/>
+  <text x="305" y="628" class="lbl" fill="#67e8f9">Batt V (5:1)</text>
+
+  <!-- MCU <-> SIM800L UART -->
+  <path d="M 850 301 L 920 301 L 920 226 L 975 226" class="w-grn"/>
+  <path d="M 850 331 L 934 331 L 934 236 L 975 236" class="w-grn"/>
+  <text x="862" y="294" class="lbl" fill="#86efac">UART 9600</text>
+  <!-- +5V rail to SIM800L -->
+  <path d="M 410 301 L 410 130 L 950 130 L 950 182 L 975 182" class="w-red"/>
+  <text x="640" y="122" class="lbl" fill="#fca5a5">+5.0V Rail (+ 2200µF cap at SIM800L!)</text>
+
+  <!-- MCU -> Relay -->
+  <path d="M 850 371 L 975 371" class="w-org"/>
+  <!-- MCU -> LEDs -->
+  <path d="M 850 445 L 910 445 L 910 545 L 975 545" class="w-wht"/>
+
+  <!-- Sensor Pod -> MCU / LM358 -->
+  <path d="M 330 722 L 308 722 L 308 533 L 520 533" class="w-yel"/>
+  <path d="M 330 750 L 318 750 L 318 500 L 520 500" class="w-cyn"/>
+  <path d="M 720 778 L 755 778" class="w-pur"/>
+  <path d="M 755 772 L 736 772 L 736 401 L 520 401" class="w-pur"/>
+  <!-- SCT-013 -> MCU -->
+  <path d="M 1080 758 L 1062 758 L 1062 630 L 496 630 L 496 434 L 520 434" class="w-blu"/>
+</svg>

@@ -1,0 +1,15 @@
+{
+  "name": "AquaGuard Pond Monitor",
+  "short_name": "AquaGuard",
+  "description": "Offline pond monitor for catfish and tilapia: water warmth, level, fish activity, power backup, 6-hour comfort outlook and predator alerts.",
+  "lang": "en",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f3f7f7",
+  "theme_color": "#0f766e",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
