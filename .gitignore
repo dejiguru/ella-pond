@@ -14,4 +14,5 @@ desktop.ini
 video/frames/
 video/*.wav
 video/*.mp4
-video/check_*.jpg
+video/*check*.jpg
+video/*.log*
