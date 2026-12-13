@@ -7,7 +7,7 @@
 **Scope:** one pond, one night (2:47 AM → dawn), one phone. No narrator. Captions only.
 **Voice:** second person. The viewer is the farmer.
 
-**Naming rule:** never mention AI, "artificial intelligence", or any sensor, module or technique. No camera, probe, clamp, relay, ML on screen or in captions. ELLA simply sees, hears, feels, checks and acts.
+**Naming rule:** say **AI**. Never "artificial intelligence", never "machine learning" or "ML". Never name a sensor, module or technique (no camera, probe, clamp, relay, piezo). AI is only ever attached to a job: AI that sees the bank, AI that reads the water.
 
 ---
 
