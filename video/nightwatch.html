@@ -40,10 +40,10 @@ const canvas = document.getElementById('c');
 const renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:true, preserveDrawingBuffer:true});
 renderer.setPixelRatio(1); renderer.setSize(1600,900,false);
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
-renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 1.12;
+renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 1.22;
 renderer.setClearColor(0x000000,0);
 const scene = new THREE.Scene();
-scene.fog = new THREE.FogExp2(0x07181a, 0.016);
+scene.fog = new THREE.FogExp2(0x07181a, 0.014);
 const pmrem = new THREE.PMREMGenerator(renderer);
 scene.environment = pmrem.fromScene(new RoomEnvironment(),0.04).texture;
 scene.environmentIntensity = 0.32;
@@ -172,6 +172,7 @@ bed.position.set(7000,6000,-260); master.add(bed);
 
 
 // ---------- reeds along shoreline ----------
+const reedGroup=new THREE.Group(); master.add(reedGroup);
 {
   const reedMats=[0x14291d,0x1b3624,0x10211a].map(c=>new THREE.MeshStandardMaterial({color:c,roughness:1}));
   const rnd=mulberry(41);
@@ -204,7 +205,7 @@ bed.position.set(7000,6000,-260); master.add(bed);
     }
     m.rotation.z=0;
     m.rotation.x=(rnd()-0.5)*0.18; m.rotation.y=(rnd()-0.5)*0.18;
-    master.add(m);
+    reedGroup.add(m);
   }
 }
 
@@ -231,7 +232,7 @@ function glbInstance(scene, targetHMM){
   return outer;
 }
 // farmhouse (background hut), windows wired into the blackout beat
-let houseWindowMat = null, houseGlowMat = null;
+let houseWindowMat = null, houseGlowMat = null, houseGroup = null;
 {
   const houseScene = await loadGLB('assets/farmhouse.glb');
   houseScene.traverse(o=>{
@@ -244,7 +245,7 @@ let houseWindowMat = null, houseGlowMat = null;
   // small silhouette far on the bank, upper-left of the hook frame (storyboard layout)
   const house = glbInstance(houseScene, 2000);
   house.position.set(-6000,13000,0); house.rotation.z = 0.53;
-  master.add(house);
+  master.add(house); houseGroup = house;
   // one warm upstairs window; goes dark on blackout, returns faintly at dawn
   houseWindowMat = new THREE.MeshBasicMaterial({color:0xffc987, transparent:true, opacity:1, fog:true});
   const winFrame = new THREE.Mesh(new THREE.PlaneGeometry(250,320).rotateX(Math.PI/2), new THREE.MeshBasicMaterial({color:0x1a120b}));
@@ -324,58 +325,50 @@ feedPts.visible=false;
 scene.add(feedPts);
 // feed particles are computed in world space below (master-local converted per frame)
 
-// ---------- farmer (downloaded GLB character, Quaternius via Mint, CC0) ----------
-const farmerScene = await loadGLB('assets/farmer.glb');
-farmerScene.traverse(o=>{
-  if(o.isMesh && o.material){
-    o.material = o.material.clone();
-    o.material.roughness = 0.95; o.material.metalness = 0;
-    if('envMapIntensity' in o.material) o.material.envMapIntensity = 0.35;
-  }
-});
-const farmerOuter = glbInstance(farmerScene, 1700);
-const farmerInner = farmerOuter.userData.inner;
-const farmerRig = new THREE.Group();   // pivot at the feet, lets the whole body lean into each throw
-farmerRig.add(farmerOuter); master.add(farmerRig);
-
-// ---------- indoor stage (phone scene only, toggled by timeline) ----------
-const stage=new THREE.Group(); master.add(stage);
-const phoneCanvas=document.createElement('canvas'); phoneCanvas.width=512; phoneCanvas.height=1056;
-const phoneTex=new THREE.CanvasTexture(phoneCanvas); phoneTex.colorSpace=THREE.SRGBColorSpace;
-let phoneGroup;
+// ---------- heron at the bank (predator-camera beat) ----------
+// Built from primitives as a dark silhouette: believable bird outline, no toon face.
+const heronGroup=new THREE.Group(); master.add(heronGroup);
+let heronNeck=null, heronHead=null;
 {
-  const floorMat=new THREE.MeshStandardMaterial({color:0x1a2320,roughness:1});
-  const floor=new THREE.Mesh(new THREE.BoxGeometry(3600,3000,80),floorMat);
-  floor.position.set(-6200,-2600,-40); floor.receiveShadow=true; stage.add(floor);
-  const backWall=new THREE.Mesh(new THREE.BoxGeometry(3600,90,2400),new THREE.MeshStandardMaterial({color:0x111a17,roughness:1}));
-  backWall.position.set(-6200,-1120,1200); stage.add(backWall);
-  const sideWall=new THREE.Mesh(new THREE.BoxGeometry(90,3000,2400),backWall.material);
-  sideWall.position.set(-7980,-2600,1200); stage.add(sideWall);
-  const bedMat=new THREE.MeshStandardMaterial({color:0x27352e,roughness:1});
-  const bed=new THREE.Mesh(new THREE.BoxGeometry(950,1500,420),bedMat);
-  bed.position.set(-6850,-2450,210); bed.receiveShadow=true; stage.add(bed);
-  const blanket=new THREE.Mesh(new THREE.BoxGeometry(900,900,70),new THREE.MeshStandardMaterial({color:0x3d4a42,roughness:1}));
-  blanket.position.set(-6850,-2750,455); stage.add(blanket);
-  const tableMat=new THREE.MeshStandardMaterial({color:0x3a2c1e,roughness:0.85});
-  const table=new THREE.Mesh(new THREE.BoxGeometry(760,620,720),tableMat);
-  table.position.set(-5800,-2820,360); table.castShadow=table.receiveShadow=true; stage.add(table);
-  const glassGeo=new THREE.CylinderGeometry(42,36,150,14); glassGeo.rotateX(Math.PI/2);
-  const glass=new THREE.Mesh(glassGeo,new THREE.MeshStandardMaterial({color:0x9fc4be,roughness:0.15,transparent:true,opacity:0.4}));
-  glass.position.set(-5605,-2630,800); stage.add(glass);
-  // phone
-  phoneGroup=new THREE.Group(); phoneGroup.position.set(-5840,-2810,880); phoneGroup.rotation.order='ZYX';
-  const bodyGeo=new RoundedBoxGeometry(168,330,26,3,7); bodyGeo.rotateX(Math.PI/2);
-  const body=new THREE.Mesh(bodyGeo,new THREE.MeshStandardMaterial({color:0x11161a,roughness:0.35,metalness:0.4}));
-  body.castShadow=true; phoneGroup.add(body);
-  const scrGeo=new THREE.PlaneGeometry(150,308); scrGeo.rotateX(Math.PI/2);
-  const scr=new THREE.Mesh(scrGeo,new THREE.MeshBasicMaterial({map:phoneTex}));
-  scr.position.set(0,-15,10); phoneGroup.add(scr);
-  phoneGroup.rotation.z=0.96; phoneGroup.rotation.y=-0.16;
-  stage.add(phoneGroup);
+  const heronMat=new THREE.MeshStandardMaterial({color:0x1a2823,roughness:0.85,metalness:0.0});
+  const body=new THREE.Mesh(new THREE.SphereGeometry(1,18,12),heronMat);
+  body.scale.set(210,105,120); body.position.set(0,0,430); heronGroup.add(body);
+  const wingMat=new THREE.MeshStandardMaterial({color:0x203029,roughness:1});
+  for(const s of [-1,1]){
+    const wing=new THREE.Mesh(new THREE.SphereGeometry(1,14,10),wingMat);
+    wing.scale.set(185,40,95); wing.position.set(-20,s*78,445); heronGroup.add(wing);
+  }
+  const tail=new THREE.Mesh(new THREE.ConeGeometry(55,210,8),heronMat);
+  tail.rotation.z=Math.PI/2; tail.position.set(-190,0,400); heronGroup.add(tail);
+  // S-neck from the shoulders up to the head
+  const neckCurve=new THREE.CatmullRomCurve3([
+    V3([120,0,470]),V3([165,-28,570]),V3([135,18,655]),V3([180,10,720])
+  ]);
+  heronNeck=new THREE.Group(); heronNeck.position.set(120,0,470); heronGroup.add(heronNeck);
+  const neckMesh=new THREE.Mesh(new THREE.TubeGeometry(neckCurve,14,30,8,false),heronMat);
+  neckMesh.position.set(-120,0,-470); heronNeck.add(neckMesh);
+  heronHead=new THREE.Group();
+  const head=new THREE.Mesh(new THREE.SphereGeometry(46,14,10),heronMat);
+  head.scale.set(1.25,0.9,0.95); heronHead.add(head);
+  const beak=new THREE.Mesh(new THREE.ConeGeometry(15,190,8),new THREE.MeshStandardMaterial({color:0x2a2318,roughness:0.7}));
+  beak.rotation.z=-Math.PI/2; beak.position.set(120,0,-4); heronHead.add(beak);
+  heronHead.position.set(65,10,265); heronNeck.add(heronHead);
+  // legs down into the shallows
+  const legMat=new THREE.MeshStandardMaterial({color:0x1a1a12,roughness:0.9});
+  for(const s of [-1,1]){
+    const leg=new THREE.Mesh(new THREE.CylinderGeometry(7,9,560,6),legMat);
+    leg.position.set(10,s*40,150); heronGroup.add(leg);
+    const foot=new THREE.Mesh(new THREE.CylinderGeometry(5,5,90,5),legMat);
+    foot.rotation.x=Math.PI/2; foot.position.set(10,s*40,-130); heronGroup.add(foot);
+  }
+  heronGroup.position.set(2110,1700,0);
+  heronGroup.rotation.z=2.46;
+  heronGroup.visible=false;
 }
-const phoneLight=new THREE.PointLight(0xd8f2ea,0,5,1.8); scene.add(phoneLight);
+// cool "IR" fill from the camera side so the bird separates from the water
+const irLight=new THREE.PointLight(0x9fd8d0,0,5,1.6); scene.add(irLight);
 
-// props on bank (dawn only): bucket + feed sack, beside the farmer
+// props on bank (dawn only): bucket + feed sack
 const propsGroup=new THREE.Group(); master.add(propsGroup);
 {
   const bucketGeo=new THREE.CylinderGeometry(150,110,260,16); bucketGeo.rotateX(Math.PI/2);
@@ -385,84 +378,21 @@ const propsGroup=new THREE.Group(); master.add(propsGroup);
   sack.scale.set(1.0,0.8,0.45); sack.position.set(760,2150,80); sack.castShadow=true; sack.visible=false; propsGroup.add(sack);
 }
 
-// ---------- phone screen drawing ----------
-function rr(x,y,w,h,r,ctx){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.lineTo(x+w-r,y); ctx.arcTo(x+w,y,x+w,y+r,r); ctx.lineTo(x+w,y+h-r); ctx.arcTo(x+w,y+h,x+w-r,y+h,r); ctx.lineTo(x+r,y+h); ctx.arcTo(x,y+h,x,y+h-r,r); ctx.lineTo(x,y+r); ctx.arcTo(x,y,x+r,y,r); ctx.closePath(); }
-function drawPhone(t){
-  const x=phoneCanvas.getContext('2d'); const W=512,H=1056;
-  const g=x.createLinearGradient(0,0,0,H);
-  g.addColorStop(0,'#0d2b28'); g.addColorStop(1,'#061614');
-  x.fillStyle=g; x.fillRect(0,0,W,H);
-  x.textAlign='center'; x.fillStyle='#eafffa';
-  x.font='500 34px "Plus Jakarta Sans", sans-serif'; x.fillText('Tuesday',W/2,150);
-  x.font='800 128px "Plus Jakarta Sans", sans-serif'; x.fillText('2:47',W/2,275);
-  // status app view after tap
-  const appP = seg(t,26.6,27.3);
-  if(appP>0){
-    x.save(); x.globalAlpha=appP;
-    x.fillStyle='#0a2420'; x.fillRect(0,0,W,H);
-    x.textAlign='left'; x.fillStyle='#eafffa'; x.font='800 44px "Plus Jakarta Sans", sans-serif';
-    x.fillText('ELLA Pond',44,110);
-    x.font='500 26px "Plus Jakarta Sans", sans-serif'; x.fillStyle='#9fc4be';
-    x.fillText('Your pond, right now',44,152);
-    // big status pill
-    x.fillStyle='rgba(46,230,200,0.16)'; rr(44,200,W-88,150,28,x); x.fill();
-    x.strokeStyle='#2ee6c8'; x.lineWidth=3; rr(44,200,W-88,150,28,x); x.stroke();
-    x.fillStyle='#2ee6c8'; x.beginPath(); x.arc(102,275,26,0,7); x.fill();
-    x.strokeStyle='#06231f'; x.lineWidth=7; x.beginPath(); x.moveTo(88,276); x.lineTo(100,289); x.lineTo(120,262); x.stroke();
-    x.fillStyle='#eafffa'; x.font='800 46px "Plus Jakarta Sans", sans-serif'; x.fillText('Air pump ON',152,268);
-    x.font='500 27px "Plus Jakarta Sans", sans-serif'; x.fillStyle='#9fc4be'; x.fillText('Power cut at 2:47',152,310);
-    const rows=[['Pond air','Running'],['Hub battery','82%'],['Water level','Normal'],['Feeding sound','Quiet']];
-    rows.forEach((r,i)=>{
-      const y=440+i*118;
-      x.fillStyle='#cfe8e0'; x.font='500 32px "Plus Jakarta Sans", sans-serif'; x.fillText(r[0],44,y);
-      x.textAlign='right'; x.fillStyle='#2ee6c8'; x.font='700 32px "Plus Jakarta Sans", sans-serif'; x.fillText(r[1],W-44,y); x.textAlign='left';
-      if(i===1){ x.fillStyle='rgba(46,230,200,0.25)'; rr(44,y+18,240,12,6,x); x.fill(); x.fillStyle='#2ee6c8'; rr(44,y+18,197,12,6,x); x.fill(); }
-      x.strokeStyle='rgba(159,196,190,0.25)'; x.lineWidth=1; x.beginPath(); x.moveTo(44,y+42); x.lineTo(W-44,y+42); x.stroke();
-    });
-    x.restore();
-  }
-  // notification card
-  const p=seg(t,23.1,23.7);
-  if(p>0 && appP<0.9){
-    x.save(); x.globalAlpha=p*(1-appP*0.4);
-    x.filter=`blur(${(1-p)*6}px)`;
-    const y=330+(1-p)*46;
-    x.fillStyle='rgba(244,255,250,0.97)'; rr(34,y,W-68,254,30,x); x.fill();
-    x.fillStyle='#0b3d3a'; rr(58,y+30,64,64,16,x); x.fill();
-    x.strokeStyle='#2ee6c8'; x.lineWidth=5;
-    x.beginPath(); x.arc(90,y+70,16,Math.PI*0.15,Math.PI*1.55); x.stroke();
-    x.beginPath(); x.arc(90,y+70,7,0,7); x.fillStyle='#2ee6c8'; x.fill();
-    x.textAlign='left'; x.fillStyle='#0b2422'; x.font='800 40px "Plus Jakarta Sans", sans-serif';
-    x.fillText('ELLA Pond',140,y+70);
-    x.font='500 34px "Plus Jakarta Sans", sans-serif'; x.fillStyle='#23423d';
-    x.fillText('Power cut. Backup air',58,y+142);
-    x.font='800 34px "Plus Jakarta Sans", sans-serif'; x.fillText('pump is ON.',58,y+184);
-    x.font='500 30px "Plus Jakarta Sans", sans-serif'; x.fillStyle='#5b7a74';
-    x.fillText('Hub battery 82%',58,y+220);
-    x.restore();
-  }
-  if(appP<=0.01){
-    x.fillStyle='rgba(234,255,250,0.85)';
-    x.beginPath(); x.arc(90,H-90,34,0,7); x.fill();
-    x.beginPath(); x.arc(W-90,H-90,34,0,7); x.fill();
-    x.fillStyle='#0a2420'; x.font='700 30px "Plus Jakarta Sans", sans-serif'; x.textAlign='center';
-    x.fillText('◐',90,H-78); x.fillText('⌖',W-90,H-78);
-  }
-  phoneTex.needsUpdate=true;
-}
+// ---------- 2D rounded-rect helper (phone screen, HUD cards) ----------
+function rr(ctx,x,y,w,h,r){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.lineTo(x+w-r,y); ctx.arcTo(x+w,y,x+w,y+r,r); ctx.lineTo(x+w,y+h-r); ctx.arcTo(x+w,y+h,x+w-r,y+h,r); ctx.lineTo(x+r,y+h); ctx.arcTo(x,y+h,x,y+h-r,r); ctx.lineTo(x,y+r); ctx.arcTo(x,y,x+r,y,r); ctx.closePath(); }
 
 // ---------- camera shots (local millimetre positions) ----------
 const HUB_C=[1502,600,1150], LED_P=[1531,553,1115], POD_C=[POD.x,POD.y,POD.z+30];
 // Hub cameras shoot from the pond side, above hub height: top deck + sloped
 // camera face + front glands visible (hero angle), never the underside.
 const SHOTS=[
-  {t0:0,    t1:6.7,  p0:[2620,-520,720], p1:[2480,-40,1120],   g0:[1550,540,1020],g1:HUB_C,    f0:36,f1:32, ease:expo},
-  {t0:6.7,  t1:13.7, p0:[2380,60,1720],  p1:[2220,220,1640],   g0:LED_P,       g1:LED_P,     f0:30,f1:28, ease:expo},
-  {t0:13.7, t1:21.7, p0:[2980,-520,760], p1:[2850,-260,620],   g0:POD_C,       g1:POD_C,     f0:34,f1:32, ease:smooth},
-  {t0:21.7, t1:29.7, p0:[-4700,-3750,1250],p1:[-4850,-3600,1180],g0:[-6200,-2620,950],g1:[-6200,-2620,950],f0:30,f1:30, ease:smooth},
-  {t0:29.7, t1:37.7, p0:[3300,-6800,2400],p1:[3250,-6300,2300],g0:[1600,6200,700],g1:[1650,6000,650],f0:38,f1:37, ease:smooth},
-  {t0:37.7, t1:45.7, p0:[6200,-1600,1300],p1:[5900,-1200,1250],g0:[900,1000,850],g1:[900,1000,850],f0:34,f1:34, ease:smooth},
-  {t0:45.7, t1:52,   p0:[2380,-220,1780],p1:[2280,-40,1700],   g0:HUB_C,       g1:HUB_C,     f0:28,f1:28, ease:expo},
+  {t0:0,    t1:6.5,  p0:[2620,-520,720], p1:[2480,-40,1120],   g0:[1550,540,1020],g1:HUB_C,    f0:36,f1:32, ease:expo},
+  {t0:6.5,  t1:12.5, p0:[2380,60,1720],  p1:[2220,220,1640],   g0:LED_P,       g1:LED_P,     f0:30,f1:28, ease:expo},
+  {t0:12.5, t1:20.5, p0:[2980,-520,760], p1:[2850,-260,620],   g0:POD_C,       g1:POD_C,     f0:34,f1:32, ease:smooth},
+  {t0:20.5, t1:28.5, p0:[2480,-60,1180], p1:[2440,-20,1160],   g0:HUB_C,       g1:HUB_C,     f0:30,f1:30, ease:smooth},
+  {t0:28.5, t1:36.5, p0:[0,3400,1000],p1:[250,3200,950],  g0:[2110,1700,430],g1:[2110,1700,430],f0:34,f1:33,ease:smooth},
+  {t0:36.5, t1:44.5, p0:[6200,-1600,1300],p1:[5900,-1200,1250],g0:[900,1000,850],g1:[900,1000,850],f0:34,f1:34, ease:smooth},
+  {t0:44.5, t1:52,   p0:[2520,-380,1320],p1:[2400,-260,1250], g0:[1502,600,1120],g1:[1502,600,1120],f0:27,f1:26, ease:expo},
 ];
 function shotAt(t){
   for(let i=SHOTS.length-1;i>=0;i--) if(t>=SHOTS[i].t0) return SHOTS[i];
@@ -511,54 +441,56 @@ function feedLean(t){
   return one(38.6)+one(41.8);
 }
 function update(t){
-  const dawnF=seg(t,36.6,43.5);
+  const dawnF=seg(t,35.4,42.4);
   // lights & sky driven values
-  hemi.intensity=lerp(0.78,0.98,dawnF);
+  hemi.intensity=lerp(0.92,1.02,dawnF);
   hemi.color.setHex(0x9fc4be).lerp(new THREE.Color(0xffd9b0), dawnF*0.8);
   hemi.groundColor.setHex(0x06120f).lerp(new THREE.Color(0x5a4630), dawnF*0.7);
   moonLight.intensity=lerp(0.8,0.2,dawnF);
-  dawnLight.intensity=dawnF*2.2;
-  waterMat.color.setHex(0x5f8d80).lerp(new THREE.Color(0x8a6a4a), dawnF*0.45);
+  dawnLight.intensity=dawnF*1.8;
+  waterMat.color.setHex(0x6b9a8c).lerp(new THREE.Color(0x9a7450), dawnF*0.45);
   waterMat.emissive.setHex(0x000000).lerp(new THREE.Color(0x2e1e10), dawnF*0.4);
   scene.fog.color.setHex(0x07181a).lerp(new THREE.Color(0x8a6a4a), dawnF*0.55);
   starMat.opacity=(1-dawnF)*0.85;
-  const houseK = t<6.62 ? 1 : (t>36.5 ? 0.15 : 0);
+  const houseK = t<6.5 ? 1 : (t>36.2 ? 0.28 : 0);
   if(houseWindowMat) houseWindowMat.opacity = houseK;
   if(houseGlowMat) houseGlowMat.opacity = 0.45*houseK;
+  if(houseGroup) houseGroup.visible = t<13.2;
+  reedGroup.visible = t<35.0;
   waterTex.offset.set(t*0.008, t*0.0028);
   // LED pulse + blinks
   let ledI=1.35+0.45*Math.sin(t*3.9);
-  if(t>=13.7) ledI=1.5+0.5*Math.sin(t*6.2);
-  ledI*=1-0.78*blinkDip(t,9.0);
-  ledI*=1-0.78*blinkDip(t,9.22);
-  for(const bt of [15.0,15.18,15.36]) ledI*=1-0.8*blinkDip(t,bt);
+  if(t>=12.5) ledI=1.5+0.5*Math.sin(t*6.2);
+  ledI*=1-0.78*blinkDip(t,8.4);
+  ledI*=1-0.78*blinkDip(t,8.62);
+  for(const bt of [14.0,14.18,14.36]) ledI*=1-0.8*blinkDip(t,bt);
   ledMat.emissiveIntensity=Math.max(0.25,ledI);
   hubLight.intensity=0.10+ledMat.emissiveIntensity*0.06;
   // rings
-  const ringOn=seg(t,14.2,14.9);
+  const ringOn=seg(t,13.3,14.0);
   rings.forEach((r,i)=>{
-    const ph=((Math.max(0,t-14.2))/3.4 + i/5)%1;
+    const ph=((Math.max(0,t-13.3))/3.4 + i/5)%1;
     const s=380+ph*2650;
     r.scale.set(s,s,1);
-    r.material.opacity=(t<14.2?0.10:(1-ph)*0.5)*Math.max(ringOn, t<14.2?1:0);
-    if(t>=14.2) r.material.opacity=(1-ph)*0.5*ringOn;
+    r.material.opacity=(t<13.3?0.10:(1-ph)*0.5)*Math.max(ringOn, t<13.3?1:0);
+    if(t>=13.3) r.material.opacity=(1-ph)*0.5*ringOn;
   });
-  // splash rings (feed landings at ~39.5 and ~42.7)
+  // splash rings (feed landings at ~38.3 and ~41.5)
   splashRings.forEach((r,i)=>{
-    const start=39.5+i*0.12;
-    const start2=42.7+i*0.12;
+    const start=38.3+i*0.12;
+    const start2=41.5+i*0.12;
     let ph=10, op=0;
     if(t>start&&t<start+1.6){ ph=(t-start)/1.6; op=(1-ph)*0.65; }
     if(t>start2&&t<start2+1.6){ ph=(t-start2)/1.6; op=(1-ph)*0.65; }
     const s=160+ph*1050; r.scale.set(s,s,1); r.material.opacity=op;
   });
   // bubbles
-  const bubRamp=clamp01((t-15)/1.2);
-  bubbleMesh.visible = t>=15;
+  const bubRamp=clamp01((t-14)/1.2);
+  bubbleMesh.visible = t>=14;
   if(bubbleMesh.visible){
     for(let i=0;i<BUBBLES;i++){
       const sd=bubbleSeeds[i];
-      const age=Math.max(0,t-15);
+      const age=Math.max(0,t-14);
       const cyc=(sd.ph+age*sd.sp)%1;
       const appear = bubRamp>= (i%10)/10 ? 1:0.001;
       dummy.position.set(
@@ -576,64 +508,38 @@ function update(t){
     const ph=t*0.11+i*0.83;
     const rad=900+((i*373)%900);
     const cx=3300+Math.cos(ph)*rad, cy=650+Math.sin(ph*0.9+i)*620;
-    const breakAmp = (t>38&&t<46)? 34: 14;
+    const breakAmp = (t>37&&t<45)? 34: 14;
     f.position.set(cx,cy,-185+Math.sin(t*0.9+i*2.1)*breakAmp);
     f.rotation.z=Math.atan2(Math.cos(ph*0.9+i),-Math.sin(ph))*0.35;
   });
   // moon arc (world)
   moon.position.copy(toWorld([30000+t*40,110000,15000]));
   moon.lookAt(camera.position);
-  // farmer + stage visibility/pose
-  const phoneSeg = t>=21.7&&t<29.7;
-  const climaxSeg = t>=37.7&&t<45.7;
-  stage.visible=phoneSeg;
-  propsGroup.visible=climaxSeg;
-  farmerRig.visible=phoneSeg||climaxSeg;
-  phoneLight.intensity = phoneSeg?0.6:0;
-  if(phoneSeg){
-    // GLB farmer standing behind the bedside table, facing the phone/camera (southeast)
-    farmerRig.position.set(-6600,-2400,-380+Math.sin(t*1.5)*4);
-    farmerRig.rotation.set(0,0,0);
-    farmerOuter.position.set(0,0,0);
-    farmerOuter.rotation.set(0,0,0.98);
-    const reachIn=seg(t,24.0,25.8), reachOut=seg(t,27.2,28.6);
-    const reach=reachIn*(1-reachOut);
-    const nod=seg(t,26.4,27.1)*(1-seg(t,28.4,29.6));
-    farmerInner.rotation.x = Math.PI/2 + 0.05 + reach*0.10 + nod*0.12;
-    // phone buzz then still
-    const buzz=(t>22.85&&t<23.75)? Math.sin(t*72)*3.5*(1-(t-22.85)/0.9):0;
-    phoneGroup.position.set(-5840+buzz,-2810,880);
-    drawPhone(t);
-    phoneLight.position.copy(toWorld([-5750,-2850,900]));
-  } else if(climaxSeg){
-    // GLB farmer at the bank facing the pond; whole-body lean sells each feed throw
-    farmerRig.position.set(1000,1600,0);
-    farmerRig.rotation.set(0,feedLean(t),0);
-    farmerOuter.position.set(0,0,0);
-    farmerOuter.rotation.set(0,0,1.25);
-    farmerInner.rotation.x = Math.PI/2;
-  }
-  // feed particles
-  feedPts.visible=climaxSeg;
-  if(climaxSeg){
+  // scene visibility
+  const phoneSeg = t>=20.5&&t<28.5;
+  const predatorSeg = t>=28.5&&t<36.5;
+  const dawnSeg = t>=36.5&&t<44.5;
+  propsGroup.visible=dawnSeg;
+  heronGroup.visible=false;
+  irLight.intensity=0;
+  // feed particles (2D hand throws from the near bank)
+  feedPts.visible=dawnSeg;
+  if(dawnSeg){
     const rnd=mulberry(1234);
     const targets=[[1950,700],[2200,980],[1780,430]];
-    const startL=[1450,1350,1000];
-    const startW=toWorld(startL);
+    const startL=[2450,300,1050];
     for(let i=0;i<FEEDN;i++){
-      const throwT = i<60?38.75:41.95;
+      const throwT = i<60?38.55:41.75;
       const ft=1.05;
       const tgt=targets[i%3];
-      const sx=startL[0]+(rnd()-0.5)*120, sy=startL[1]+(rnd()-0.5)*160, sz=startL[2]+(rnd()-0.5)*80;
-      const lx=sx+(tgt[0]-sx)*((t-throwT)/ft)+ (rnd()-0.5)*90;
-      const ly=sy+(tgt[1]-sy)*((t-throwT)/ft)+ (rnd()-0.5)*90;
+      const sx=startL[0]+(rnd()-0.5)*110, sy=startL[1]+(rnd()-0.5)*130, sz=startL[2]+(rnd()-0.5)*70;
       const age=t-throwT-((i%60)/60)*0.35;
       let x=sx,y=sy,z=sz;
       if(age>0&&age<ft){
         const u=age/ft;
         x=sx+(tgt[0]-sx)*u+(rnd()-0.5)*150;
         y=sy+(tgt[1]-sy)*u+(rnd()-0.5)*150;
-        z=sz+ (800*age) - 0.5*4000*age*age + (rnd()-0.5)*90;
+        z=sz+ (650*age) - 0.5*4000*age*age + (rnd()-0.5)*90;
         if(z<-95) z=-95;
       } else { x=0;y=0;z=-99999; }
       const w=toWorld([x,y,z]);
@@ -662,7 +568,7 @@ function lerpColor(c1,c2,k){
   return `rgb(${a.map((v,i)=>Math.round(lerp(v,b[i],k))).join(',')})`;
 }
 function drawSky(t){
-  const df=seg(t,36.6,43.5);
+  const df=seg(t,35.4,42.4);
   const g=ctx.createLinearGradient(0,0,0,900);
   g.addColorStop(0, lerpColor('#030e12','#35655a',df));
   g.addColorStop(0.48, lerpColor('#061a1c','#c98a52',df));
@@ -678,7 +584,7 @@ function drawSky(t){
   }
 }
 function drawMist(t){
-  const df=seg(t,36.6,43.5);
+  const df=seg(t,35.4,42.4);
   ctx.save();
   for(let i=0;i<4;i++){
     const y=640+i*62+Math.sin(t*0.22+i*1.7)*8;
@@ -693,7 +599,7 @@ function drawMist(t){
 }
 function drawVignette(){
   const rg=ctx.createRadialGradient(800,420,320,800,450,1080);
-  rg.addColorStop(0.55,'rgba(0,0,0,0)'); rg.addColorStop(1,'rgba(0,0,0,0.52)');
+  rg.addColorStop(0.55,'rgba(0,0,0,0)'); rg.addColorStop(1,'rgba(0,0,0,0.40)');
   ctx.fillStyle=rg; ctx.fillRect(0,0,1600,900);
 }
 function beatProps(t,start,end){
@@ -703,45 +609,627 @@ function beatProps(t,start,end){
   if(k<=0.01||t<start||t>end) return null;
   return {a:k, dy:(1-ein)*26, blur:(1-ein)*8};
 }
-function drawBeat1(t){
-  const b=beatProps(t,5.0,6.7); if(!b) return;
+// plain-language beat captions (short, muted-readable)
+function caption(t,start,end,line,sub,y=792,size=44){
+  const b=beatProps(t,start,end); if(!b) return;
   ctx.save(); ctx.globalAlpha=b.a; ctx.filter=`blur(${b.blur}px)`; ctx.textAlign='center';
   ctx.translate(0,b.dy);
-  ctx.font='800 74px "Plus Jakarta Sans", sans-serif';
-  ctx.textAlign='left';
-  const w1=ctx.measureText('Introducing ').width;
-  const w2=ctx.measureText('ELLA Pond').width;
-  const sx=800-(w1+w2)/2;
-  ctx.fillStyle='#f2fffb';
-  ctx.fillText('Introducing ',sx,252);
-  ctx.fillStyle='#2ee6c8';
-  ctx.fillText('ELLA Pond',sx+w1,252);
+  ctx.shadowColor='rgba(0,0,0,0.55)'; ctx.shadowBlur=20;
+  ctx.font=`800 ${size}px "Plus Jakarta Sans", sans-serif`;
+  ctx.fillStyle='#ffffff'; ctx.fillText(line,800,y);
+  if(sub){
+    ctx.shadowBlur=12;
+    ctx.font='500 27px "Plus Jakarta Sans", sans-serif'; ctx.fillStyle='#cfe8e0';
+    ctx.fillText(sub,800,y+44);
+  }
   ctx.restore();
 }
-function drawBeat2(t){
-  const b=beatProps(t,43.0,45.9); if(!b) return;
-  ctx.save(); ctx.globalAlpha=b.a; ctx.filter=`blur(${b.blur}px)`; ctx.textAlign='center';
-  ctx.translate(0,b.dy);
-  ctx.font='800 66px "Plus Jakarta Sans", sans-serif';
-  ctx.fillStyle='#ffffff';
-  ctx.shadowColor='rgba(0,0,0,0.45)'; ctx.shadowBlur=18;
-  ctx.fillText('Designed for life at the pond',800,668);
+function drawTopics(t){
+  caption(t,4.2,6.5,'ELLA watches your pond all night.',null,806,42);
+  caption(t,9.6,12.5,'Then the power cuts.',null,806,50);
+  caption(t,15.4,20.5,'ELLA switches on your backup air pump.','Your fish keep breathing.',796,44);
+  caption(t,32.6,36.5,'Spots predators. Saves the photo.','Even with no network.',796,44);
+  caption(t,40.4,44.5,'Camera, water and power in one app.',null,806,42);
+}
+
+// ---------- 2D: hand holding the phone (bedroom, blackout) ----------
+function drawPhone2D(t){
+  const W=1600,H=900;
+  const g=ctx.createLinearGradient(0,0,0,H);
+  g.addColorStop(0,'#0a1d1b'); g.addColorStop(0.55,'#061312'); g.addColorStop(1,'#030908');
+  ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+  // faint cool window, out of focus
+  const wg=ctx.createRadialGradient(300,210,20,300,210,420);
+  wg.addColorStop(0,'rgba(120,175,175,0.16)'); wg.addColorStop(0.5,'rgba(90,140,140,0.06)'); wg.addColorStop(1,'rgba(0,0,0,0)');
+  ctx.fillStyle=wg; ctx.fillRect(0,0,W,H);
+  ctx.fillStyle='rgba(150,190,188,0.05)'; ctx.fillRect(230,60,150,330);
+  ctx.fillStyle='rgba(6,16,15,0.55)'; ctx.fillRect(298,60,20,330); ctx.fillRect(380,60,18,330);
+  // bokeh
+  const rnd=mulberry(88);
+  for(let i=0;i<18;i++){
+    const x=rnd()*W,y=120+rnd()*620,r=8+rnd()*30;
+    const bg=ctx.createRadialGradient(x,y,1,x,y,r);
+    bg.addColorStop(0,`rgba(150,210,200,${0.03+rnd()*0.06})`); bg.addColorStop(1,'rgba(150,210,200,0)');
+    ctx.fillStyle=bg; ctx.beginPath(); ctx.arc(x,y,r,0,7); ctx.fill();
+  }
+  // bed / duvet silhouette
+  ctx.fillStyle='#08100e'; ctx.beginPath();
+  ctx.moveTo(0,H); ctx.lineTo(0,760); ctx.bezierCurveTo(320,700,620,790,900,760);
+  ctx.bezierCurveTo(1180,730,1420,780,W,740); ctx.lineTo(W,H); ctx.closePath(); ctx.fill();
+  // duvet fold highlight
+  ctx.strokeStyle='rgba(120,170,160,0.07)'; ctx.lineWidth=3;
+  ctx.beginPath(); ctx.moveTo(0,766); ctx.bezierCurveTo(320,706,620,796,900,766); ctx.stroke();
+
+  const buzz=(t>20.95&&t<21.8)? Math.sin(t*64)*7*(1-(t-20.95)/0.85):0;
+  const cx=1005+buzz, cy=452, rot=-0.075;
+  const PW=352, PH=718;
+
+  // screen glow behind the device
+  const pg=ctx.createRadialGradient(cx,cy,80,cx,cy,520);
+  pg.addColorStop(0,'rgba(95,235,210,0.20)'); pg.addColorStop(0.55,'rgba(60,170,155,0.08)'); pg.addColorStop(1,'rgba(0,0,0,0)');
+  ctx.fillStyle=pg; ctx.fillRect(cx-600,cy-600,1200,1200);
+
+  ctx.save(); ctx.translate(cx,cy); ctx.rotate(rot+Math.sin(t*8)*0.0016);
+  const hand='#2b1d15', handDark='#1a110c';
+  // forearm entering from the bottom-right, behind the phone
+  const armGrad=ctx.createLinearGradient(120,420,520,940);
+  armGrad.addColorStop(0,'#33231a'); armGrad.addColorStop(0.45,'#241811'); armGrad.addColorStop(1,'#140d09');
+  ctx.fillStyle=armGrad;
+  ctx.beginPath();
+  ctx.moveTo(40,470); ctx.bezierCurveTo(150,650,290,800,420,940);
+  ctx.lineTo(640,860); ctx.bezierCurveTo(440,660,280,500,190,390); ctx.closePath(); ctx.fill();
+  // screen light catching the inside edge of the arm
+  ctx.strokeStyle='rgba(130,232,212,0.20)'; ctx.lineWidth=7; ctx.lineCap='round';
+  ctx.beginPath(); ctx.moveTo(56,494); ctx.bezierCurveTo(168,668,302,808,424,934); ctx.stroke();
+  ctx.strokeStyle='rgba(255,190,150,0.10)'; ctx.lineWidth=5;
+  ctx.beginPath(); ctx.moveTo(196,398); ctx.bezierCurveTo(300,520,470,690,626,856); ctx.stroke();
+
+  // phone body + screen
+  ctx.fillStyle='#0b1114';
+  rr(ctx,-PW/2,-PH/2,PW,PH,52); ctx.fill();
+  ctx.strokeStyle='rgba(150,200,195,0.20)'; ctx.lineWidth=2; rr(ctx,-PW/2,-PH/2,PW,PH,52); ctx.stroke();
+  ctx.fillStyle='#050c0e';
+  rr(ctx,-PW/2+13,-PH/2+13,PW-26,PH-26,42); ctx.fill();
+  const sx=-PW/2+22, sy=-PH/2+22, SW=PW-44, SH=PH-44;
+  drawPhoneUI(sx,sy,SW,SH,t);
+  // side buttons
+  ctx.fillStyle='#1a2427'; rr(ctx,PW/2-4,-150,7,64,4); ctx.fill(); rr(ctx,PW/2-4,-60,7,92,4); ctx.fill();
+
+  // palm / inside of the hand along the right edge, lit by the screen
+  const pg2=ctx.createLinearGradient(PW/2-6,0,PW/2+190,0);
+  pg2.addColorStop(0,'#33231a'); pg2.addColorStop(0.35,'#241811'); pg2.addColorStop(1,'#170f0b');
+  ctx.fillStyle=pg2;
+  ctx.beginPath(); ctx.ellipse(238,444,112,268,0.08,0,7); ctx.fill();
+  ctx.strokeStyle='rgba(130,228,208,0.17)'; ctx.lineWidth=6; ctx.lineCap='round';
+  ctx.beginPath(); ctx.ellipse(238,444,112,268,0.08,Math.PI*0.62,Math.PI*1.38); ctx.stroke();
+
+  // one thumb on the right edge, tapping the alert card
+  const tap=seg(t,23.32,23.6)*(1-seg(t,23.8,24.14));
+  const lift=seg(t,25.2,26.0);
+  const tipX=150-tap*8+lift*26, tipY=18+tap*12+lift*52;
+  const thumbGrad=ctx.createLinearGradient(tipX-60,tipY+230,tipX+60,tipY);
+  thumbGrad.addColorStop(0,'#1a110c'); thumbGrad.addColorStop(0.5,'#2a1c14'); thumbGrad.addColorStop(1,'#3b2a1e');
+  ctx.strokeStyle=thumbGrad; ctx.lineWidth=104; ctx.lineCap='round'; ctx.lineJoin='round';
+  ctx.beginPath();
+  ctx.moveTo(330,870);
+  ctx.bezierCurveTo(302,640,252,320,tipX,tipY+58);
+  ctx.stroke();
+  // nail + knuckle shading
+  ctx.fillStyle='rgba(255,214,180,0.16)';
+  ctx.beginPath(); ctx.ellipse(tipX+4,tipY+42,16,22,0.1,0,7); ctx.fill();
+  ctx.fillStyle='rgba(0,0,0,0.22)';
+  ctx.beginPath(); ctx.ellipse(tipX-6,tipY+96,34,9,0.08,0,7); ctx.fill();
+  // screen light rim along the inside edge of the thumb
+  ctx.strokeStyle='rgba(150,238,220,0.16)'; ctx.lineWidth=9; ctx.lineCap='round';
+  ctx.beginPath();
+  ctx.moveTo(286,840); ctx.bezierCurveTo(258,636,224,352,tipX-44,tipY+82);
+  ctx.stroke();
+  if(tap>0.01){ ctx.fillStyle=`rgba(0,0,0,${0.22*tap})`; ctx.beginPath(); ctx.ellipse(tipX-4,tipY+12,34,20,0,0,7); ctx.fill(); }
+  ctx.restore();
+
+  // top/bottom subtle room falloff
+  const vg=ctx.createRadialGradient(1005,470,280,1005,470,980);
+  vg.addColorStop(0.55,'rgba(0,0,0,0)'); vg.addColorStop(1,'rgba(0,0,0,0.50)');
+  ctx.fillStyle=vg; ctx.fillRect(0,0,W,H);
+}
+function drawPhoneUI(x,y,w,h,t){
+  ctx.save(); ctx.translate(x,y); ctx.beginPath(); ctx.rect(0,0,w,h); ctx.clip();
+  const g=ctx.createLinearGradient(0,0,0,h);
+  g.addColorStop(0,'#0c2b28'); g.addColorStop(1,'#04110f');
+  ctx.fillStyle=g; ctx.fillRect(0,0,w,h);
+  const appP=seg(t,23.55,24.15);
+  if(appP<=0.01){
+    ctx.textAlign='center'; ctx.fillStyle='#bfe8dc'; ctx.font='500 22px "Plus Jakarta Sans", sans-serif';
+    ctx.fillText('Tuesday',w/2,64);
+    ctx.fillStyle='#f2fffb'; ctx.font='800 92px "Plus Jakarta Sans", sans-serif';
+    ctx.fillText('2:47',w/2,150);
+    ctx.fillStyle='rgba(191,232,220,0.6)'; ctx.font='500 18px "Plus Jakarta Sans", sans-serif';
+    ctx.fillText('12 December',w/2,180);
+    const p=seg(t,21.45,22.05);
+    if(p>0){
+      const cy=214+(1-p)*40;
+      ctx.save(); ctx.globalAlpha=p; ctx.filter=`blur(${(1-p)*5}px)`;
+      ctx.fillStyle='rgba(245,255,252,0.97)'; rr(ctx,14,cy,w-28,196,22); ctx.fill();
+      ctx.fillStyle='#0b3d3a'; rr(ctx,30,cy+20,46,46,12); ctx.fill();
+      ctx.strokeStyle='#2ee6c8'; ctx.lineWidth=4; ctx.beginPath(); ctx.arc(53,cy+43,11,Math.PI*0.15,Math.PI*1.55); ctx.stroke();
+      ctx.fillStyle='#2ee6c8'; ctx.beginPath(); ctx.arc(53,cy+43,5,0,7); ctx.fill();
+      ctx.textAlign='left'; ctx.fillStyle='#0b2422'; ctx.font='800 27px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText('ELLA Pond',88,cy+42);
+      ctx.fillStyle='#23423d'; ctx.font='500 22px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText('Power cut. Backup air',30,cy+96);
+      ctx.fillStyle='#0b2422'; ctx.font='800 24px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText('pump is ON.',30,cy+128);
+      ctx.fillStyle='#5b7a74'; ctx.font='500 19px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText('Hub on battery · 82%',30,cy+164);
+      ctx.restore();
+    }
+    ctx.fillStyle='rgba(234,255,250,0.8)';
+    ctx.beginPath(); ctx.arc(60,h-52,24,0,7); ctx.fill();
+    ctx.beginPath(); ctx.arc(w-60,h-52,24,0,7); ctx.fill();
+    ctx.fillStyle='#0a2420'; ctx.font='700 22px "Plus Jakarta Sans", sans-serif'; ctx.textAlign='center';
+    ctx.fillText('◐',60,h-44); ctx.fillText('⌖',w-60,h-44);
+  } else {
+    ctx.save(); ctx.globalAlpha=appP;
+    ctx.fillStyle='#08201d'; ctx.fillRect(0,0,w,h);
+    ctx.textAlign='left'; ctx.fillStyle='#f2fffb'; ctx.font='800 30px "Plus Jakarta Sans", sans-serif';
+    ctx.fillText('ELLA Pond',22,48);
+    ctx.font='500 18px "Plus Jakarta Sans", sans-serif'; ctx.fillStyle='#9fc4be';
+    ctx.fillText('Your pond, right now',22,76);
+    ctx.fillStyle='rgba(46,230,200,0.14)'; rr(ctx,18,96,w-36,104,20); ctx.fill();
+    ctx.strokeStyle='#2ee6c8'; ctx.lineWidth=2; rr(ctx,18,96,w-36,104,20); ctx.stroke();
+    ctx.fillStyle='#2ee6c8'; ctx.beginPath(); ctx.arc(52,148,19,0,7); ctx.fill();
+    ctx.strokeStyle='#06231f'; ctx.lineWidth=5; ctx.beginPath(); ctx.moveTo(42,149); ctx.lineTo(50,158); ctx.lineTo(64,139); ctx.stroke();
+    ctx.fillStyle='#f2fffb'; ctx.font='800 25px "Plus Jakarta Sans", sans-serif'; ctx.fillText('Pond protected',82,142);
+    ctx.fillStyle='#9fc4be'; ctx.font='500 18px "Plus Jakarta Sans", sans-serif'; ctx.fillText('Backup air is running',82,170);
+    const rows=[['Backup air','ON'],['Hub battery','82%'],['Camera','Watching'],['Water','Normal']];
+    rows.forEach((r,i)=>{
+      const ry=238+i*74;
+      ctx.fillStyle='#cfe8e0'; ctx.font='500 20px "Plus Jakarta Sans", sans-serif'; ctx.fillText(r[0],24,ry);
+      ctx.textAlign='right'; ctx.fillStyle='#2ee6c8'; ctx.font='700 20px "Plus Jakarta Sans", sans-serif'; ctx.fillText(r[1],w-24,ry); ctx.textAlign='left';
+      if(i===1){ ctx.fillStyle='rgba(46,230,200,0.22)'; rr(ctx,24,ry+12,150,8,4); ctx.fill(); ctx.fillStyle='#2ee6c8'; rr(ctx,24,ry+12,123,8,4); ctx.fill(); }
+      ctx.strokeStyle='rgba(159,196,190,0.18)'; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(24,ry+30); ctx.lineTo(w-24,ry+30); ctx.stroke();
+    });
+    // live camera strip
+    ctx.fillStyle='#0a1513'; rr(ctx,18,552,w-36,98,16); ctx.fill();
+    const lg=ctx.createLinearGradient(30,552,w-30,650);
+    lg.addColorStop(0,'#123b36'); lg.addColorStop(1,'#071816'); ctx.fillStyle=lg; rr(ctx,26,560,w-52,82,12); ctx.fill();
+    ctx.fillStyle='rgba(140,240,220,0.5)'; ctx.fillRect(60,610,w-130,2);
+    ctx.fillStyle='#ff5b36'; ctx.beginPath(); ctx.arc(w-46,584,6,0,7); ctx.fill();
+    ctx.fillStyle='#f2fffb'; ctx.font='700 15px "Plus Jakarta Sans", sans-serif'; ctx.fillText('LIVE',w-96,589);
+    ctx.restore();
+  }
   ctx.restore();
 }
+// ---------- 2D: night-camera HUD over the bank (predator beat) ----------
+// Flat bank scene: sky, far shore, water, near shelf, reeds.
+function drawBank2D(t){
+  const W=1600,H=900;
+  // sky
+  let g=ctx.createLinearGradient(0,0,0,552);
+  g.addColorStop(0,'#03151b'); g.addColorStop(0.55,'#07272c'); g.addColorStop(1,'#0b3a3c');
+  ctx.fillStyle=g; ctx.fillRect(0,0,W,552);
+  // moon + bloom
+  const mx=1148, my=176;
+  let rg=ctx.createRadialGradient(mx,my,6,mx,my,250);
+  rg.addColorStop(0,'rgba(214,240,234,0.30)'); rg.addColorStop(0.28,'rgba(190,228,222,0.10)'); rg.addColorStop(1,'rgba(190,228,222,0)');
+  ctx.fillStyle=rg; ctx.fillRect(0,0,W,620);
+  ctx.fillStyle='rgba(236,250,244,0.82)'; ctx.beginPath(); ctx.arc(mx,my,27,0,7); ctx.fill();
+  ctx.fillStyle='rgba(180,214,208,0.30)'; ctx.beginPath(); ctx.arc(mx-7,my-5,7,0,7); ctx.fill();
+  ctx.beginPath(); ctx.arc(mx+8,my+7,5,0,7); ctx.fill();
+  // far shore + treeline
+  const rnd=mulberry(311);
+  ctx.fillStyle='#04191b';
+  ctx.beginPath(); ctx.moveTo(0,520);
+  let x=0;
+  while(x<W){
+    const w=26+rnd()*54, hh=16+rnd()*34;
+    ctx.quadraticCurveTo(x+w*0.5, 520-hh, x+w, 520);
+    x+=w;
+  }
+  ctx.lineTo(W,566); ctx.lineTo(0,566); ctx.closePath(); ctx.fill();
+  ctx.fillStyle='#062022'; ctx.fillRect(0,538,W,44);
+  // water
+  g=ctx.createLinearGradient(0,552,0,H);
+  g.addColorStop(0,'#0b3536'); g.addColorStop(0.32,'#082829'); g.addColorStop(1,'#030f10');
+  ctx.fillStyle=g; ctx.fillRect(0,552,W,H-552);
+  // moon path on the water
+  ctx.save(); ctx.globalCompositeOperation='lighter';
+  for(let i=0;i<34;i++){
+    const y=566+i*10;
+    const w=90+rnd()*220;
+    const px=mx-30+Math.sin(t*0.9+i*1.3)*26+rnd()*60;
+    ctx.fillStyle=`rgba(180,226,214,${0.075*(1-i/34)*0.9})`;
+    ctx.fillRect(px-w/2,y,w,3);
+  }
+  ctx.restore();
+  // near shelf, bottom-left
+  ctx.fillStyle='#051715';
+  ctx.beginPath();
+  ctx.moveTo(0,H); ctx.lineTo(0,676);
+  ctx.bezierCurveTo(170,700,360,726,520,772);
+  ctx.bezierCurveTo(600,798,650,852,690,H);
+  ctx.closePath(); ctx.fill();
+  // lit lip of the shelf
+  ctx.strokeStyle='rgba(120,200,186,0.20)'; ctx.lineWidth=3;
+  ctx.beginPath(); ctx.moveTo(0,678); ctx.bezierCurveTo(170,702,360,728,520,774); ctx.stroke();
+  // ripple rings around the heron's feet
+  for(let i=0;i<3;i++){
+    const ph=((t*0.55)+i/3)%1;
+    ctx.strokeStyle=`rgba(160,220,208,${0.13*(1-ph)})`; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.ellipse(812,724,40+ph*150,10+ph*40,0,0,7); ctx.stroke();
+  }
+  // reeds, left and right edges
+  const blade=(bx,by,bh,lean,bw,col)=>{
+    ctx.fillStyle=col;
+    ctx.beginPath();
+    ctx.moveTo(bx-bw/2,by);
+    ctx.quadraticCurveTo(bx+lean*0.25,by-bh*0.6,bx+lean,by-bh);
+    ctx.quadraticCurveTo(bx+lean*0.3+bw*0.3,by-bh*0.55,bx+bw/2,by);
+    ctx.closePath(); ctx.fill();
+  };
+  const rr2=mulberry(77);
+  for(let i=0;i<16;i++){
+    const bx=20+rr2()*270, by=700+rr2()*180, bh=240+rr2()*300;
+    blade(bx,by,bh,-40+rr2()*80,9+rr2()*7,'rgba(4,20,17,0.92)');
+  }
+  for(let i=0;i<12;i++){
+    const bx=1410+rr2()*190, by=690+rr2()*160, bh=200+rr2()*260;
+    blade(bx,by,bh,-50+rr2()*90,8+rr2()*6,'rgba(4,20,17,0.92)');
+  }
+  // faint mist band over the water line
+  const mg=ctx.createLinearGradient(0,540,0,660);
+  mg.addColorStop(0,'rgba(170,215,206,0.10)'); mg.addColorStop(1,'rgba(170,215,206,0)');
+  ctx.fillStyle=mg; ctx.fillRect(0,540,W,120);
+}
+// Heron silhouette traced from the site's own bank illustration.
+function drawHeron2D(t){
+  const peck = 0.55*Math.max(0,Math.sin((t-30.2)*3.2))*Math.exp(-Math.pow((t-30.2)/1.0,2))
+             + 0.55*Math.max(0,Math.sin((t-33.8)*3.2))*Math.exp(-Math.pow((t-33.8)/1.0,2));
+  const s=1.26, tx=820, ty=726;
+  ctx.save(); ctx.translate(tx,ty); ctx.scale(s,s); ctx.translate(-575,-610);
+  ctx.fillStyle='#041512'; ctx.strokeStyle='#041512';
+  // water shadow
+  ctx.fillStyle='rgba(2,12,11,0.55)'; ctx.beginPath(); ctx.ellipse(566,616,54,8,0,0,7); ctx.fill();
+  ctx.fillStyle='#041512';
+  // body + tail
+  ctx.beginPath(); ctx.ellipse(575,506,53,30,-0.10,0,7); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(612,492); ctx.lineTo(664,510); ctx.lineTo(610,519); ctx.closePath(); ctx.fill();
+  // neck + head, rotating at the shoulder for the peck
+  ctx.save(); ctx.translate(552,494); ctx.rotate(-peck); ctx.translate(-552,-494);
+  ctx.lineWidth=13; ctx.lineCap='round';
+  ctx.beginPath(); ctx.moveTo(552,494); ctx.bezierCurveTo(546,458,548,430,526,410); ctx.stroke();
+  ctx.beginPath(); ctx.arc(524,408,12,0,7); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(514,404); ctx.lineTo(468,390); ctx.lineTo(516,417); ctx.closePath(); ctx.fill();
+  ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(518,398); ctx.lineTo(533,383); ctx.stroke();
+  ctx.fillStyle='#7ce3d3'; ctx.beginPath(); ctx.arc(520,405,1.9,0,7); ctx.fill();
+  ctx.fillStyle='#041512';
+  ctx.restore();
+  // legs + feet
+  ctx.lineWidth=4.5;
+  ctx.beginPath(); ctx.moveTo(556,530); ctx.lineTo(548,604); ctx.moveTo(584,532); ctx.lineTo(592,604); ctx.stroke();
+  ctx.lineWidth=4;
+  ctx.beginPath(); ctx.moveTo(540,608); ctx.lineTo(560,608); ctx.moveTo(582,608); ctx.lineTo(602,608); ctx.stroke();
+  ctx.restore();
+}
+function drawPredatorHUD(t){
+  const W=1600,H=900;
+  drawBank2D(t);
+  // camera tint + vignette + scanlines
+  ctx.fillStyle='rgba(6,26,24,0.20)'; ctx.fillRect(0,0,W,H);
+  ctx.save(); ctx.globalAlpha=0.12; ctx.fillStyle='#8fe8d8';
+  for(let y=0;y<H;y+=4) ctx.fillRect(0,y,W,1);
+  ctx.restore();
+  const vg=ctx.createRadialGradient(800,450,320,800,450,940);
+  vg.addColorStop(0,'rgba(0,0,0,0)'); vg.addColorStop(1,'rgba(0,0,0,0.55)');
+  ctx.fillStyle=vg; ctx.fillRect(0,0,W,H);
+  // top bar
+  const tg=ctx.createLinearGradient(0,0,0,120); tg.addColorStop(0,'rgba(0,0,0,0.62)'); tg.addColorStop(1,'rgba(0,0,0,0)');
+  ctx.fillStyle=tg; ctx.fillRect(0,0,W,120);
+  ctx.fillStyle='#ff5b36'; ctx.beginPath(); ctx.arc(58,52,7,0,7); ctx.fill();
+  ctx.fillStyle='#eafffa'; ctx.font='700 24px "Plus Jakarta Sans", sans-serif'; ctx.textAlign='left';
+  ctx.fillText('CAM 01 · POND BANK',74,60);
+  ctx.textAlign='right'; ctx.font='500 22px "Plus Jakarta Sans", sans-serif'; ctx.fillStyle='#bfe8dc';
+  ctx.fillText('02:58:12',W-56,60);
+  drawHeron2D(t);
+  // detection box fixed to the 2D heron
+  const bx=632, by=402, bw=380, bh=344;
+  const lock=seg(t,29.4,29.9);
+  ctx.save(); ctx.globalAlpha=lock;
+  ctx.strokeStyle='#2ee6c8'; ctx.lineWidth=3; ctx.shadowColor='#2ee6c8'; ctx.shadowBlur=12;
+  const corner=34;
+  ctx.beginPath();
+  ctx.moveTo(bx,by+corner); ctx.lineTo(bx,by); ctx.lineTo(bx+corner,by);
+  ctx.moveTo(bx+bw-corner,by); ctx.lineTo(bx+bw,by); ctx.lineTo(bx+bw,by+corner);
+  ctx.moveTo(bx+bw,by+bh-corner); ctx.lineTo(bx+bw,by+bh); ctx.lineTo(bx+bw-corner,by+bh);
+  ctx.moveTo(bx+corner,by+bh); ctx.lineTo(bx,by+bh); ctx.lineTo(bx,by+bh-corner);
+  ctx.stroke(); ctx.shadowBlur=0;
+  ctx.fillStyle='#06231f'; rr(ctx,bx,by-38,236,32,8); ctx.fill();
+  ctx.fillStyle='#2ee6c8'; ctx.font='700 20px "Plus Jakarta Sans", sans-serif'; ctx.textAlign='left';
+  ctx.fillText('HERON · 96%',bx+10,by-15);
+  ctx.restore();
+  // saved chip
+  const saved=seg(t,30.7,31.1);
+  if(saved>0){
+    ctx.save(); ctx.globalAlpha=saved;
+    ctx.fillStyle='rgba(4,20,18,0.78)'; rr(ctx,52,H-160,300,64,16); ctx.fill();
+    ctx.strokeStyle='rgba(46,230,200,0.5)'; ctx.lineWidth=2; rr(ctx,52,H-160,300,64,16); ctx.stroke();
+    ctx.fillStyle='#2ee6c8'; ctx.beginPath(); ctx.arc(88,H-128,17,0,7); ctx.fill();
+    ctx.strokeStyle='#06231f'; ctx.lineWidth=4; ctx.beginPath(); ctx.moveTo(80,H-128); ctx.lineTo(87,H-120); ctx.lineTo(98,H-136); ctx.stroke();
+    ctx.textAlign='left';
+    ctx.fillStyle='#eafffa'; ctx.font='700 21px "Plus Jakarta Sans", sans-serif'; ctx.fillText('Snapshot saved',116,H-120);
+    ctx.fillStyle='#9fc4be'; ctx.font='500 18px "Plus Jakarta Sans", sans-serif'; ctx.fillText('No network needed',116,H-96);
+    ctx.restore();
+  }
+  // phone notification card, bottom-right
+  const np=seg(t,31.5,32.1);
+  if(np>0){
+    ctx.save(); ctx.globalAlpha=np; ctx.filter=`blur(${(1-np)*5}px)`;
+    const cx=1130, cy=118+(1-np)*26;
+    ctx.fillStyle='rgba(246,255,252,0.97)'; rr(ctx,cx,cy,412,150,26); ctx.fill();
+    ctx.fillStyle='#0b3d3a'; rr(ctx,cx+22,cy+24,52,52,14); ctx.fill();
+    ctx.strokeStyle='#2ee6c8'; ctx.lineWidth=4; ctx.beginPath(); ctx.arc(cx+48,cy+50,12,Math.PI*0.15,Math.PI*1.55); ctx.stroke();
+    ctx.fillStyle='#2ee6c8'; ctx.beginPath(); ctx.arc(cx+48,cy+50,5,0,7); ctx.fill();
+    ctx.textAlign='left'; ctx.fillStyle='#0b2422'; ctx.font='800 25px "Plus Jakarta Sans", sans-serif';
+    ctx.fillText('ELLA Pond',cx+88,cy+48);
+    ctx.fillStyle='#23423d'; ctx.font='500 22px "Plus Jakarta Sans", sans-serif';
+    ctx.fillText('Predator at the bank',cx+22,cy+108);
+    ctx.fillStyle='#5b7a74'; ctx.font='500 19px "Plus Jakarta Sans", sans-serif';
+    ctx.fillText('Photo saved · 2:58 AM',cx+22,cy+136);
+    ctx.restore();
+  }
+}
+
+// ---------- 2D: dawn over the pond (morning-after beat) ----------
+function drawDawn2D(t){
+  const W=1600,H=900;
+  const p=seg(t,36.5,38.2);            // fade up
+  ctx.save(); ctx.globalAlpha=p;
+  // sky
+  let g=ctx.createLinearGradient(0,0,0,566);
+  g.addColorStop(0,'#173f44'); g.addColorStop(0.34,'#3f6259');
+  g.addColorStop(0.66,'#a97e5c'); g.addColorStop(1,'#efb678');
+  ctx.fillStyle=g; ctx.fillRect(0,0,W,566);
+  // sun + bloom
+  const sx=1112, sy=366;
+  let rg=ctx.createRadialGradient(sx,sy,6,sx,sy,520);
+  rg.addColorStop(0,'rgba(255,240,205,0.62)'); rg.addColorStop(0.2,'rgba(255,210,155,0.28)');
+  rg.addColorStop(0.55,'rgba(255,190,130,0.10)'); rg.addColorStop(1,'rgba(255,185,125,0)');
+  ctx.fillStyle=rg; ctx.fillRect(0,0,W,760);
+  ctx.save(); ctx.filter='blur(3px)';
+  ctx.fillStyle='rgba(255,249,228,0.96)'; ctx.beginPath(); ctx.arc(sx,sy,52,0,7); ctx.fill();
+  ctx.restore();
+  // far treeline
+  const rnd=mulberry(451);
+  ctx.fillStyle='rgba(26,47,40,0.92)';
+  ctx.beginPath(); ctx.moveTo(0,538); let x=0;
+  while(x<W){ const w=16+rnd()*34, hh=6+rnd()*20;
+    ctx.quadraticCurveTo(x+w*0.5,538-hh,x+w,538); x+=w; }
+  ctx.lineTo(W,570); ctx.lineTo(0,570); ctx.closePath(); ctx.fill();
+  // water
+  g=ctx.createLinearGradient(0,556,0,H);
+  g.addColorStop(0,'#7f9c86'); g.addColorStop(0.22,'#5d8074');
+  g.addColorStop(0.62,'#2c4f47'); g.addColorStop(1,'#122c28');
+  ctx.fillStyle=g; ctx.fillRect(0,556,W,H-556);
+  // sun path on the water
+  ctx.save(); ctx.globalCompositeOperation='lighter'; ctx.filter='blur(1.6px)';
+  for(let i=0;i<30;i++){
+    const y=566+i*11, k=i/30;
+    const halfW=(72*(1-k*0.55))*(0.55+rnd()*0.85);
+    const px=sx+Math.sin(t*1.2+i*1.5)*(10+k*22)+(rnd()-0.5)*34;
+    ctx.fillStyle=`rgba(255,226,186,${(0.20*(1-k*0.85))})`;
+    ctx.fillRect(px-halfW,y,halfW*2,2.6);
+  }
+  ctx.restore();
+  // near bank, bottom-left, with reeds
+  ctx.fillStyle='#0f241e';
+  ctx.beginPath();
+  ctx.moveTo(0,H); ctx.lineTo(0,690);
+  ctx.bezierCurveTo(210,714,420,760,560,820);
+  ctx.bezierCurveTo(620,848,660,880,676,H);
+  ctx.closePath(); ctx.fill();
+  const blade=(bx,by,bh,lean,bw,col)=>{
+    ctx.fillStyle=col; ctx.beginPath();
+    ctx.moveTo(bx-bw/2,by);
+    ctx.quadraticCurveTo(bx+lean*0.25,by-bh*0.6,bx+lean,by-bh);
+    ctx.quadraticCurveTo(bx+lean*0.3+bw*0.3,by-bh*0.55,bx+bw/2,by);
+    ctx.closePath(); ctx.fill();
+  };
+  const r2=mulberry(613);
+  for(let i=0;i<20;i++){
+    const bx=14+r2()*420, by=706+r2()*180, bh=200+r2()*300;
+    blade(bx,by,bh,-46+r2()*96,9+r2()*8,'rgba(9,28,23,0.95)');
+  }
+  // post + hub, left of centre
+  const px0=436, pw=104;
+  ctx.fillStyle='#3a2c20'; ctx.fillRect(px0,150,pw,H-150);
+  ctx.fillStyle='#6a5238'; ctx.fillRect(px0,150,16,H-150);           // lit edge
+  ctx.fillStyle='rgba(20,16,11,0.35)'; ctx.fillRect(px0+pw-18,150,18,H-150);
+  // backplate
+  ctx.fillStyle='#1b2b28'; rr(ctx,px0-26,392,158,206,12); ctx.fill();
+  // body
+  const bg=ctx.createLinearGradient(px0-16,400,px0+120,570);
+  bg.addColorStop(0,'#fdfbf0'); bg.addColorStop(0.55,'#efeadd'); bg.addColorStop(1,'#cfc9b8');
+  ctx.fillStyle=bg; rr(ctx,px0-16,404,138,156,26); ctx.fill();
+  ctx.strokeStyle='rgba(90,80,62,0.35)'; ctx.lineWidth=2; rr(ctx,px0-16,404,138,156,26); ctx.stroke();
+  // mount tabs
+  ctx.fillStyle='#e8e2d2'; rr(ctx,px0+12,392,20,18,6); ctx.fill(); rr(ctx,px0+58,392,20,18,6); ctx.fill();
+  // LEDs
+  const ledOn=0.6+0.4*Math.sin(t*3.4);
+  ctx.fillStyle=`rgba(46,230,200,${0.55+0.45*ledOn})`; ctx.beginPath(); ctx.arc(px0+96,432,4.4,0,7); ctx.fill();
+  ctx.fillStyle='#e0763a'; ctx.beginPath(); ctx.arc(px0+82,432,3.4,0,7); ctx.fill();
+  ctx.fillStyle='#57c26a'; ctx.beginPath(); ctx.arc(px0+68,432,3.4,0,7); ctx.fill();
+  // teal ring
+  ctx.strokeStyle='#39e3c6'; ctx.lineWidth=6; ctx.beginPath(); ctx.arc(px0+16,540,20,0,7); ctx.stroke();
+  // cable to the water
+  ctx.strokeStyle='#22343a'; ctx.lineWidth=7; ctx.lineCap='round';
+  ctx.beginPath(); ctx.moveTo(px0+118,556); ctx.bezierCurveTo(px0+200,650,720,760,760,900); ctx.stroke();
+  // fish ripples
+  for(let i=0;i<4;i++){
+    const ph=((t*0.5)+i*0.26)%1;
+    ctx.strokeStyle=`rgba(24,58,50,${0.30*(1-ph)})`; ctx.lineWidth=3;
+    ctx.beginPath(); ctx.ellipse(980+i*140,676+i*46,30+ph*130,8+ph*34,0,0,7); ctx.stroke();
+  }
+  // haze over the water
+  const hg=ctx.createLinearGradient(0,556,0,700);
+  hg.addColorStop(0,'rgba(255,228,190,0.22)'); hg.addColorStop(1,'rgba(255,228,190,0)');
+  ctx.fillStyle=hg; ctx.fillRect(0,556,W,144);
+  ctx.restore();
+}
+
+// ---------- 2D: dawn sun + water reflection ----------
+function drawDawnGlow(t){
+  const df=seg(t,35.4,39.2)*(1-seg(t,42.6,44.6)); if(df<=0.01) return;
+  const sx=430, sy=452;
+  // sky bloom
+  const g=ctx.createRadialGradient(sx,sy,8,sx,sy,620);
+  g.addColorStop(0,`rgba(255,238,200,${0.44*df})`);
+  g.addColorStop(0.18,`rgba(255,205,145,${0.24*df})`);
+  g.addColorStop(0.55,`rgba(255,175,110,${0.09*df})`);
+  g.addColorStop(1,'rgba(255,170,105,0)');
+  ctx.fillStyle=g; ctx.fillRect(0,0,1600,900);
+  // soft sun disc
+  ctx.save(); ctx.filter='blur(3px)';
+  ctx.fillStyle=`rgba(255,248,226,${0.80*df})`;
+  ctx.beginPath(); ctx.arc(sx,sy,40,0,7); ctx.fill();
+  ctx.filter='blur(18px)';
+  ctx.fillStyle=`rgba(255,226,175,${0.35*df})`;
+  ctx.beginPath(); ctx.arc(sx,sy,86,0,7); ctx.fill();
+  ctx.restore();
+  // reflection column: soft, blurred, fading down the water
+  ctx.save();
+  ctx.globalCompositeOperation='lighter';
+  ctx.beginPath(); ctx.rect(sx-260,470,520,430); ctx.clip();
+  const rnd=mulberry(19);
+  for(let i=0;i<40;i++){
+    const y=478+i*11;
+    const t01=i/40;
+    const halfW=(150*(1-t01*0.55))*(0.55+rnd()*0.7);
+    const px=sx+Math.sin(t*1.1+i*1.6)*(16+t01*30)+(rnd()-0.5)*30;
+    ctx.fillStyle=`rgba(255,224,180,${(0.19*(1-t01)*1.1)*df})`;
+    ctx.fillRect(px-halfW,y,halfW*2,3.2);
+  }
+  ctx.restore();
+  // haze lifting off the water
+  const hg=ctx.createLinearGradient(0,470,0,720);
+  hg.addColorStop(0,`rgba(255,214,168,${0.10*df})`); hg.addColorStop(1,'rgba(255,214,168,0)');
+  ctx.fillStyle=hg; ctx.fillRect(sx-420,470,840,250);
+}
+
+// ---------- 2D: closing product hero ----------
+function drawProduct2D(t){
+  const W=1600,H=900;
+  const k=seg(t,44.5,47.2);                 // fade up
+  const push=1+0.035*seg(t,44.5,52);        // slow push-in
+  ctx.save(); ctx.globalAlpha=k;
+  // sky / water backdrop, out of focus
+  let g=ctx.createLinearGradient(0,0,0,560);
+  g.addColorStop(0,'#16383c'); g.addColorStop(0.42,'#28514c');
+  g.addColorStop(0.75,'#8a6a4c'); g.addColorStop(1,'#c69a6c');
+  ctx.fillStyle=g; ctx.fillRect(0,0,W,566);
+  g=ctx.createLinearGradient(0,560,0,H);
+  g.addColorStop(0,'#5c7a6c'); g.addColorStop(0.35,'#33544b'); g.addColorStop(1,'#0e2621');
+  ctx.fillStyle=g; ctx.fillRect(0,560,W,H-560);
+  // soft sun bloom, right of frame
+  const bx=1230, by=380;
+  const rg=ctx.createRadialGradient(bx,by,10,bx,by,620);
+  rg.addColorStop(0,'rgba(255,226,180,0.34)'); rg.addColorStop(0.4,'rgba(255,196,140,0.12)'); rg.addColorStop(1,'rgba(255,190,130,0)');
+  ctx.fillStyle=rg; ctx.fillRect(0,0,W,H);
+  // bokeh
+  const rnd=mulberry(902);
+  for(let i=0;i<14;i++){
+    const x=rnd()*W,y=60+rnd()*430,r=14+rnd()*44;
+    const bg=ctx.createRadialGradient(x,y,1,x,y,r);
+    bg.addColorStop(0,`rgba(255,224,182,${0.05+rnd()*0.07})`); bg.addColorStop(1,'rgba(255,224,182,0)');
+    ctx.fillStyle=bg; ctx.beginPath(); ctx.arc(x,y,r,0,7); ctx.fill();
+  }
+  ctx.save();
+  ctx.translate(800,470); ctx.scale(push,push); ctx.translate(-800,-470);
+
+  // post
+  const postX=560, postW=250;
+  const wg=ctx.createLinearGradient(postX,0,postX+postW,0);
+  wg.addColorStop(0,'#4b3524'); wg.addColorStop(0.18,'#33251a');
+  wg.addColorStop(0.62,'#251a12'); wg.addColorStop(1,'#1a120c');
+  ctx.fillStyle=wg; ctx.fillRect(postX,-60,postW,H+60);
+  // grain
+  ctx.strokeStyle='rgba(12,8,6,0.35)'; ctx.lineWidth=2;
+  for(let i=0;i<9;i++){
+    const gx=postX+26+i*24+((i*37)%13);
+    ctx.beginPath(); ctx.moveTo(gx,-60);
+    ctx.bezierCurveTo(gx+8,180,gx-6,420,gx+4,900); ctx.stroke();
+  }
+  ctx.fillStyle='rgba(255,206,158,0.10)'; ctx.fillRect(postX,-60,7,H+60);
+
+  // shadow cast on the post by the device
+  const sh=ctx.createRadialGradient(790,470,40,790,470,340);
+  sh.addColorStop(0,'rgba(0,0,0,0.45)'); sh.addColorStop(1,'rgba(0,0,0,0)');
+  ctx.fillStyle=sh; ctx.fillRect(480,160,640,660);
+
+  // backplate
+  const bpx=610, bpy=238, bpw=380, bph=352;
+  ctx.fillStyle='#1a2321'; rr(ctx,bpx,bpy,bpw,bph,30); ctx.fill();
+  ctx.strokeStyle='rgba(140,190,180,0.16)'; ctx.lineWidth=2; rr(ctx,bpx,bpy,bpw,bph,30); ctx.stroke();
+  // mount tabs
+  ctx.fillStyle='#2f3a37';
+  rr(ctx,bpx+86,bpy-18,44,34,10); ctx.fill();
+  rr(ctx,bpx+236,bpy-18,44,34,10); ctx.fill();
+  ctx.fillStyle='#0f1614'; ctx.beginPath(); ctx.arc(bpx+108,bpy+2,7,0,7); ctx.fill(); ctx.beginPath(); ctx.arc(bpx+258,bpy+2,7,0,7); ctx.fill();
+
+  // device body
+  const dx=bpx+26, dy=bpy+26, dw=bpw-52, dh=bph-52;
+  const bg=ctx.createLinearGradient(dx,dy,dx+dw,dy+dh);
+  bg.addColorStop(0,'#ffffff'); bg.addColorStop(0.45,'#f4f1e6');
+  bg.addColorStop(0.82,'#dcd8c8'); bg.addColorStop(1,'#c3bfae');
+  ctx.fillStyle=bg; rr(ctx,dx,dy,dw,dh,54); ctx.fill();
+  // edge shading
+  ctx.strokeStyle='rgba(120,112,92,0.35)'; ctx.lineWidth=2; rr(ctx,dx,dy,dw,dh,54); ctx.stroke();
+  // warm rim from the sun, clipped to the body
+  ctx.save();
+  rr(ctx,dx,dy,dw,dh,54); ctx.clip();
+  ctx.strokeStyle='rgba(255,196,140,0.55)'; ctx.lineWidth=8;
+  ctx.beginPath(); ctx.arc(dx+dw-30,dy+160,150,-1.1,0.5); ctx.stroke();
+  // top-left soft highlight
+  ctx.fillStyle='rgba(255,255,255,0.35)'; rr(ctx,dx+26,dy+18,dw-150,20,10); ctx.fill();
+  ctx.restore();
+
+  // LEDs
+  const led=0.55+0.45*Math.sin(t*3.2);
+  ctx.fillStyle=`rgba(46,230,200,${0.55+0.45*led})`; ctx.beginPath(); ctx.arc(dx+dw-46,dy+54,5.5,0,7); ctx.fill();
+  ctx.fillStyle='#e0763a'; ctx.beginPath(); ctx.arc(dx+dw-66,dy+54,4.4,0,7); ctx.fill();
+  ctx.fillStyle='#57c26a'; ctx.beginPath(); ctx.arc(dx+dw-84,dy+54,4.4,0,7); ctx.fill();
+  // teal sensor ring, lower left
+  ctx.strokeStyle='rgba(46,230,200,0.9)'; ctx.lineWidth=9;
+  ctx.beginPath(); ctx.arc(dx+64,dy+dh-74,32,0,7); ctx.stroke();
+  ctx.fillStyle='rgba(46,230,200,0.10)'; ctx.beginPath(); ctx.arc(dx+64,dy+dh-74,32,0,7); ctx.fill();
+  // cable out of the bottom right
+  ctx.strokeStyle='#22343a'; ctx.lineWidth=12; ctx.lineCap='round';
+  ctx.beginPath(); ctx.moveTo(dx+dw-40,dy+dh-30); ctx.bezierCurveTo(dx+dw+80,dy+dh+120,610,700,520,900); ctx.stroke();
+  ctx.restore();
+  ctx.restore();
+}
+
 function drawFinal(t){
-  const b=beatProps(t,46.7,52); if(!b) return;
-  const scale=0.96+0.04*expo((t-46.7)/0.8);
+  const b=beatProps(t,45.5,52); if(!b) return;
+  const scale=0.96+0.04*expo((t-45.5)/0.8);
+  // soft scrim so the copy stays readable over the device and post
+  const sg=ctx.createLinearGradient(0,600,0,900);
+  sg.addColorStop(0,'rgba(2,10,9,0)'); sg.addColorStop(0.42,`rgba(2,10,9,${0.55*b.a})`); sg.addColorStop(1,`rgba(2,10,9,${0.86*b.a})`);
+  ctx.save(); ctx.fillStyle=sg; ctx.fillRect(0,600,1600,300); ctx.restore();
   ctx.save(); ctx.globalAlpha=b.a; ctx.filter=`blur(${b.blur}px)`;
-  ctx.translate(800,760); ctx.scale(scale,scale); ctx.translate(-800,-760);
+  ctx.translate(800,730); ctx.scale(scale,scale); ctx.translate(-800,-730);
   ctx.textAlign='center';
-  ctx.shadowColor='rgba(0,0,0,0.5)'; ctx.shadowBlur=22;
-  ctx.fillStyle='#ffffff'; ctx.font='800 98px "Plus Jakarta Sans", sans-serif';
-  ctx.fillText('ELLA Pond',800,742);
+  ctx.shadowColor='rgba(0,0,0,0.55)'; ctx.shadowBlur=24;
+  ctx.fillStyle='#ffffff'; ctx.font='800 92px "Plus Jakarta Sans", sans-serif';
+  ctx.fillText('ELLA Pond',800,700);
+  ctx.shadowBlur=14;
+  ctx.fillStyle='#eafffa'; ctx.font='600 29px "Plus Jakarta Sans", sans-serif';
+  ctx.fillText('Watches the pond. Switches on backup air. Alerts your phone.',800,752);
   ctx.shadowBlur=0;
-  ctx.fillStyle='#bfe8dc'; ctx.font='500 34px "Plus Jakarta Sans", sans-serif';
+  ctx.fillStyle='#2ee6c8'; ctx.font='600 31px "Plus Jakarta Sans", sans-serif';
   ctx.fillText('Safe, all night.',800,796);
   ctx.restore();
 }
+
 function drawGrain(frame,t){
   const w=seg(t,45.7,46.7)*(1-seg(t,51.0,52));
   if(w<=0.01) return;
@@ -758,14 +1246,17 @@ function compose(t){
   ctx.clearRect(0,0,1600,900);
   drawSky(t);
   ctx.drawImage(canvas,0,0,1600,900);
+  if(t>=36.5&&t<44.5) drawDawn2D(t);
+  if(t>=44.5) drawProduct2D(t);
   drawMist(t);
   drawVignette();
-  drawBeat1(t);
-  drawBeat2(t);
+  if(t>=20.5&&t<28.5) drawPhone2D(t);
+  if(t>=28.5&&t<36.5) drawPredatorHUD(t);
+  drawTopics(t);
   drawFinal(t);
   drawGrain(Math.round(t*24),t);
-  if(t>51.15){
-    ctx.fillStyle=`rgba(0,0,0,${seg(t,51.15,52)})`;
+  if(t>51.05){
+    ctx.fillStyle=`rgba(0,0,0,${seg(t,51.05,52)})`;
     ctx.fillRect(0,0,1600,900);
   }
 }
@@ -782,8 +1273,8 @@ window.__capture=async(n,fps=24,url='http://127.0.0.1:8199/f/')=>{
   window.__busy=false; window.__done=true;
   return n;
 };
-window.__dbg={scene,camera,master,renderer,toWorld,product,farmerOuter,phoneGroup};
-drawPhone(0);
+window.__dbg={scene,camera,master,renderer,toWorld,product,heronGroup};
+drawTopics(0);
 try{ await document.fonts.ready; }catch(e){}
 compose(0);
 window.__ready=true;
