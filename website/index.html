@@ -165,16 +165,22 @@
   }
 
   /* ---------- scroll film ---------- */
-  .film{height:480vh;background:radial-gradient(1100px 700px at 50% 0%,#124a4a 0%,var(--deep) 62%)}
+  /* 480svh (not vh) so the section length never changes as the mobile toolbar hides. */
+  .film{height:480vh;height:480svh;background:radial-gradient(1100px 700px at 50% 0%,#124a4a 0%,var(--deep) 62%)}
   .film-pin{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;color:#f2fbfb}
   .film-pin .poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.9;transition:opacity .9s ease}
-  .film-pin canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+  /* pan-y, NOT none: the film is purely scroll-driven (no gestures), and this canvas
+     fills the whole sticky panel, so touch-action:none made the section unscrollable on phones. */
+  .film-pin canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y}
   .film-pin .scrim{position:absolute;left:0;right:0;bottom:0;height:44%;background:linear-gradient(180deg,transparent,rgba(3,11,14,.86));z-index:2;pointer-events:none}
   .film-pin .top-scrim{position:absolute;left:0;right:0;top:0;height:22%;background:linear-gradient(180deg,rgba(3,11,14,.72),transparent);z-index:2;pointer-events:none}
   .film-chapter{position:absolute;left:clamp(18px,4.2vw,54px);top:94px;z-index:5;font-size:.68rem;font-weight:800;letter-spacing:.22em;text-transform:uppercase;color:#cde5e5}
   .film-chapter b{color:var(--aqua);margin-right:8px}
   .film-pin .chip{position:absolute;right:clamp(18px,4.2vw,54px);top:88px;z-index:5;background:rgba(5,15,18,.55);backdrop-filter:blur(10px);color:#d8eceb;font-size:.76rem;font-weight:700;padding:8px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.16)}
   .film-pin .chip b{color:var(--aqua)}
+  /* While the pinned film fills the viewport, a 18px backdrop blur behind every scrolled
+     frame is expensive on mobile GPUs; back it off to 8px only while the film is on screen. */
+  body.film-visible .nav{backdrop-filter:blur(8px) saturate(1.1);-webkit-backdrop-filter:blur(8px) saturate(1.1)}
   .labels{position:absolute;inset:0;z-index:4;pointer-events:none;transition:opacity .25s linear}
   .label{background:rgba(5,15,18,.82);color:#eaf7f6;border:1px solid rgba(255,255,255,.17);border-radius:12px;padding:9px 13px;font-size:.78rem;backdrop-filter:blur(8px);max-width:230px;box-shadow:0 14px 34px -20px rgba(0,0,0,.7)}
   .label b{display:block;font-size:.85rem;letter-spacing:-.01em}
@@ -189,7 +195,7 @@
   .cap h3{font-size:clamp(1.9rem,4.2vw,3.4rem);letter-spacing:-.045em;line-height:1.02;text-shadow:0 2px 26px rgba(0,0,0,.55)}
   .cap p{color:#b9cdcf;line-height:1.55;margin:12px 0 0;font-size:clamp(.95rem,1.5vw,1.08rem);text-shadow:0 1px 16px rgba(0,0,0,.6);max-width:470px}
   @media (max-width:760px){
-    .film{height:430vh}
+    .film{height:430vh;height:430svh}
     .film-chapter{top:82px;font-size:.6rem}
     .film-pin .chip{display:none}
     .cap{left:18px;right:18px;bottom:76px;max-width:none}
@@ -470,7 +476,7 @@
         <div class="hero-ctas">
           <a class="btn btn-warm" href="#tour">Explore the product</a>
           <a class="btn btn-ghost" href="#waitlist">Join the waitlist</a>
-          <a class="btn btn-ghost" href="#showcase">Watch the 35s film</a>
+          <a class="btn btn-ghost" href="#showcase">Watch the 58s film</a>
         </div>
       </div>
       <aside class="hero-aside" aria-label="ELLA Pond at a glance">
@@ -521,9 +527,9 @@
     <div class="section-head reveal">
       <div>
         <p class="eyebrow on-dark">The film</p>
-        <h2>ELLA Pond in 52 seconds.</h2>
+        <h2>ELLA Pond in 58 seconds.</h2>
       </div>
-      <p class="lede on-dark">The power relay, the control tray, the pond pod and the night camera — one short film you can send to a farm, a dealer or an investor.</p>
+      <p class="lede on-dark">One night at the pond: a heron at the bank, water dropping, the pump stopping, the fish going quiet — ELLA deals with each one and tells your phone. By dawn, the pond is fine. A short film you can send to a farm, a dealer or an investor.</p>
     </div>
     <figure class="showcase-frame reveal reveal-media">
       <video class="showcase-video" controls playsinline preload="none" poster="assets/film-poster.jpg">
