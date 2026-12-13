@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<title>ELLA Pond — Night Watch film</title>
+<link rel="stylesheet" href="../website/assets/fonts.css">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{background:#000;width:100%;height:100%;overflow:hidden}
+  canvas{display:block}
+  #c{position:absolute;inset:0;opacity:0;pointer-events:none}
+  #out{position:absolute;left:0;top:0;width:100vw;height:56.25vw;max-height:100vh}
+</style>
+<canvas id="c" width="1600" height="900"></canvas>
+<canvas id="out" width="1600" height="900"></canvas>
+<script type="importmap">
+{ "imports": {
+    "three": "https://unpkg.com/three@0.186.1/build/three.module.js",
+    "three/addons/": "https://unpkg.com/three@0.186.1/examples/jsm/"
+} }
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { STLLoader } from 'three/addons/loaders/STLLoader.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { buildElectronics } from '../website/assets/electronics.js';
+
+// ---------- helpers ----------
+const clamp01 = (x)=>Math.max(0,Math.min(1,x));
+const lerp = (a,b,k)=>a+(b-a)*k;
+const smooth = (x)=>{ x=clamp01(x); return x*x*(3-2*x); };
+const seg = (t,a,b)=>smooth((t-a)/(b-a));
+const expo = (x)=>1-Math.exp(-4.5*clamp01(x));
+const V3 = (a)=>new THREE.Vector3(a[0],a[1],a[2]);
+function mulberry(seed){ return function(){ seed|=0; seed=seed+0x6D2B79F5|0; let t=Math.imul(seed^seed>>>15,1|seed); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+
+// ---------- renderer / scene ----------
+const canvas = document.getElementById('c');
+const renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:true, preserveDrawingBuffer:true});
+renderer.setPixelRatio(1); renderer.setSize(1600,900,false);
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
+renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 1.12;
+renderer.setClearColor(0x000000,0);
+const scene = new THREE.Scene();
+scene.fog = new THREE.FogExp2(0x07181a, 0.016);
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(),0.04).texture;
+scene.environmentIntensity = 0.32;
+const camera = new THREE.PerspectiveCamera(32,1600/900,0.02,300);
+
+const hemi = new THREE.HemisphereLight(0x9fc4be,0x06120f,0.5); scene.add(hemi);
+const moonLight = new THREE.DirectionalLight(0xbfd9d6,0.85);
+moonLight.position.set(6,9,-7); scene.add(moonLight);
+const dawnLight = new THREE.DirectionalLight(0xffb35c,0.0);
+dawnLight.position.set(8,3.5,-6); dawnLight.castShadow=true;
+dawnLight.shadow.mapSize.set(1024,1024);
+dawnLight.shadow.camera.left=-9; dawnLight.shadow.camera.right=9;
+dawnLight.shadow.camera.top=9; dawnLight.shadow.camera.bottom=-9;
+dawnLight.shadow.camera.far=40; dawnLight.shadow.bias=-0.0004;
+scene.add(dawnLight); scene.add(dawnLight.target);
+
+// ---------- master group: build in millimetres, Z up, then scale/rotate to world ----------
+const master = new THREE.Group();
+master.rotation.x = -Math.PI/2;
+master.scale.setScalar(0.001);
+scene.add(master);
+master.updateMatrixWorld(true);
+const toWorld = (a)=> master.localToWorld(V3(a));
+
+// ---------- product (real CAD, unmodified geometry) ----------
+const physical = ()=> new THREE.MeshPhysicalMaterial({color:0xe4edec, roughness:0.34, metalness:0.04, clearcoat:0.7, clearcoatRoughness:0.32});
+const loader = new STLLoader();
+const load = (url)=>new Promise((res,rej)=>loader.load(url,(g)=>{
+  g=mergeVertices(g,1e-4); g.computeVertexNormals();
+  const m=new THREE.Mesh(g,physical()); m.castShadow=m.receiveShadow=true; res(m);
+},undefined,rej));
+const CAD={W:184,D:160,H:56};
+const POD={x:2400,y:600,z:-105};
+const HUB_Z=1100;
+const [chassis,shell,podBase,podCap]=await Promise.all([
+  load('../website/assets/models/pebble_chassis.stl'),
+  load('../website/assets/models/pebble_shell.stl'),
+  load('../website/assets/models/sensor_pod_base.stl'),
+  load('../website/assets/models/sensor_pod_cap.stl'),
+]);
+shell.geometry.translate(0,-CAD.D,-CAD.H); shell.geometry.rotateX(Math.PI);
+podBase.position.set(POD.x,POD.y,POD.z);
+podCap.position.set(POD.x,POD.y,POD.z+24);
+const electronics = buildElectronics();
+// Hub mounted FLUSH on the pond post: its flat back (CAD Z=0 plate) lies flat
+// against the post's pond-facing side, device upright, front face out over the
+// water. Basis rotation: CAD X(184 width)->master Y, CAD Y(160 depth)->master Z(up),
+// CAD Z(56 thickness)->master X(east, out from post). The 35deg camera slope
+// (CAD Y=0 front) becomes the lower outward face, aiming down at the pond.
+const hubGroup = new THREE.Group();
+hubGroup.position.set(1474,508,1070);
+hubGroup.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(
+  new THREE.Vector3(0,1,0), new THREE.Vector3(0,0,1), new THREE.Vector3(1,0,0)));
+chassis.position.set(0,0,0);
+shell.position.set(0,0,0);
+electronics.position.set(0,0,0);
+hubGroup.add(chassis,shell,electronics);
+const product = new THREE.Group(); product.add(hubGroup,podBase,podCap); master.add(product);
+
+// hub status LED: small jewel flush on the top deck near the front slope (hero render)
+const ledMat = new THREE.MeshStandardMaterial({color:0x0b2b26, emissive:0x2ee6c8, emissiveIntensity:1.6, roughness:0.35});
+const led = new THREE.Mesh(new THREE.SphereGeometry(9,16,12), ledMat);
+led.scale.set(1,1,0.45);
+led.position.set(45,45,57); hubGroup.add(led);
+// soft screen-space-ish bloom so the status jewel reads even in the wide
+const ledGlowTex=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');const rg=g.createRadialGradient(32,32,1,32,32,31);rg.addColorStop(0,'rgba(170,255,240,0.95)');rg.addColorStop(0.35,'rgba(46,230,200,0.30)');rg.addColorStop(1,'rgba(46,230,200,0)');g.fillStyle=rg;g.fillRect(0,0,64,64);return new THREE.CanvasTexture(c);})();
+const ledGlowMat=new THREE.SpriteMaterial({map:ledGlowTex,transparent:true,opacity:0.4,depthWrite:false,blending:THREE.AdditiveBlending,fog:false});
+const ledGlow=new THREE.Sprite(ledGlowMat);
+ledGlow.position.copy(led.position); ledGlow.scale.set(45,45,1); hubGroup.add(ledGlow);
+const hubLight = new THREE.PointLight(0x2ee6c8, 0.5, 6, 1.6);
+hubLight.position.copy(toWorld([1780,600,1150])); scene.add(hubLight);
+
+// cable: hub -> down post -> across bank -> to pod (static tube)
+{
+  const pts=[[1484,600,1090],[1710,600,740],[1980,600,170],[2220,605,-65],[POD.x-35,POD.y,POD.z+38]]
+    .map(p=>V3(p));
+  const curve=new THREE.CatmullRomCurve3(pts,false,'catmullrom',0.25);
+  const cable=new THREE.Mesh(new THREE.TubeGeometry(curve,120,5,8,false),
+    new THREE.MeshStandardMaterial({color:0x1c2b2e,roughness:0.6,metalness:0.15}));
+  cable.castShadow=true; master.add(cable);
+}
+// hub mounting: square wooden pond post; flat back plate flush on its pond-facing side
+{
+  const woodMat=new THREE.MeshStandardMaterial({color:0x54402a,roughness:1});
+  const post=new THREE.Mesh(new THREE.BoxGeometry(120,120,1400),woodMat);
+  post.position.set(1400,600,700); post.castShadow=post.receiveShadow=true; master.add(post);
+  const plate=new THREE.Mesh(new THREE.BoxGeometry(14,215,195),
+    new THREE.MeshStandardMaterial({color:0x2b3438,roughness:0.55,metalness:0.5}));
+  plate.position.set(1467,600,1150);
+  plate.castShadow=plate.receiveShadow=true; master.add(plate);
+}
+
+// ---------- procedural textures ----------
+function noiseTexture(base, speck1, speck2, n=5200, seed=7){
+  const cnv=document.createElement('canvas'); cnv.width=cnv.height=512;
+  const x=cnv.getContext('2d'); const rnd=mulberry(seed);
+  x.fillStyle=base; x.fillRect(0,0,512,512);
+  for(let i=0;i<n;i++){
+    x.fillStyle = rnd()<0.5?speck1:speck2;
+    x.globalAlpha = 0.05+rnd()*0.16;
+    const w=2+rnd()*22, h=1+rnd()*3;
+    x.fillRect(rnd()*512, rnd()*512, w, h);
+  }
+  x.globalAlpha=1;
+  const tex=new THREE.CanvasTexture(cnv);
+  tex.wrapS=tex.wrapT=THREE.RepeatWrapping; tex.repeat.set(9,9);
+  tex.colorSpace=THREE.SRGBColorSpace;
+  return tex;
+}
+const landTex = noiseTexture('#16241d','#24382a','#0e1a13',6500,11);
+const waterTex = noiseTexture('#0b3d3a','#14524c','#072825',4200,23);
+waterTex.repeat.set(80,80);
+waterTex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+
+// ---------- land / water / bank ----------
+const land = new THREE.Mesh(new THREE.BoxGeometry(10400,26000,20),
+  new THREE.MeshStandardMaterial({map:landTex,color:0xe2efe6,emissive:0x0a1411,emissiveIntensity:0.45,roughness:1}));
+land.position.set(-3200,6000,-10); land.receiveShadow=true; master.add(land);
+const waterMat = new THREE.MeshStandardMaterial({map:waterTex,color:0x5f8d80,roughness:0.62,metalness:0.0,transparent:true,opacity:0.84});
+const water = new THREE.Mesh(new THREE.PlaneGeometry(120000,120000), waterMat);
+water.position.set(62000,6000,-120); water.receiveShadow=true; master.add(water);
+// submerged bed so fish silhouettes read under the surface
+const bed = new THREE.Mesh(new THREE.PlaneGeometry(14000,26000),
+  new THREE.MeshStandardMaterial({color:0x06231f,roughness:1}));
+bed.position.set(7000,6000,-260); master.add(bed);
+
+
+// ---------- reeds along shoreline ----------
+{
+  const reedMats=[0x14291d,0x1b3624,0x10211a].map(c=>new THREE.MeshStandardMaterial({color:c,roughness:1}));
+  const rnd=mulberry(41);
+  const bladeGeo=new THREE.ConeGeometry(9,1,5); bladeGeo.rotateX(Math.PI/2); bladeGeo.translate(0,0,0.5);
+  for(let i=0;i<88;i++){
+    const h=1100+rnd()*800;
+    const m=new THREE.Mesh(bladeGeo, reedMats[i%3]);
+    m.scale.set(1,1,h);
+    const ry=-2600+rnd()*5600;
+    if(ry>700&&ry<2250) continue; // clear landing gap where the farmer stands/throws
+    m.position.set(1750+rnd()*420, ry, -140);
+    // keep every hub/farmer-facing camera sightline free of reed blades
+    {
+      const segs=[
+        [2620,-520,1502,600,110],[2480,-40,1502,600,110],
+        [2380,60,1502,600,110],[2220,220,1502,600,110],
+        [2380,-220,1502,600,110],[2280,-40,1502,600,110],
+        [6200,-1600,1502,600,130],[5900,-1200,1502,600,130],
+        [6200,-1600,1000,1600,170],[5900,-1200,1000,1600,170],
+        [3300,-6800,1502,600,110],[3250,-6300,1502,600,110]
+      ];
+      let blocked=false;
+      for(const [ax,ay,bx,by,rr] of segs){
+        const dx=bx-ax, dy=by-ay, L2=dx*dx+dy*dy;
+        const u=Math.max(0,Math.min(1,((m.position.x-ax)*dx+(m.position.y-ay)*dy)/L2));
+        const qx=ax+u*dx, qy=ay+u*dy;
+        if(Math.hypot(m.position.x-qx, m.position.y-qy)<rr){ blocked=true; break; }
+      }
+      if(blocked) continue;
+    }
+    m.rotation.z=0;
+    m.rotation.x=(rnd()-0.5)*0.18; m.rotation.y=(rnd()-0.5)*0.18;
+    master.add(m);
+  }
+}
+
+// ---------- downloaded GLB assets (CC0): farmhouse, farmer, nature ----------
+// Sources: farmhouse+farmer via Mint (Quaternius CC0), nature via Kenney Nature Kit CC0.
+const gltfLoader = new GLTFLoader();
+async function loadGLB(url){ const g = await gltfLoader.loadAsync(url); return g.scene; }
+// Wrap a Y-up glTF scene into master (Z-up) space: grounded at origin, centred XZ,
+// scaled so its height equals targetHMM millimetres. Outer group: position + yaw(rotation.z).
+function glbInstance(scene, targetHMM){
+  const box = new THREE.Box3().setFromObject(scene);
+  const size = box.getSize(new THREE.Vector3());
+  const centre = box.getCenter(new THREE.Vector3());
+  const norm = new THREE.Group();
+  scene.position.set(-centre.x, -box.min.y, -centre.z);
+  norm.add(scene);
+  // master local units are millimetres; GLB size.y is in metres (or mm if >100):
+  // scale = targetMM / sizeY works for metres (1700/1.22) and mm (4200/4200) alike
+  norm.scale.setScalar(targetHMM / Math.max(size.y, 1e-6));
+  const inner = new THREE.Group(); inner.rotation.x = Math.PI/2; inner.add(norm);
+  const outer = new THREE.Group(); outer.add(inner);
+  outer.userData.inner = inner;
+  outer.traverse(o=>{ if(o.isMesh){ o.castShadow=true; o.receiveShadow=true; } });
+  return outer;
+}
+// farmhouse (background hut), windows wired into the blackout beat
+let houseWindowMat = null, houseGlowMat = null;
+{
+  const houseScene = await loadGLB('assets/farmhouse.glb');
+  houseScene.traverse(o=>{
+    if(o.isMesh && o.material){
+      o.material = o.material.clone();
+      if(o.material.color) o.material.color.setRGB(0.014,0.019,0.023);
+      if(o.material.emissive) o.material.emissive.setHex(0x000000);
+    }
+  });
+  // small silhouette far on the bank, upper-left of the hook frame (storyboard layout)
+  const house = glbInstance(houseScene, 2000);
+  house.position.set(-6000,13000,0); house.rotation.z = 0.53;
+  master.add(house);
+  // one warm upstairs window; goes dark on blackout, returns faintly at dawn
+  houseWindowMat = new THREE.MeshBasicMaterial({color:0xffc987, transparent:true, opacity:1, fog:true});
+  const winFrame = new THREE.Mesh(new THREE.PlaneGeometry(250,320).rotateX(Math.PI/2), new THREE.MeshBasicMaterial({color:0x1a120b}));
+  winFrame.position.set(250,-1002,1080); house.add(winFrame);
+  const win = new THREE.Mesh(new THREE.PlaneGeometry(190,260).rotateX(Math.PI/2), houseWindowMat);
+  win.position.set(250,-1008,1080); house.add(win);
+  const gc=document.createElement('canvas'); gc.width=gc.height=128;
+  const gg=gc.getContext('2d'); const rg=gg.createRadialGradient(64,64,2,64,64,62);
+  rg.addColorStop(0,'rgba(255,190,110,0.9)'); rg.addColorStop(0.4,'rgba(255,170,90,0.25)'); rg.addColorStop(1,'rgba(255,160,80,0)');
+  gg.fillStyle=rg; gg.fillRect(0,0,128,128);
+  const glowTex=new THREE.CanvasTexture(gc);
+  houseGlowMat = new THREE.SpriteMaterial({map:glowTex, transparent:true, opacity:0.45, depthWrite:false, blending:THREE.AdditiveBlending, fog:false});
+  const glow = new THREE.Sprite(houseGlowMat);
+  glow.position.set(250,-1060,1080); glow.scale.set(380,380,1); house.add(glow);
+}
+
+// ---------- moon + stars (world space) ----------
+const moon = new THREE.Mesh(new THREE.CircleGeometry(1.15,40),
+  new THREE.MeshBasicMaterial({color:0xd9ece6,transparent:true,opacity:0.85,fog:false}));
+scene.add(moon);
+const starMat = new THREE.PointsMaterial({color:0xcfe6de,size:0.06,transparent:true,opacity:0.85,fog:false,sizeAttenuation:true});
+{
+  const rnd=mulberry(97); const pos=[];
+  for(let i=0;i<420;i++){
+    const az=rnd()*Math.PI*2, el=0.18+rnd()*1.25, r=85;
+    pos.push(Math.cos(az)*Math.cos(el)*r, Math.sin(el)*r, Math.sin(az)*Math.cos(el)*r);
+  }
+  const g=new THREE.BufferGeometry();
+  g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+  scene.add(new THREE.Points(g,starMat));
+}
+
+// ---------- ripple rings at pod ----------
+const rings=[];
+{
+  const ringGeo=new THREE.RingGeometry(0.985,1.0,72);
+  for(let i=0;i<5;i++){
+    const mat=new THREE.MeshBasicMaterial({color:0x7fd8c6,transparent:true,opacity:0,side:THREE.DoubleSide,depthWrite:false});
+    const m=new THREE.Mesh(ringGeo,mat);
+    m.position.set(POD.x,POD.y,-92); m.renderOrder=5; master.add(m); rings.push(m);
+  }
+}
+// splash rings for feeding
+const splashRings=[];
+{
+  const ringGeo=new THREE.RingGeometry(0.96,1.0,56);
+  const spots=[[1950,700],[2200,980],[1780,430]];
+  for(const s of spots){
+    const mat=new THREE.MeshBasicMaterial({color:0xffd9a0,transparent:true,opacity:0,side:THREE.DoubleSide,depthWrite:false});
+    const m=new THREE.Mesh(ringGeo,mat); m.position.set(s[0],s[1],-95); m.renderOrder=6;
+    master.add(m); splashRings.push(m);
+  }
+}
+// ---------- bubbles ----------
+const BUBBLES=90;
+const bubbleMesh=new THREE.InstancedMesh(new THREE.SphereGeometry(1,10,8),
+  new THREE.MeshStandardMaterial({color:0xd8fff4,emissive:0x8ff0dd,emissiveIntensity:0.85,roughness:0.15,metalness:0.1,transparent:true,opacity:0.9}),BUBBLES);
+bubbleMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage); master.add(bubbleMesh);
+const bubbleSeeds=[]; { const rnd=mulberry(61); for(let i=0;i<BUBBLES;i++) bubbleSeeds.push({a:rnd()*Math.PI*2,r:70+rnd()*260,sp:0.25+rnd()*0.3,ph:rnd(),s:4+rnd()*7}); }
+// ---------- fish ----------
+const fishes=[];
+{
+  const fishMat=new THREE.MeshStandardMaterial({color:0x081613,roughness:0.7});
+  for(let i=0;i<8;i++){
+    const g=new THREE.SphereGeometry(1,14,10); g.scale(170,52,34);
+    const m=new THREE.Mesh(g,fishMat); master.add(m); fishes.push(m);
+  }
+}
+// ---------- feed particles ----------
+const FEEDN=120;
+const feedPos=new Float32Array(FEEDN*3);
+const feedGeo=new THREE.BufferGeometry();
+feedGeo.setAttribute('position',new THREE.BufferAttribute(feedPos,3));
+const feedTex=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');const rg=g.createRadialGradient(32,32,2,32,32,30);rg.addColorStop(0,'rgba(255,240,210,1)');rg.addColorStop(0.6,'rgba(255,217,160,0.9)');rg.addColorStop(1,'rgba(255,217,160,0)');g.fillStyle=rg;g.fillRect(0,0,64,64);return new THREE.CanvasTexture(c);})();
+const feedPts=new THREE.Points(feedGeo,new THREE.PointsMaterial({map:feedTex,color:0xffd9a0,size:0.065,transparent:true,opacity:1,depthWrite:false}));
+feedPts.visible=false;
+scene.add(feedPts);
+// feed particles are computed in world space below (master-local converted per frame)
+
+// ---------- farmer (downloaded GLB character, Quaternius via Mint, CC0) ----------
+const farmerScene = await loadGLB('assets/farmer.glb');
+farmerScene.traverse(o=>{
+  if(o.isMesh && o.material){
+    o.material = o.material.clone();
+    o.material.roughness = 0.95; o.material.metalness = 0;
+    if('envMapIntensity' in o.material) o.material.envMapIntensity = 0.35;
+  }
+});
+const farmerOuter = glbInstance(farmerScene, 1700);
+const farmerInner = farmerOuter.userData.inner;
+const farmerRig = new THREE.Group();   // pivot at the feet, lets the whole body lean into each throw
+farmerRig.add(farmerOuter); master.add(farmerRig);
+
+// ---------- indoor stage (phone scene only, toggled by timeline) ----------
+const stage=new THREE.Group(); master.add(stage);
+const phoneCanvas=document.createElement('canvas'); phoneCanvas.width=512; phoneCanvas.height=1056;
+const phoneTex=new THREE.CanvasTexture(phoneCanvas); phoneTex.colorSpace=THREE.SRGBColorSpace;
+let phoneGroup;
+{
+  const floorMat=new THREE.MeshStandardMaterial({color:0x1a2320,roughness:1});
+  const floor=new THREE.Mesh(new THREE.BoxGeometry(3600,3000,80),floorMat);
+  floor.position.set(-6200,-2600,-40); floor.receiveShadow=true; stage.add(floor);
+  const backWall=new THREE.Mesh(new THREE.BoxGeometry(3600,90,2400),new THREE.MeshStandardMaterial({color:0x111a17,roughness:1}));
+  backWall.position.set(-6200,-1120,1200); stage.add(backWall);
+  const sideWall=new THREE.Mesh(new THREE.BoxGeometry(90,3000,2400),backWall.material);
+  sideWall.position.set(-7980,-2600,1200); stage.add(sideWall);
+  const bedMat=new THREE.MeshStandardMaterial({color:0x27352e,roughness:1});
+  const bed=new THREE.Mesh(new THREE.BoxGeometry(950,1500,420),bedMat);
+  bed.position.set(-6850,-2450,210); bed.receiveShadow=true; stage.add(bed);
+  const blanket=new THREE.Mesh(new THREE.BoxGeometry(900,900,70),new THREE.MeshStandardMaterial({color:0x3d4a42,roughness:1}));
+  blanket.position.set(-6850,-2750,455); stage.add(blanket);
+  const tableMat=new THREE.MeshStandardMaterial({color:0x3a2c1e,roughness:0.85});
+  const table=new THREE.Mesh(new THREE.BoxGeometry(760,620,720),tableMat);
+  table.position.set(-5800,-2820,360); table.castShadow=table.receiveShadow=true; stage.add(table);
+  const glassGeo=new THREE.CylinderGeometry(42,36,150,14); glassGeo.rotateX(Math.PI/2);
+  const glass=new THREE.Mesh(glassGeo,new THREE.MeshStandardMaterial({color:0x9fc4be,roughness:0.15,transparent:true,opacity:0.4}));
+  glass.position.set(-5605,-2630,800); stage.add(glass);
+  // phone
+  phoneGroup=new THREE.Group(); phoneGroup.position.set(-5840,-2810,880); phoneGroup.rotation.order='ZYX';
+  const bodyGeo=new RoundedBoxGeometry(168,330,26,3,7); bodyGeo.rotateX(Math.PI/2);
+  const body=new THREE.Mesh(bodyGeo,new THREE.MeshStandardMaterial({color:0x11161a,roughness:0.35,metalness:0.4}));
+  body.castShadow=true; phoneGroup.add(body);
+  const scrGeo=new THREE.PlaneGeometry(150,308); scrGeo.rotateX(Math.PI/2);
+  const scr=new THREE.Mesh(scrGeo,new THREE.MeshBasicMaterial({map:phoneTex}));
+  scr.position.set(0,-15,10); phoneGroup.add(scr);
+  phoneGroup.rotation.z=0.96; phoneGroup.rotation.y=-0.16;
+  stage.add(phoneGroup);
+}
+const phoneLight=new THREE.PointLight(0xd8f2ea,0,5,1.8); scene.add(phoneLight);
+
+// props on bank (dawn only): bucket + feed sack, beside the farmer
+const propsGroup=new THREE.Group(); master.add(propsGroup);
+{
+  const bucketGeo=new THREE.CylinderGeometry(150,110,260,16); bucketGeo.rotateX(Math.PI/2);
+  const bucket=new THREE.Mesh(bucketGeo,new THREE.MeshStandardMaterial({color:0x33473c,roughness:0.9}));
+  bucket.position.set(1260,2060,130); bucket.castShadow=true; propsGroup.add(bucket);
+  const sack=new THREE.Mesh(new THREE.SphereGeometry(150,14,10),new THREE.MeshStandardMaterial({color:0x4a3f2a,roughness:1}));
+  sack.scale.set(1.0,0.8,0.45); sack.position.set(760,2150,80); sack.castShadow=true; sack.visible=false; propsGroup.add(sack);
+}
+
+// ---------- phone screen drawing ----------
+function rr(x,y,w,h,r,ctx){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.lineTo(x+w-r,y); ctx.arcTo(x+w,y,x+w,y+r,r); ctx.lineTo(x+w,y+h-r); ctx.arcTo(x+w,y+h,x+w-r,y+h,r); ctx.lineTo(x+r,y+h); ctx.arcTo(x,y+h,x,y+h-r,r); ctx.lineTo(x,y+r); ctx.arcTo(x,y,x+r,y,r); ctx.closePath(); }
+function drawPhone(t){
+  const x=phoneCanvas.getContext('2d'); const W=512,H=1056;
+  const g=x.createLinearGradient(0,0,0,H);
+  g.addColorStop(0,'#0d2b28'); g.addColorStop(1,'#061614');
+  x.fillStyle=g; x.fillRect(0,0,W,H);
+  x.textAlign='center'; x.fillStyle='#eafffa';
+  x.font='500 34px "Plus Jakarta Sans", sans-serif'; x.fillText('Tuesday',W/2,150);
+  x.font='800 128px "Plus Jakarta Sans", sans-serif'; x.fillText('2:47',W/2,275);
+  // status app view after tap
+  const appP = seg(t,26.6,27.3);
+  if(appP>0){
+    x.save(); x.globalAlpha=appP;
+    x.fillStyle='#0a2420'; x.fillRect(0,0,W,H);
+    x.textAlign='left'; x.fillStyle='#eafffa'; x.font='800 44px "Plus Jakarta Sans", sans-serif';
+    x.fillText('ELLA Pond',44,110);
+    x.font='500 26px "Plus Jakarta Sans", sans-serif'; x.fillStyle='#9fc4be';
+    x.fillText('Your pond, right now',44,152);
+    // big status pill
+    x.fillStyle='rgba(46,230,200,0.16)'; rr(44,200,W-88,150,28,x); x.fill();
+    x.strokeStyle='#2ee6c8'; x.lineWidth=3; rr(44,200,W-88,150,28,x); x.stroke();
+    x.fillStyle='#2ee6c8'; x.beginPath(); x.arc(102,275,26,0,7); x.fill();
+    x.strokeStyle='#06231f'; x.lineWidth=7; x.beginPath(); x.moveTo(88,276); x.lineTo(100,289); x.lineTo(120,262); x.stroke();
+    x.fillStyle='#eafffa'; x.font='800 46px "Plus Jakarta Sans", sans-serif'; x.fillText('Air pump ON',152,268);
+    x.font='500 27px "Plus Jakarta Sans", sans-serif'; x.fillStyle='#9fc4be'; x.fillText('Power cut at 2:47',152,310);
+    const rows=[['Pond air','Running'],['Hub battery','82%'],['Water level','Normal'],['Feeding sound','Quiet']];
+    rows.forEach((r,i)=>{
+      const y=440+i*118;
+      x.fillStyle='#cfe8e0'; x.font='500 32px "Plus Jakarta Sans", sans-serif'; x.fillText(r[0],44,y);
+      x.textAlign='right'; x.fillStyle='#2ee6c8'; x.font='700 32px "Plus Jakarta Sans", sans-serif'; x.fillText(r[1],W-44,y); x.textAlign='left';
+      if(i===1){ x.fillStyle='rgba(46,230,200,0.25)'; rr(44,y+18,240,12,6,x); x.fill(); x.fillStyle='#2ee6c8'; rr(44,y+18,197,12,6,x); x.fill(); }
+      x.strokeStyle='rgba(159,196,190,0.25)'; x.lineWidth=1; x.beginPath(); x.moveTo(44,y+42); x.lineTo(W-44,y+42); x.stroke();
+    });
+    x.restore();
+  }
+  // notification card
+  const p=seg(t,23.1,23.7);
+  if(p>0 && appP<0.9){
+    x.save(); x.globalAlpha=p*(1-appP*0.4);
+    x.filter=`blur(${(1-p)*6}px)`;
+    const y=330+(1-p)*46;
+    x.fillStyle='rgba(244,255,250,0.97)'; rr(34,y,W-68,254,30,x); x.fill();
+    x.fillStyle='#0b3d3a'; rr(58,y+30,64,64,16,x); x.fill();
+    x.strokeStyle='#2ee6c8'; x.lineWidth=5;
+    x.beginPath(); x.arc(90,y+70,16,Math.PI*0.15,Math.PI*1.55); x.stroke();
+    x.beginPath(); x.arc(90,y+70,7,0,7); x.fillStyle='#2ee6c8'; x.fill();
+    x.textAlign='left'; x.fillStyle='#0b2422'; x.font='800 40px "Plus Jakarta Sans", sans-serif';
+    x.fillText('ELLA Pond',140,y+70);
+    x.font='500 34px "Plus Jakarta Sans", sans-serif'; x.fillStyle='#23423d';
+    x.fillText('Power cut. Backup air',58,y+142);
+    x.font='800 34px "Plus Jakarta Sans", sans-serif'; x.fillText('pump is ON.',58,y+184);
+    x.font='500 30px "Plus Jakarta Sans", sans-serif'; x.fillStyle='#5b7a74';
+    x.fillText('Hub battery 82%',58,y+220);
+    x.restore();
+  }
+  if(appP<=0.01){
+    x.fillStyle='rgba(234,255,250,0.85)';
+    x.beginPath(); x.arc(90,H-90,34,0,7); x.fill();
+    x.beginPath(); x.arc(W-90,H-90,34,0,7); x.fill();
+    x.fillStyle='#0a2420'; x.font='700 30px "Plus Jakarta Sans", sans-serif'; x.textAlign='center';
+    x.fillText('◐',90,H-78); x.fillText('⌖',W-90,H-78);
+  }
+  phoneTex.needsUpdate=true;
+}
+
+// ---------- camera shots (local millimetre positions) ----------
+const HUB_C=[1502,600,1150], LED_P=[1531,553,1115], POD_C=[POD.x,POD.y,POD.z+30];
+// Hub cameras shoot from the pond side, above hub height: top deck + sloped
+// camera face + front glands visible (hero angle), never the underside.
+const SHOTS=[
+  {t0:0,    t1:6.7,  p0:[2620,-520,720], p1:[2480,-40,1120],   g0:[1550,540,1020],g1:HUB_C,    f0:36,f1:32, ease:expo},
+  {t0:6.7,  t1:13.7, p0:[2380,60,1720],  p1:[2220,220,1640],   g0:LED_P,       g1:LED_P,     f0:30,f1:28, ease:expo},
+  {t0:13.7, t1:21.7, p0:[2980,-520,760], p1:[2850,-260,620],   g0:POD_C,       g1:POD_C,     f0:34,f1:32, ease:smooth},
+  {t0:21.7, t1:29.7, p0:[-4700,-3750,1250],p1:[-4850,-3600,1180],g0:[-6200,-2620,950],g1:[-6200,-2620,950],f0:30,f1:30, ease:smooth},
+  {t0:29.7, t1:37.7, p0:[3300,-6800,2400],p1:[3250,-6300,2300],g0:[1600,6200,700],g1:[1650,6000,650],f0:38,f1:37, ease:smooth},
+  {t0:37.7, t1:45.7, p0:[6200,-1600,1300],p1:[5900,-1200,1250],g0:[900,1000,850],g1:[900,1000,850],f0:34,f1:34, ease:smooth},
+  {t0:45.7, t1:52,   p0:[2380,-220,1780],p1:[2280,-40,1700],   g0:HUB_C,       g1:HUB_C,     f0:28,f1:28, ease:expo},
+];
+function shotAt(t){
+  for(let i=SHOTS.length-1;i>=0;i--) if(t>=SHOTS[i].t0) return SHOTS[i];
+  return SHOTS[0];
+}
+const _p=new THREE.Vector3(), _g=new THREE.Vector3(), _p2=new THREE.Vector3(), _g2=new THREE.Vector3();
+function applyCamera(t){
+  const s=shotAt(t);
+  const u=s.ease((t-s.t0)/(s.t1-s.t0));
+  _p.copy(V3(s.p0)); _p2.copy(V3(s.p1)); _p.lerp(_p2,u);
+  _g.copy(V3(s.g0)); _g2.copy(V3(s.g1)); _g.lerp(_g2,u);
+  camera.position.copy(toWorld([_p.x,_p.y,_p.z]));
+  camera.lookAt(toWorld([_g.x,_g.y,_g.z]));
+  const fov=lerp(s.f0,s.f1,u);
+  if(Math.abs(camera.fov-fov)>0.01){ camera.fov=fov; camera.updateProjectionMatrix(); }
+}
+
+// ---------- timeline animation state ----------
+const dummy=new THREE.Object3D();
+function blinkDip(t,center){
+  const d=t-center; return Math.exp(-(d*d)/(2*0.035*0.035));
+}
+function throwAngle(t){
+  // returns arm rotation.y for the feed throws (negative = arm forward/up)
+  let a=-0.18;
+  const w1=(c,amp)=>{
+    const wind=seg(t,c-0.8,c), rel=seg(t,c,c+0.55), rec=seg(t,c+0.55,c+1.7);
+    let v=0;
+    v+=amp*wind;            // wind back (+)
+    v-=amp*1.7*rel;         // swing through (-)
+    v+=amp*1.7*rec*0.82;    // settle back toward base handled by subtraction below
+    return v;
+  };
+  a+=w1(38.6,0.35);
+  a+=w1(41.8,0.26);
+  return a;
+}
+// static GLB character: sell each feed throw with a whole-body lean at the feet
+function feedLean(t){
+  const one=(c)=>{
+    const back=seg(t,c-0.85,c-0.10);
+    const fwd =seg(t,c-0.10,c+0.30);
+    const ret =seg(t,c+0.30,c+1.40);
+    return -0.13*back + 0.31*fwd - 0.31*ret;
+  };
+  return one(38.6)+one(41.8);
+}
+function update(t){
+  const dawnF=seg(t,36.6,43.5);
+  // lights & sky driven values
+  hemi.intensity=lerp(0.78,0.98,dawnF);
+  hemi.color.setHex(0x9fc4be).lerp(new THREE.Color(0xffd9b0), dawnF*0.8);
+  hemi.groundColor.setHex(0x06120f).lerp(new THREE.Color(0x5a4630), dawnF*0.7);
+  moonLight.intensity=lerp(0.8,0.2,dawnF);
+  dawnLight.intensity=dawnF*2.2;
+  waterMat.color.setHex(0x5f8d80).lerp(new THREE.Color(0x8a6a4a), dawnF*0.45);
+  waterMat.emissive.setHex(0x000000).lerp(new THREE.Color(0x2e1e10), dawnF*0.4);
+  scene.fog.color.setHex(0x07181a).lerp(new THREE.Color(0x8a6a4a), dawnF*0.55);
+  starMat.opacity=(1-dawnF)*0.85;
+  const houseK = t<6.62 ? 1 : (t>36.5 ? 0.15 : 0);
+  if(houseWindowMat) houseWindowMat.opacity = houseK;
+  if(houseGlowMat) houseGlowMat.opacity = 0.45*houseK;
+  waterTex.offset.set(t*0.008, t*0.0028);
+  // LED pulse + blinks
+  let ledI=1.35+0.45*Math.sin(t*3.9);
+  if(t>=13.7) ledI=1.5+0.5*Math.sin(t*6.2);
+  ledI*=1-0.78*blinkDip(t,9.0);
+  ledI*=1-0.78*blinkDip(t,9.22);
+  for(const bt of [15.0,15.18,15.36]) ledI*=1-0.8*blinkDip(t,bt);
+  ledMat.emissiveIntensity=Math.max(0.25,ledI);
+  hubLight.intensity=0.10+ledMat.emissiveIntensity*0.06;
+  // rings
+  const ringOn=seg(t,14.2,14.9);
+  rings.forEach((r,i)=>{
+    const ph=((Math.max(0,t-14.2))/3.4 + i/5)%1;
+    const s=380+ph*2650;
+    r.scale.set(s,s,1);
+    r.material.opacity=(t<14.2?0.10:(1-ph)*0.5)*Math.max(ringOn, t<14.2?1:0);
+    if(t>=14.2) r.material.opacity=(1-ph)*0.5*ringOn;
+  });
+  // splash rings (feed landings at ~39.5 and ~42.7)
+  splashRings.forEach((r,i)=>{
+    const start=39.5+i*0.12;
+    const start2=42.7+i*0.12;
+    let ph=10, op=0;
+    if(t>start&&t<start+1.6){ ph=(t-start)/1.6; op=(1-ph)*0.65; }
+    if(t>start2&&t<start2+1.6){ ph=(t-start2)/1.6; op=(1-ph)*0.65; }
+    const s=160+ph*1050; r.scale.set(s,s,1); r.material.opacity=op;
+  });
+  // bubbles
+  const bubRamp=clamp01((t-15)/1.2);
+  bubbleMesh.visible = t>=15;
+  if(bubbleMesh.visible){
+    for(let i=0;i<BUBBLES;i++){
+      const sd=bubbleSeeds[i];
+      const age=Math.max(0,t-15);
+      const cyc=(sd.ph+age*sd.sp)%1;
+      const appear = bubRamp>= (i%10)/10 ? 1:0.001;
+      dummy.position.set(
+        POD.x+150+Math.cos(sd.a)*sd.r+Math.sin(t*3+i)*14,
+        POD.y+Math.sin(sd.a)*sd.r*0.7+Math.cos(t*2.4+i*1.7)*12,
+        -190+cyc*62);
+      const sc=sd.s*appear*(0.7+0.5*cyc);
+      dummy.scale.set(sc,sc,sc); dummy.rotation.set(0,0,0);
+      dummy.updateMatrix(); bubbleMesh.setMatrixAt(i,dummy.matrix);
+    }
+    bubbleMesh.instanceMatrix.needsUpdate=true;
+  }
+  // fish
+  fishes.forEach((f,i)=>{
+    const ph=t*0.11+i*0.83;
+    const rad=900+((i*373)%900);
+    const cx=3300+Math.cos(ph)*rad, cy=650+Math.sin(ph*0.9+i)*620;
+    const breakAmp = (t>38&&t<46)? 34: 14;
+    f.position.set(cx,cy,-185+Math.sin(t*0.9+i*2.1)*breakAmp);
+    f.rotation.z=Math.atan2(Math.cos(ph*0.9+i),-Math.sin(ph))*0.35;
+  });
+  // moon arc (world)
+  moon.position.copy(toWorld([30000+t*40,110000,15000]));
+  moon.lookAt(camera.position);
+  // farmer + stage visibility/pose
+  const phoneSeg = t>=21.7&&t<29.7;
+  const climaxSeg = t>=37.7&&t<45.7;
+  stage.visible=phoneSeg;
+  propsGroup.visible=climaxSeg;
+  farmerRig.visible=phoneSeg||climaxSeg;
+  phoneLight.intensity = phoneSeg?0.6:0;
+  if(phoneSeg){
+    // GLB farmer standing behind the bedside table, facing the phone/camera (southeast)
+    farmerRig.position.set(-6600,-2400,-380+Math.sin(t*1.5)*4);
+    farmerRig.rotation.set(0,0,0);
+    farmerOuter.position.set(0,0,0);
+    farmerOuter.rotation.set(0,0,0.98);
+    const reachIn=seg(t,24.0,25.8), reachOut=seg(t,27.2,28.6);
+    const reach=reachIn*(1-reachOut);
+    const nod=seg(t,26.4,27.1)*(1-seg(t,28.4,29.6));
+    farmerInner.rotation.x = Math.PI/2 + 0.05 + reach*0.10 + nod*0.12;
+    // phone buzz then still
+    const buzz=(t>22.85&&t<23.75)? Math.sin(t*72)*3.5*(1-(t-22.85)/0.9):0;
+    phoneGroup.position.set(-5840+buzz,-2810,880);
+    drawPhone(t);
+    phoneLight.position.copy(toWorld([-5750,-2850,900]));
+  } else if(climaxSeg){
+    // GLB farmer at the bank facing the pond; whole-body lean sells each feed throw
+    farmerRig.position.set(1000,1600,0);
+    farmerRig.rotation.set(0,feedLean(t),0);
+    farmerOuter.position.set(0,0,0);
+    farmerOuter.rotation.set(0,0,1.25);
+    farmerInner.rotation.x = Math.PI/2;
+  }
+  // feed particles
+  feedPts.visible=climaxSeg;
+  if(climaxSeg){
+    const rnd=mulberry(1234);
+    const targets=[[1950,700],[2200,980],[1780,430]];
+    const startL=[1450,1350,1000];
+    const startW=toWorld(startL);
+    for(let i=0;i<FEEDN;i++){
+      const throwT = i<60?38.75:41.95;
+      const ft=1.05;
+      const tgt=targets[i%3];
+      const sx=startL[0]+(rnd()-0.5)*120, sy=startL[1]+(rnd()-0.5)*160, sz=startL[2]+(rnd()-0.5)*80;
+      const lx=sx+(tgt[0]-sx)*((t-throwT)/ft)+ (rnd()-0.5)*90;
+      const ly=sy+(tgt[1]-sy)*((t-throwT)/ft)+ (rnd()-0.5)*90;
+      const age=t-throwT-((i%60)/60)*0.35;
+      let x=sx,y=sy,z=sz;
+      if(age>0&&age<ft){
+        const u=age/ft;
+        x=sx+(tgt[0]-sx)*u+(rnd()-0.5)*150;
+        y=sy+(tgt[1]-sy)*u+(rnd()-0.5)*150;
+        z=sz+ (800*age) - 0.5*4000*age*age + (rnd()-0.5)*90;
+        if(z<-95) z=-95;
+      } else { x=0;y=0;z=-99999; }
+      const w=toWorld([x,y,z]);
+      feedPos[i*3]=w.x; feedPos[i*3+1]=w.y; feedPos[i*3+2]=w.z;
+    }
+    feedGeo.attributes.position.needsUpdate=true;
+    feedPts.geometry.setDrawRange(0,FEEDN);
+  }
+  applyCamera(t);
+  {
+    const camLocal=camera.position.clone(); master.worldToLocal(camLocal);
+    const dLed=camLocal.distanceTo(new THREE.Vector3(1531,553,1115));
+    const gs=Math.min(210,Math.max(20,dLed*0.04));
+    ledGlow.scale.set(gs,gs,1);
+    ledGlowMat.opacity=Math.min(0.7,0.16+ledMat.emissiveIntensity*0.2);
+  }
+  renderer.render(scene,camera);
+}
+
+// ---------- Canvas2D compositor ----------
+const out=document.getElementById('out');
+const ctx=out.getContext('2d');
+function lerpColor(c1,c2,k){
+  const p=(h)=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
+  const a=p(c1),b=p(c2);
+  return `rgb(${a.map((v,i)=>Math.round(lerp(v,b[i],k))).join(',')})`;
+}
+function drawSky(t){
+  const df=seg(t,36.6,43.5);
+  const g=ctx.createLinearGradient(0,0,0,900);
+  g.addColorStop(0, lerpColor('#030e12','#35655a',df));
+  g.addColorStop(0.48, lerpColor('#061a1c','#c98a52',df));
+  g.addColorStop(0.66, lerpColor('#08302c','#ffb35c',df));
+  g.addColorStop(1, lerpColor('#04100e','#5a4630',df));
+  ctx.fillStyle=g; ctx.fillRect(0,0,1600,900);
+  // moon glow
+  if(df<0.9){
+    const mx=1230+t*2.2, my=150;
+    const rg=ctx.createRadialGradient(mx,my,10,mx,my,340);
+    rg.addColorStop(0,`rgba(210,235,228,${0.20*(1-df)})`); rg.addColorStop(1,'rgba(210,235,228,0)');
+    ctx.fillStyle=rg; ctx.fillRect(0,0,1600,900);
+  }
+}
+function drawMist(t){
+  const df=seg(t,36.6,43.5);
+  ctx.save();
+  for(let i=0;i<4;i++){
+    const y=640+i*62+Math.sin(t*0.22+i*1.7)*8;
+    const x=800+Math.sin(t*0.07+i*2.3)*180;
+    const rg=ctx.createRadialGradient(x,y,10,x,y,560);
+    rg.addColorStop(0,`rgba(190,220,214,${0.055*(1-df*0.5)})`); rg.addColorStop(1,'rgba(190,220,214,0)');
+    ctx.fillStyle=rg;
+    ctx.save(); ctx.translate(x,y); ctx.scale(1,0.32); ctx.translate(-x,-y);
+    ctx.fillRect(x-560,y-560,1120,1120); ctx.restore();
+  }
+  ctx.restore();
+}
+function drawVignette(){
+  const rg=ctx.createRadialGradient(800,420,320,800,450,1080);
+  rg.addColorStop(0.55,'rgba(0,0,0,0)'); rg.addColorStop(1,'rgba(0,0,0,0.52)');
+  ctx.fillStyle=rg; ctx.fillRect(0,0,1600,900);
+}
+function beatProps(t,start,end){
+  const ein=expo((t-start)/0.7);
+  const eout=1-seg(t,end-0.4,end);
+  const k=Math.min(ein,eout);
+  if(k<=0.01||t<start||t>end) return null;
+  return {a:k, dy:(1-ein)*26, blur:(1-ein)*8};
+}
+function drawBeat1(t){
+  const b=beatProps(t,5.0,6.7); if(!b) return;
+  ctx.save(); ctx.globalAlpha=b.a; ctx.filter=`blur(${b.blur}px)`; ctx.textAlign='center';
+  ctx.translate(0,b.dy);
+  ctx.font='800 74px "Plus Jakarta Sans", sans-serif';
+  ctx.textAlign='left';
+  const w1=ctx.measureText('Introducing ').width;
+  const w2=ctx.measureText('ELLA Pond').width;
+  const sx=800-(w1+w2)/2;
+  ctx.fillStyle='#f2fffb';
+  ctx.fillText('Introducing ',sx,252);
+  ctx.fillStyle='#2ee6c8';
+  ctx.fillText('ELLA Pond',sx+w1,252);
+  ctx.restore();
+}
+function drawBeat2(t){
+  const b=beatProps(t,43.0,45.9); if(!b) return;
+  ctx.save(); ctx.globalAlpha=b.a; ctx.filter=`blur(${b.blur}px)`; ctx.textAlign='center';
+  ctx.translate(0,b.dy);
+  ctx.font='800 66px "Plus Jakarta Sans", sans-serif';
+  ctx.fillStyle='#ffffff';
+  ctx.shadowColor='rgba(0,0,0,0.45)'; ctx.shadowBlur=18;
+  ctx.fillText('Designed for life at the pond',800,668);
+  ctx.restore();
+}
+function drawFinal(t){
+  const b=beatProps(t,46.7,52); if(!b) return;
+  const scale=0.96+0.04*expo((t-46.7)/0.8);
+  ctx.save(); ctx.globalAlpha=b.a; ctx.filter=`blur(${b.blur}px)`;
+  ctx.translate(800,760); ctx.scale(scale,scale); ctx.translate(-800,-760);
+  ctx.textAlign='center';
+  ctx.shadowColor='rgba(0,0,0,0.5)'; ctx.shadowBlur=22;
+  ctx.fillStyle='#ffffff'; ctx.font='800 98px "Plus Jakarta Sans", sans-serif';
+  ctx.fillText('ELLA Pond',800,742);
+  ctx.shadowBlur=0;
+  ctx.fillStyle='#bfe8dc'; ctx.font='500 34px "Plus Jakarta Sans", sans-serif';
+  ctx.fillText('Safe, all night.',800,796);
+  ctx.restore();
+}
+function drawGrain(frame,t){
+  const w=seg(t,45.7,46.7)*(1-seg(t,51.0,52));
+  if(w<=0.01) return;
+  const rnd=mulberry(9000+frame);
+  ctx.save(); ctx.globalAlpha=0.05*w;
+  for(let i=0;i<900;i++){
+    ctx.fillStyle=rnd()<0.5?'#fff':'#000';
+    ctx.fillRect(rnd()*1600,rnd()*900,1.6,1.6);
+  }
+  ctx.restore();
+}
+function compose(t){
+  update(t);
+  ctx.clearRect(0,0,1600,900);
+  drawSky(t);
+  ctx.drawImage(canvas,0,0,1600,900);
+  drawMist(t);
+  drawVignette();
+  drawBeat1(t);
+  drawBeat2(t);
+  drawFinal(t);
+  drawGrain(Math.round(t*24),t);
+  if(t>51.15){
+    ctx.fillStyle=`rgba(0,0,0,${seg(t,51.15,52)})`;
+    ctx.fillRect(0,0,1600,900);
+  }
+}
+window.__pose=(sec)=>compose(sec);
+window.__capture=async(n,fps=24,url='http://127.0.0.1:8199/f/')=>{
+  window.__busy=true;
+  for(let i=0;i<n;i++){
+    compose(i/fps);
+    const blob=await new Promise(res=>out.toBlob(res,'image/jpeg',0.93));
+    await fetch(url+String(i).padStart(4,'0'),{method:'POST',headers:{'Content-Type':'image/jpeg'},body:blob});
+    window.__frame=i+1;
+    if(i%60===0) console.log('frame',i,'/',n);
+  }
+  window.__busy=false; window.__done=true;
+  return n;
+};
+window.__dbg={scene,camera,master,renderer,toWorld,product,farmerOuter,phoneGroup};
+drawPhone(0);
+try{ await document.fonts.ready; }catch(e){}
+compose(0);
+window.__ready=true;
+</script>
+</body>
