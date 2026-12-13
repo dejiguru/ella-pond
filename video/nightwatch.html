@@ -10,7 +10,10 @@
   #out{position:absolute;left:0;top:0;width:100vw;height:56.25vw;max-height:100vh}
 </style>
 <canvas id="c" width="1600" height="900"></canvas>
-<canvas id="out" width="1600" height="900"></canvas>
+<canvas id="out" width="1280" height="720"></canvas>
+<script src="scene_open.js"></script>
+<script src="scene_water.js"></script>
+<script src="scene_fish.js"></script>
 <script type="importmap">
 { "imports": {
     "three": "https://unpkg.com/three@0.186.1/build/three.module.js",
@@ -386,13 +389,10 @@ const HUB_C=[1502,600,1150], LED_P=[1531,553,1115], POD_C=[POD.x,POD.y,POD.z+30]
 // Hub cameras shoot from the pond side, above hub height: top deck + sloped
 // camera face + front glands visible (hero angle), never the underside.
 const SHOTS=[
-  {t0:0,    t1:6.5,  p0:[2620,-520,720], p1:[2480,-40,1120],   g0:[1550,540,1020],g1:HUB_C,    f0:36,f1:32, ease:expo},
-  {t0:6.5,  t1:12.5, p0:[2380,60,1720],  p1:[2220,220,1640],   g0:LED_P,       g1:LED_P,     f0:30,f1:28, ease:expo},
-  {t0:12.5, t1:20.5, p0:[2980,-520,760], p1:[2850,-260,620],   g0:POD_C,       g1:POD_C,     f0:34,f1:32, ease:smooth},
-  {t0:20.5, t1:28.5, p0:[2480,-60,1180], p1:[2440,-20,1160],   g0:HUB_C,       g1:HUB_C,     f0:30,f1:30, ease:smooth},
-  {t0:28.5, t1:36.5, p0:[0,3400,1000],p1:[250,3200,950],  g0:[2110,1700,430],g1:[2110,1700,430],f0:34,f1:33,ease:smooth},
-  {t0:36.5, t1:44.5, p0:[6200,-1600,1300],p1:[5900,-1200,1250],g0:[900,1000,850],g1:[900,1000,850],f0:34,f1:34, ease:smooth},
-  {t0:44.5, t1:52,   p0:[2520,-380,1320],p1:[2400,-260,1250], g0:[1502,600,1120],g1:[1502,600,1120],f0:27,f1:26, ease:expo},
+  // 0-5: wide establishing, pond + hub on its post, slow push
+  {t0:0, t1:5,  p0:[2900,-760,700], p1:[2580,-140,1140], g0:[1560,520,1010], g1:HUB_C, f0:38,f1:33, ease:expo},
+  // 5-10: out over the water at night (camera view of the pond)
+  {t0:5, t1:10, p0:[2540,-300,1560], p1:[2320,20,1640], g0:[2000,300,320], g1:[2140,250,240], f0:33,f1:31, ease:smooth},
 ];
 function shotAt(t){
   for(let i=SHOTS.length-1;i>=0;i--) if(t>=SHOTS[i].t0) return SHOTS[i];
@@ -441,52 +441,33 @@ function feedLean(t){
   return one(38.6)+one(41.8);
 }
 function update(t){
-  const dawnF=seg(t,35.4,42.4);
-  // lights & sky driven values
-  hemi.intensity=lerp(0.92,1.02,dawnF);
-  hemi.color.setHex(0x9fc4be).lerp(new THREE.Color(0xffd9b0), dawnF*0.8);
-  hemi.groundColor.setHex(0x06120f).lerp(new THREE.Color(0x5a4630), dawnF*0.7);
-  moonLight.intensity=lerp(0.8,0.2,dawnF);
-  dawnLight.intensity=dawnF*1.8;
-  waterMat.color.setHex(0x6b9a8c).lerp(new THREE.Color(0x9a7450), dawnF*0.45);
+  const dawnF=0;
+  // night only: the 3D scene is the establishing world for the first ten seconds
+  hemi.intensity=0.94;
+  hemi.color.setHex(0x9fc4be);
+  hemi.groundColor.setHex(0x06120f);
+  moonLight.intensity=0.82;
+  dawnLight.intensity=0;
+  waterMat.color.setHex(0x6b9a8c);
   waterMat.emissive.setHex(0x000000).lerp(new THREE.Color(0x2e1e10), dawnF*0.4);
   scene.fog.color.setHex(0x07181a).lerp(new THREE.Color(0x8a6a4a), dawnF*0.55);
   starMat.opacity=(1-dawnF)*0.85;
-  const houseK = t<6.5 ? 1 : (t>36.2 ? 0.28 : 0);
+  const houseK = t<6.0 ? 1 : 0;
   if(houseWindowMat) houseWindowMat.opacity = houseK;
   if(houseGlowMat) houseGlowMat.opacity = 0.45*houseK;
-  if(houseGroup) houseGroup.visible = t<13.2;
-  reedGroup.visible = t<35.0;
+  if(houseGroup) houseGroup.visible = t<6.0;
+  reedGroup.visible = t<10.0;
   waterTex.offset.set(t*0.008, t*0.0028);
-  // LED pulse + blinks
-  let ledI=1.35+0.45*Math.sin(t*3.9);
-  if(t>=12.5) ledI=1.5+0.5*Math.sin(t*6.2);
-  ledI*=1-0.78*blinkDip(t,8.4);
-  ledI*=1-0.78*blinkDip(t,8.62);
-  for(const bt of [14.0,14.18,14.36]) ledI*=1-0.8*blinkDip(t,bt);
+  // LED: steady green, breathing slowly
+  let ledI=1.28+0.32*Math.sin(t*2.4);
   ledMat.emissiveIntensity=Math.max(0.25,ledI);
   hubLight.intensity=0.10+ledMat.emissiveIntensity*0.06;
-  // rings
-  const ringOn=seg(t,13.3,14.0);
-  rings.forEach((r,i)=>{
-    const ph=((Math.max(0,t-13.3))/3.4 + i/5)%1;
-    const s=380+ph*2650;
-    r.scale.set(s,s,1);
-    r.material.opacity=(t<13.3?0.10:(1-ph)*0.5)*Math.max(ringOn, t<13.3?1:0);
-    if(t>=13.3) r.material.opacity=(1-ph)*0.5*ringOn;
-  });
-  // splash rings (feed landings at ~38.3 and ~41.5)
-  splashRings.forEach((r,i)=>{
-    const start=38.3+i*0.12;
-    const start2=41.5+i*0.12;
-    let ph=10, op=0;
-    if(t>start&&t<start+1.6){ ph=(t-start)/1.6; op=(1-ph)*0.65; }
-    if(t>start2&&t<start2+1.6){ ph=(t-start2)/1.6; op=(1-ph)*0.65; }
-    const s=160+ph*1050; r.scale.set(s,s,1); r.material.opacity=op;
-  });
+  // no pump rings / splash rings in the establishing world
+  rings.forEach(r=>{ r.material.opacity=0; });
+  splashRings.forEach(r=>{ r.material.opacity=0; });
   // bubbles
-  const bubRamp=clamp01((t-14)/1.2);
-  bubbleMesh.visible = t>=14;
+  const bubRamp=0;
+  bubbleMesh.visible = false;
   if(bubbleMesh.visible){
     for(let i=0;i<BUBBLES;i++){
       const sd=bubbleSeeds[i];
@@ -508,17 +489,15 @@ function update(t){
     const ph=t*0.11+i*0.83;
     const rad=900+((i*373)%900);
     const cx=3300+Math.cos(ph)*rad, cy=650+Math.sin(ph*0.9+i)*620;
-    const breakAmp = (t>37&&t<45)? 34: 14;
+    const breakAmp = 14;
     f.position.set(cx,cy,-185+Math.sin(t*0.9+i*2.1)*breakAmp);
     f.rotation.z=Math.atan2(Math.cos(ph*0.9+i),-Math.sin(ph))*0.35;
   });
   // moon arc (world)
   moon.position.copy(toWorld([30000+t*40,110000,15000]));
   moon.lookAt(camera.position);
-  // scene visibility
-  const phoneSeg = t>=20.5&&t<28.5;
-  const predatorSeg = t>=28.5&&t<36.5;
-  const dawnSeg = t>=36.5&&t<44.5;
+  // scene visibility: 3D is only the 0-10s establishing world
+  const dawnSeg = false;
   propsGroup.visible=dawnSeg;
   heronGroup.visible=false;
   irLight.intensity=0;
@@ -619,17 +598,52 @@ function caption(t,start,end,line,sub,y=792,size=44){
   ctx.fillStyle='#ffffff'; ctx.fillText(line,800,y);
   if(sub){
     ctx.shadowBlur=12;
-    ctx.font='500 27px "Plus Jakarta Sans", sans-serif'; ctx.fillStyle='#cfe8e0';
+    ctx.font='500 30px "Plus Jakarta Sans", sans-serif'; ctx.fillStyle='#cfe8e0';
     ctx.fillText(sub,800,y+44);
   }
   ctx.restore();
 }
 function drawTopics(t){
-  caption(t,4.2,6.5,'ELLA watches your pond all night.',null,806,42);
-  caption(t,9.6,12.5,'Then the power cuts.',null,806,50);
-  caption(t,15.4,20.5,'ELLA switches on your backup air pump.','Your fish keep breathing.',796,44);
-  caption(t,32.6,36.5,'Spots predators. Saves the photo.','Even with no network.',796,44);
-  caption(t,40.4,44.5,'Camera, water and power in one app.',null,806,42);
+  caption(t,1.2,4.7,"2:47 AM. You're asleep.",'Your pond isn\'t.',790,46);
+  caption(t,5.5,9.6,'ELLA watches the pond.','Fish. Water. Algae. Predators.',790,44);
+  caption(t,10.8,16.5,'A heron at the bank.','Photo saved. Phone alerted - no network needed.',790,44);
+  caption(t,17.6,23.7,'Water dropping.','ELLA starts the pump and tells you.',790,46);
+  caption(t,24.4,29.7,'Then the pump stops.','ELLA feels it. Your phone tells you.',790,46);
+  caption(t,30.6,35.7,'The fish go quiet.','ELLA hears it before you would.',790,46);
+  caption(t,36.5,41.7,'Green working. Red battery. Yellow: check the pond.','Solar is optional.',786,40);
+  caption(t,42.5,50.5,'Dawn. The pond is fine.',"You slept. ELLA didn't.",790,48);
+}
+// quiet camera tags over the establishing shot
+function drawPondTags(t){
+  const items=[
+    ['FISH','24',1128,258,0.6],
+    ['WATER','CLEAR',1128,328,1.1],
+    ['ALGAE','LOW',1128,398,1.6],
+    ['PREDATOR','NONE',1128,468,2.1],
+  ];
+  ctx.save();
+  for(const [label,value,x,y,at] of items){
+    const k=seg(t,5.2+at,5.9+at)*(1-seg(t,9.4,9.9));
+    if(k<=0.01) continue;
+    ctx.globalAlpha=k*0.92;
+    const w=196,h=58;
+    ctx.fillStyle='rgba(6,20,19,0.66)'; rr(ctx,x,y,w,h,14); ctx.fill();
+    ctx.strokeStyle='rgba(46,230,200,0.26)'; ctx.lineWidth=1.5; rr(ctx,x,y,w,h,14); ctx.stroke();
+    ctx.fillStyle='#2ee6c8'; ctx.beginPath(); ctx.arc(x+22,y+h/2,4.6,0,7); ctx.fill();
+    ctx.textAlign='left';
+    ctx.fillStyle='#9fc4be'; ctx.font='600 17px "Plus Jakarta Sans", sans-serif';
+    ctx.fillText(label,x+40,y+21);
+    ctx.fillStyle='#eafffa'; ctx.font='700 24px "Plus Jakarta Sans", sans-serif';
+    ctx.fillText(value,x+40,y+47);
+    // leader line back into the water
+    ctx.globalAlpha=k*0.35;
+    ctx.strokeStyle='#2ee6c8'; ctx.lineWidth=1.4; ctx.setLineDash([5,7]);
+    ctx.beginPath(); ctx.moveTo(x,y+h/2); ctx.lineTo(x-150,y+h/2+34); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.globalAlpha=k*0.8; ctx.fillStyle='#2ee6c8';
+    ctx.beginPath(); ctx.arc(x-150,y+h/2+34,3.4,0,7); ctx.fill();
+  }
+  ctx.restore();
 }
 
 // ---------- 2D: hand holding the phone (bedroom, blackout) ----------
@@ -883,8 +897,8 @@ function drawBank2D(t){
 }
 // Heron silhouette traced from the site's own bank illustration.
 function drawHeron2D(t){
-  const peck = 0.55*Math.max(0,Math.sin((t-30.2)*3.2))*Math.exp(-Math.pow((t-30.2)/1.0,2))
-             + 0.55*Math.max(0,Math.sin((t-33.8)*3.2))*Math.exp(-Math.pow((t-33.8)/1.0,2));
+  const peck = 0.55*Math.max(0,Math.sin((t-11.9)*3.2))*Math.exp(-Math.pow((t-11.9)/1.0,2))
+             + 0.55*Math.max(0,Math.sin((t-15.0)*3.2))*Math.exp(-Math.pow((t-15.0)/1.0,2));
   const s=1.26, tx=820, ty=726;
   ctx.save(); ctx.translate(tx,ty); ctx.scale(s,s); ctx.translate(-575,-610);
   ctx.fillStyle='#041512'; ctx.strokeStyle='#041512';
@@ -929,11 +943,11 @@ function drawPredatorHUD(t){
   ctx.fillStyle='#eafffa'; ctx.font='700 24px "Plus Jakarta Sans", sans-serif'; ctx.textAlign='left';
   ctx.fillText('CAM 01 · POND BANK',74,60);
   ctx.textAlign='right'; ctx.font='500 22px "Plus Jakarta Sans", sans-serif'; ctx.fillStyle='#bfe8dc';
-  ctx.fillText('02:58:12',W-56,60);
+  ctx.fillText('02:12:40',W-56,60);
   drawHeron2D(t);
   // detection box fixed to the 2D heron
-  const bx=632, by=402, bw=380, bh=344;
-  const lock=seg(t,29.4,29.9);
+  const bx=706, by=426, bw=252, bh=318;
+  const lock=seg(t,11.3,11.8);
   ctx.save(); ctx.globalAlpha=lock;
   ctx.strokeStyle='#2ee6c8'; ctx.lineWidth=3; ctx.shadowColor='#2ee6c8'; ctx.shadowBlur=12;
   const corner=34;
@@ -943,12 +957,12 @@ function drawPredatorHUD(t){
   ctx.moveTo(bx+bw,by+bh-corner); ctx.lineTo(bx+bw,by+bh); ctx.lineTo(bx+bw-corner,by+bh);
   ctx.moveTo(bx+corner,by+bh); ctx.lineTo(bx,by+bh); ctx.lineTo(bx,by+bh-corner);
   ctx.stroke(); ctx.shadowBlur=0;
-  ctx.fillStyle='#06231f'; rr(ctx,bx,by-38,236,32,8); ctx.fill();
+  ctx.fillStyle='#06231f'; rr(ctx,bx-6,by-40,206,32,8); ctx.fill();
   ctx.fillStyle='#2ee6c8'; ctx.font='700 20px "Plus Jakarta Sans", sans-serif'; ctx.textAlign='left';
-  ctx.fillText('HERON · 96%',bx+10,by-15);
+  ctx.fillText('HERON · 96%',bx+4,by-17);
   ctx.restore();
   // saved chip
-  const saved=seg(t,30.7,31.1);
+  const saved=seg(t,12.6,13.0);
   if(saved>0){
     ctx.save(); ctx.globalAlpha=saved;
     ctx.fillStyle='rgba(4,20,18,0.78)'; rr(ctx,52,H-160,300,64,16); ctx.fill();
@@ -961,7 +975,7 @@ function drawPredatorHUD(t){
     ctx.restore();
   }
   // phone notification card, bottom-right
-  const np=seg(t,31.5,32.1);
+  const np=seg(t,13.2,13.8);
   if(np>0){
     ctx.save(); ctx.globalAlpha=np; ctx.filter=`blur(${(1-np)*5}px)`;
     const cx=1130, cy=118+(1-np)*26;
@@ -974,7 +988,7 @@ function drawPredatorHUD(t){
     ctx.fillStyle='#23423d'; ctx.font='500 22px "Plus Jakarta Sans", sans-serif';
     ctx.fillText('Predator at the bank',cx+22,cy+108);
     ctx.fillStyle='#5b7a74'; ctx.font='500 19px "Plus Jakarta Sans", sans-serif';
-    ctx.fillText('Photo saved · 2:58 AM',cx+22,cy+136);
+    ctx.fillText('Photo saved · 2:12 AM',cx+22,cy+136);
     ctx.restore();
   }
 }
@@ -982,7 +996,7 @@ function drawPredatorHUD(t){
 // ---------- 2D: dawn over the pond (morning-after beat) ----------
 function drawDawn2D(t){
   const W=1600,H=900;
-  const p=seg(t,36.5,38.2);            // fade up
+  const p=seg(t,42.0,43.6);            // fade up
   ctx.save(); ctx.globalAlpha=p;
   // sky
   let g=ctx.createLinearGradient(0,0,0,566);
@@ -1118,8 +1132,8 @@ function drawDawnGlow(t){
 // ---------- 2D: closing product hero ----------
 function drawProduct2D(t){
   const W=1600,H=900;
-  const k=seg(t,44.5,47.2);                 // fade up
-  const push=1+0.035*seg(t,44.5,52);        // slow push-in
+  const k=seg(t,51.0,53.4);                 // fade up
+  const push=1+0.035*seg(t,51,58);        // slow push-in
   ctx.save(); ctx.globalAlpha=k;
   // sky / water backdrop, out of focus
   let g=ctx.createLinearGradient(0,0,0,560);
@@ -1209,8 +1223,8 @@ function drawProduct2D(t){
 }
 
 function drawFinal(t){
-  const b=beatProps(t,45.5,52); if(!b) return;
-  const scale=0.96+0.04*expo((t-45.5)/0.8);
+  const b=beatProps(t,51.6,58); if(!b) return;
+  const scale=0.96+0.04*expo((t-51.6)/0.8);
   // soft scrim so the copy stays readable over the device and post
   const sg=ctx.createLinearGradient(0,600,0,900);
   sg.addColorStop(0,'rgba(2,10,9,0)'); sg.addColorStop(0.42,`rgba(2,10,9,${0.55*b.a})`); sg.addColorStop(1,`rgba(2,10,9,${0.86*b.a})`);
@@ -1220,18 +1234,18 @@ function drawFinal(t){
   ctx.textAlign='center';
   ctx.shadowColor='rgba(0,0,0,0.55)'; ctx.shadowBlur=24;
   ctx.fillStyle='#ffffff'; ctx.font='800 92px "Plus Jakarta Sans", sans-serif';
-  ctx.fillText('ELLA Pond',800,700);
+  ctx.fillText('ELLA Pond',800,690);
   ctx.shadowBlur=14;
-  ctx.fillStyle='#eafffa'; ctx.font='600 29px "Plus Jakarta Sans", sans-serif';
-  ctx.fillText('Watches the pond. Switches on backup air. Alerts your phone.',800,752);
+  ctx.fillStyle='#eafffa'; ctx.font='600 27px "Plus Jakarta Sans", sans-serif';
+  ctx.fillText('Watches the pond. Watches the water. Watches the pump.',800,742);
   ctx.shadowBlur=0;
   ctx.fillStyle='#2ee6c8'; ctx.font='600 31px "Plus Jakarta Sans", sans-serif';
-  ctx.fillText('Safe, all night.',800,796);
+  ctx.fillText('Safe, all night.',800,790);
   ctx.restore();
 }
 
 function drawGrain(frame,t){
-  const w=seg(t,45.7,46.7)*(1-seg(t,51.0,52));
+  const w=seg(t,51.8,52.8)*(1-seg(t,57.0,58));
   if(w<=0.01) return;
   const rnd=mulberry(9000+frame);
   ctx.save(); ctx.globalAlpha=0.05*w;
@@ -1242,23 +1256,34 @@ function drawGrain(frame,t){
   ctx.restore();
 }
 function compose(t){
-  update(t);
-  ctx.clearRect(0,0,1600,900);
-  drawSky(t);
-  ctx.drawImage(canvas,0,0,1600,900);
-  if(t>=36.5&&t<44.5) drawDawn2D(t);
-  if(t>=44.5) drawProduct2D(t);
+  const twoD = (typeof window.drawOpenBeat === 'function');
+  if(!twoD) update(t);
+  ctx.setTransform(1,0,0,1,0,0);
+  ctx.clearRect(0,0,out.width,out.height);
+  ctx.save();
+  ctx.scale(out.width/1600, out.height/900);
+  if(twoD && t<10){
+    window.drawOpenBeat(ctx,t,1600,900);
+  } else {
+    drawSky(t);
+    if(!twoD) ctx.drawImage(canvas,0,0,1600,900);
+  }
+  if(t>=10&&t<17) drawPredatorHUD(t);
+  if(t>=17&&t<30 && window.drawWaterBeat) window.drawWaterBeat(ctx,t,1600,900);
+  if(t>=30&&t<42 && window.drawFishBeat) window.drawFishBeat(ctx,t,1600,900);
+  if(t>=42&&t<53.6) drawDawn2D(t);
+  if(t>=51) drawProduct2D(t);
   drawMist(t);
   drawVignette();
-  if(t>=20.5&&t<28.5) drawPhone2D(t);
-  if(t>=28.5&&t<36.5) drawPredatorHUD(t);
+  if(t<10) drawPondTags(t);
   drawTopics(t);
   drawFinal(t);
   drawGrain(Math.round(t*24),t);
-  if(t>51.05){
-    ctx.fillStyle=`rgba(0,0,0,${seg(t,51.05,52)})`;
+  if(t>57.1){
+    ctx.fillStyle=`rgba(0,0,0,${seg(t,57.1,58)})`;
     ctx.fillRect(0,0,1600,900);
   }
+  ctx.restore();
 }
 window.__pose=(sec)=>compose(sec);
 window.__capture=async(n,fps=24,url='http://127.0.0.1:8199/f/')=>{
