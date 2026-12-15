@@ -11,6 +11,7 @@
 </style>
 <canvas id="c" width="1600" height="900"></canvas>
 <canvas id="out" width="1280" height="720"></canvas>
+<script src="scene_hub2d.js"></script>
 <script src="scene_open.js"></script>
 <script src="scene_water.js"></script>
 <script src="scene_fish.js"></script>
@@ -62,6 +63,9 @@ dawnLight.shadow.camera.left=-9; dawnLight.shadow.camera.right=9;
 dawnLight.shadow.camera.top=9; dawnLight.shadow.camera.bottom=-9;
 dawnLight.shadow.camera.far=40; dawnLight.shadow.bias=-0.0004;
 scene.add(dawnLight); scene.add(dawnLight.target);
+// warm key for the closing 3D hero (off everywhere else)
+const heroLight = new THREE.PointLight(0xffd2a1, 0, 3.2, 1.4);
+heroLight.position.set(1502, 700, 1500); scene.add(heroLight);
 
 // ---------- master group: build in millimetres, Z up, then scale/rotate to world ----------
 const master = new THREE.Group();
@@ -393,6 +397,8 @@ const SHOTS=[
   {t0:0, t1:5,  p0:[2900,-760,700], p1:[2580,-140,1140], g0:[1560,520,1010], g1:HUB_C, f0:38,f1:33, ease:expo},
   // 5-10: out over the water at night (camera view of the pond)
   {t0:5, t1:10, p0:[2540,-300,1560], p1:[2320,20,1640], g0:[2000,300,320], g1:[2140,250,240], f0:33,f1:31, ease:smooth},
+  // 50.5-58: real CAD hub, close hero, slow push
+  {t0:50.5, t1:58, p0:[2330,600,1730], p1:[2258,578,1666], g0:[1502,762,1150], g1:[1502,754,1150], f0:30,f1:29, ease:expo},
 ];
 function shotAt(t){
   for(let i=SHOTS.length-1;i>=0;i--) if(t>=SHOTS[i].t0) return SHOTS[i];
@@ -442,8 +448,13 @@ function feedLean(t){
 }
 function update(t){
   const dawnF=0;
+  // hero lighting for the closing 3D shot
+  const hero=seg(t,50.6,52.4);
+  dawnLight.intensity=hero*0.62;
+  heroLight.position.copy(toWorld([1880, 780, 1760]));
+  heroLight.intensity=hero*1.35;
   // night only: the 3D scene is the establishing world for the first ten seconds
-  hemi.intensity=0.94;
+  hemi.intensity=0.94+0.14*hero;
   hemi.color.setHex(0x9fc4be);
   hemi.groundColor.setHex(0x06120f);
   moonLight.intensity=0.82;
@@ -1058,25 +1069,11 @@ function drawDawn2D(t){
   ctx.fillStyle='#3a2c20'; ctx.fillRect(px0,150,pw,H-150);
   ctx.fillStyle='#6a5238'; ctx.fillRect(px0,150,16,H-150);           // lit edge
   ctx.fillStyle='rgba(20,16,11,0.35)'; ctx.fillRect(px0+pw-18,150,18,H-150);
-  // backplate
-  ctx.fillStyle='#1b2b28'; rr(ctx,px0-26,392,158,206,12); ctx.fill();
-  // body
-  const bg=ctx.createLinearGradient(px0-16,400,px0+120,570);
-  bg.addColorStop(0,'#fdfbf0'); bg.addColorStop(0.55,'#efeadd'); bg.addColorStop(1,'#cfc9b8');
-  ctx.fillStyle=bg; rr(ctx,px0-16,404,138,156,26); ctx.fill();
-  ctx.strokeStyle='rgba(90,80,62,0.35)'; ctx.lineWidth=2; rr(ctx,px0-16,404,138,156,26); ctx.stroke();
-  // mount tabs
-  ctx.fillStyle='#e8e2d2'; rr(ctx,px0+12,392,20,18,6); ctx.fill(); rr(ctx,px0+58,392,20,18,6); ctx.fill();
-  // LEDs
-  const ledOn=0.6+0.4*Math.sin(t*3.4);
-  ctx.fillStyle=`rgba(46,230,200,${0.55+0.45*ledOn})`; ctx.beginPath(); ctx.arc(px0+96,432,4.4,0,7); ctx.fill();
-  ctx.fillStyle='#e0763a'; ctx.beginPath(); ctx.arc(px0+82,432,3.4,0,7); ctx.fill();
-  ctx.fillStyle='#57c26a'; ctx.beginPath(); ctx.arc(px0+68,432,3.4,0,7); ctx.fill();
-  // teal ring
-  ctx.strokeStyle='#39e3c6'; ctx.lineWidth=6; ctx.beginPath(); ctx.arc(px0+16,540,20,0,7); ctx.stroke();
+  // device: shared hub drawing, same body as the CAD hero
+  window.drawHub2D(ctx, px0-20, 392, 148, 132, { led:'#2ee6c8', glow:true, cable:false });
   // cable to the water
   ctx.strokeStyle='#22343a'; ctx.lineWidth=7; ctx.lineCap='round';
-  ctx.beginPath(); ctx.moveTo(px0+118,556); ctx.bezierCurveTo(px0+200,650,720,760,760,900); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(px0+84,520); ctx.bezierCurveTo(px0+180,650,720,760,760,900); ctx.stroke();
   // fish ripples
   for(let i=0;i<4;i++){
     const ph=((t*0.5)+i*0.26)%1;
@@ -1257,12 +1254,16 @@ function drawGrain(frame,t){
 }
 function compose(t){
   const twoD = (typeof window.drawOpenBeat === 'function');
-  if(!twoD) update(t);
+  const hero3D = t>=50.5 && window.__webglOK !== false;
+  if(!twoD || hero3D){ try{ update(t); }catch(e){ window.__webglOK=false; } }
   ctx.setTransform(1,0,0,1,0,0);
   ctx.clearRect(0,0,out.width,out.height);
   ctx.save();
   ctx.scale(out.width/1600, out.height/900);
-  if(twoD && t<10){
+  if(hero3D){
+    drawSky(t);
+    ctx.drawImage(canvas,0,0,1600,900);
+  } else if(twoD && t<10){
     window.drawOpenBeat(ctx,t,1600,900);
   } else {
     drawSky(t);
@@ -1271,8 +1272,8 @@ function compose(t){
   if(t>=10&&t<17) drawPredatorHUD(t);
   if(t>=17&&t<30 && window.drawWaterBeat) window.drawWaterBeat(ctx,t,1600,900);
   if(t>=30&&t<42 && window.drawFishBeat) window.drawFishBeat(ctx,t,1600,900);
-  if(t>=42&&t<53.6) drawDawn2D(t);
-  if(t>=51) drawProduct2D(t);
+  if(t>=42&&t<53.6 && !hero3D) drawDawn2D(t);
+  if(t>=51 && !hero3D) drawProduct2D(t);
   drawMist(t);
   drawVignette();
   if(t<10) drawPondTags(t);
@@ -1303,5 +1304,34 @@ drawTopics(0);
 try{ await document.fonts.ready; }catch(e){}
 compose(0);
 window.__ready=true;
+
+// ---------- headless render hooks (no interactive tab needed) ----------
+const Q=new URLSearchParams(location.search);
+if(Q.has('frame')){
+  compose(parseFloat(Q.get('frame')));
+  document.title='frame '+Q.get('frame');
+}
+if(Q.has('capture')){
+  const from=parseInt(Q.get('from')||'0',10);
+  const to=parseInt(Q.get('to')||'0',10);
+  const port=Q.get('port')||'8199';
+  const url=`http://127.0.0.1:${port}/f/`;
+  (async()=>{
+    for(let i=from;i<to;i++){
+      compose(i/24);
+      const blob=await new Promise(res=>out.toBlob(res,'image/jpeg',0.9));
+      for(let k=0;k<6;k++){
+        try{
+          const ctl=new AbortController(); const to2=setTimeout(()=>ctl.abort(),6000);
+          await fetch(url+String(i).padStart(4,'0'),{method:'POST',headers:{'Content-Type':'image/jpeg'},body:blob,signal:ctl.signal});
+          clearTimeout(to2); break;
+        }catch(e){ await new Promise(r=>setTimeout(r,200)); }
+      }
+      window.__frame=i+1;
+      if((i-from)%40===0) document.title='rendering '+(i-from)+' / '+(to-from);
+    }
+    document.title='capture done';
+  })();
+}
 </script>
 </body>

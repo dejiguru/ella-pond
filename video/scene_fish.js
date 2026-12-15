@@ -176,55 +176,16 @@
     c.save(); c.globalAlpha=0.16; c.translate(0,1080); c.scale(1,-1);
     c.fillStyle='#2a1d13'; c.fillRect(px,300,pw,220); c.restore();
 
-    // backplate
-    const bx=402, by=214, bw=300, bh=332;
-    c.fillStyle='#18211f'; R(c,bx,by,bw,bh,26); c.fill();
-    c.strokeStyle='rgba(140,190,180,0.14)'; c.lineWidth=2; R(c,bx,by,bw,bh,26); c.stroke();
-    c.fillStyle='#2b3532';
-    R(c,bx+74,by-16,40,30,9); c.fill();
-    R(c,bx+188,by-16,40,30,9); c.fill();
-
-    // device body
-    const dx=bx+22, dy=by+22, dw=bw-44, dh=bh-44;
-    g=c.createLinearGradient(dx,dy,dx+dw,dy+dh);
-    g.addColorStop(0,'#ffffff'); g.addColorStop(0.5,'#f5f2e8'); g.addColorStop(1,'#cfcbba');
-    c.fillStyle=g; R(c,dx,dy,dw,dh,44); c.fill();
-    c.strokeStyle='rgba(115,108,90,0.30)'; c.lineWidth=2; R(c,dx,dy,dw,dh,44); c.stroke();
-    // soft top highlight
-    c.save(); R(c,dx,dy,dw,dh,44); c.clip();
-    c.fillStyle='rgba(255,255,255,0.5)'; R(c,dx+24,dy+14,dw-120,16,8); c.fill();
-    c.restore();
-    // ring recess
-    c.strokeStyle='rgba(120,134,126,0.35)'; c.lineWidth=3;
-    c.beginPath(); c.arc(dx+62,dy+dh-58,30,0,7); c.stroke();
-    c.fillStyle='rgba(46,230,200,0.10)'; c.beginPath(); c.arc(dx+62,dy+dh-58,30,0,7); c.fill();
-    // camera window
-    c.fillStyle='#101c1a'; R(c,dx+dw-96,dy+34,58,44,14); c.fill();
-    c.strokeStyle='rgba(150,220,205,0.28)'; c.lineWidth=1.6; R(c,dx+dw-96,dy+34,58,44,14); c.stroke();
-
-    // status light
+    // device: the same hub drawing used in every 2D scene
     const [col]=ledState(t);
-    const lx=dx+62, ly=dy+72;
-    // glow
-    const gl=c.createRadialGradient(lx,ly,2,lx,ly,150);
-    gl.addColorStop(0,col.replace('rgb','rgba').replace(')',',0.42)'));
-    gl.addColorStop(0.45,col.replace('rgb','rgba').replace(')',',0.12)'));
-    gl.addColorStop(1,col.replace('rgb','rgba').replace(')',',0)'));
-    c.fillStyle=gl; c.fillRect(lx-150,ly-150,300,300);
-    // recess
-    c.fillStyle='#0c1614'; c.beginPath(); c.arc(lx,ly,25,0,7); c.fill();
-    const pulse=0.86+0.14*Math.sin(t*3.4);
-    c.globalAlpha=pulse; c.fillStyle=col; c.beginPath(); c.arc(lx,ly,16,0,7); c.fill();
-    c.globalAlpha=0.6; c.fillStyle='rgba(255,255,255,0.8)'; c.beginPath(); c.arc(lx-4,ly-5,4.4,0,7); c.fill();
-    c.globalAlpha=1;
-
-    // cable into the water
-    c.strokeStyle='#16242a'; c.lineWidth=12; c.lineCap='round';
-    c.beginPath(); c.moveTo(dx+dw-6,dy+dh-26);
-    c.bezierCurveTo(dx+dw+90,dy+dh+120,880,700,830,900); c.stroke();
+    const hub=window.drawHub2D(c,402,214,300,264,{led:col,glow:true});
+    c.save(); c.globalAlpha=0.80+0.20*Math.sin(t*3.4);
+    c.fillStyle='rgba(255,255,255,0.40)';
+    c.beginPath(); c.arc(hub.ledX-hub.ledR*0.3,hub.ledY-hub.ledR*0.35,hub.ledR*0.38,0,7); c.fill();
+    c.restore();
 
     // optional solar panel, on a short arm above the plate
-    c.save(); c.translate(bx+bw/2,by-52); c.rotate(-0.05);
+    c.save(); c.translate(552,162); c.rotate(-0.05);
     c.fillStyle='#1e3540'; R(c,-118,-34,236,66,9); c.fill();
     c.strokeStyle='rgba(170,215,225,0.42)'; c.lineWidth=2; R(c,-118,-34,236,66,9); c.stroke();
     c.strokeStyle='rgba(120,180,195,0.26)'; c.lineWidth=1.4;
@@ -233,8 +194,8 @@
     c.fillStyle='rgba(255,240,210,0.12)'; R(c,-110,-30,220,14,6); c.fill();
     c.restore();
     // bracket
-    c.fillStyle='#2b3532'; R(c,bx+bw/2-16,by-20,32,22,6); c.fill();
-    c.fillStyle='#1a2321'; R(c,bx+bw/2-34,by-24,68,12,5); c.fill();
+    c.fillStyle='#2b3532'; R(c,536,194,32,22,6); c.fill();
+    c.fillStyle='#1a2321'; R(c,518,190,68,12,5); c.fill();
 
     // legend chips, top right
     const rows=[['Working','#2ee6c8',36.5,37.6],['Battery low','#ff5d5d',37.7,39.2],['Check pond','#ffb35c',39.3,41.0]];

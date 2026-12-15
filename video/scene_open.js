@@ -120,34 +120,12 @@
     c.save(); c.globalAlpha=0.15; c.translate(0,hz*2); c.scale(1,-1);
     c.fillStyle='#2a1d13'; c.fillRect(px,ptop,pw,hz-ptop); c.restore();
 
-    // ---- backplate + device
-    const bx=px-32, by=262, bw=150, bh=176;
-    c.fillStyle='#16201e'; R(c,bx,by,bw,bh,18); c.fill();
-    c.strokeStyle='rgba(140,190,180,0.16)'; c.lineWidth=1.6; R(c,bx,by,bw,bh,18); c.stroke();
-    const dx=bx+13, dy=by+13, dw=bw-26, dh=bh-26;
-    g=c.createLinearGradient(dx,dy,dx+dw,dy+dh);
-    g.addColorStop(0,'#ffffff'); g.addColorStop(0.5,'#f6f3e9'); g.addColorStop(1,'#d2cebd');
-    c.fillStyle=g; R(c,dx,dy,dw,dh,24); c.fill();
-    c.strokeStyle='rgba(115,108,90,0.32)'; c.lineWidth=1.6; R(c,dx,dy,dw,dh,24); c.stroke();
-    // camera window
-    c.fillStyle='#0f1b19'; R(c,dx+dw-54,dy+16,38,26,9); c.fill();
-    c.strokeStyle='rgba(150,220,205,0.26)'; c.lineWidth=1.2; R(c,dx+dw-54,dy+16,38,26,9); c.stroke();
-    // ring recess
-    c.strokeStyle='rgba(120,134,126,0.32)'; c.lineWidth=2.4;
-    c.beginPath(); c.arc(dx+34,dy+dh-38,16,0,7); c.stroke();
-    c.fillStyle='rgba(46,230,200,0.10)'; c.beginPath(); c.arc(dx+34,dy+dh-38,16,0,7); c.fill();
-    // status light
-    const lx=dx+34, ly=dy+30;
-    const gl=c.createRadialGradient(lx,ly,1,lx,ly,64);
-    gl.addColorStop(0,'rgba(46,230,200,0.34)'); gl.addColorStop(1,'rgba(46,230,200,0)');
-    c.fillStyle=gl; c.fillRect(lx-64,ly-64,128,128);
-    c.fillStyle='#0c1614'; c.beginPath(); c.arc(lx,ly,8.4,0,7); c.fill();
-    c.fillStyle='rgba(46,230,200,0.95)'; c.beginPath(); c.arc(lx,ly,5.6,0,7); c.fill();
-
-    // cable into the water
+    // ---- device (shared hub drawing: same body as the CAD hero)
+    window.drawHub2D(c, px + pw/2 - 76, 250, 152, 134, { led:'#2ee6c8', glow:true, cable:false });
+    // cable from the device down into the water
     c.strokeStyle='#1b2a2d'; c.lineWidth=5; c.lineCap='round';
-    c.beginPath(); c.moveTo(dx+dw-18,dy+dh-2);
-    c.bezierCurveTo(dx+dw+30,dy+dh+120,px+pw+60,660,px+pw+96,760); c.stroke();
+    c.beginPath(); c.moveTo(px+62,376);
+    c.bezierCurveTo(px+110,600,px+pw+40,690,px+pw+96,764); c.stroke();
 
     // ---- farmhouse, far right bank
     const hx=1046, hy=hz;
