@@ -1,0 +1,18 @@
+Ella Pond — 24/7 Fish Health & Pond Guardian
+
+One-Line Pitch:
+An intelligent pond guardian that watches your catfish or tilapia 24/7—detecting fish stress, feeding appetite, predators, and water spoilage early so you lose fewer fish and waste less feed.
+
+How It Saves Your Fish & Protects Your Pond:
+- Watches Fish Behavior & Appetite (27 mm Acoustic Piezo):
+  Listens underwater to how your fish move and eat. Tells you when fish are eating strongly vs. full (so you stop pouring expensive feed that rots the water), catches early appetite loss before disease spreads, and detects frantic surface gasping when oxygen drops—while filtering out heavy rain so storms don't cause false alarms.
+- Monitors Water Comfort & Depth (DS18B20 + ZP2508 Float Switch):
+  Tracks water warmth (°C) and sudden temperature swings (dT/dt) that stress fish, and alerts you immediately if pond water drops from leaks or evaporation.
+- Spots Predators, Intruders & Bad Water (OV3660 Camera + Local Phone AI):
+  Automatically snaps photos when movement happens near the pond and runs offline AI on your phone to spot birds/lizards, humans, thick algae blooms, muddy runoff, and floating foam or dead fish—with zero cloud fees.
+- Keeps Fish Breathing Automatically (Emergency Backup Air + Closed-Loop Check):
+  If your main pump stops or power fails (SCT-013), Ella Pond automatically switches on your 12V backup air pump (KY-019) and listens with the piezo to confirm bubbles are actually flowing.
+- Reaches Any Phone Anywhere (ESP32-S3 TinyML + SIM800L):
+  Runs 100% offline, rings your phone with a ₦0 missed call + Pidgin/English SMS on urgent fish-stress alerts, and lets you text "status", "air on", "air off", or "snap" back from any phone.
+- Simple Farmer App (Mobile & Desktop):
+  Shows a live Living Pond view of your fish, a Next 6 Hours comfort outlook, White + Orange / Black + Orange themes, English / Pidgin toggle, and Speak voice alerts.
