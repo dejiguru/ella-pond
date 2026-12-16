@@ -57,13 +57,13 @@ fc = ";".join([
     "[c1a]atrim=2.37:2.47,asetpts=PTS-STARTPTS,highpass=f=220,afade=t=out:st=0.06:d=0.04,volume=2.6,adelay=21400|21400[c1]",
     "[c2a]atrim=13.47:13.57,asetpts=PTS-STARTPTS,highpass=f=220,afade=t=out:st=0.06:d=0.04,volume=2.6,adelay=24000|24000[c2]",
 
-    # Sum all SFX
+    # Sum all SFX and pad to full 58s so sidechaincompress never truncates
     "[sp1][sp2][sp3][sp4][sp5][heron][b1][b2][b3][b4][b5][b6][b7][w1][w2][c1][c2]"
-    "amix=inputs=17:normalize=0:duration=longest,atrim=0:58,asetpts=PTS-STARTPTS[sfx]",
+    "amix=inputs=17:normalize=0:duration=longest,apad=whole_dur=58,atrim=0:58,asetpts=PTS-STARTPTS[sfx]",
 
     # Duck music gently when real SFX play, then mix together
     "[mus][sfx]sidechaincompress=threshold=0.05:ratio=2.4:attack=20:release=260[mduck]",
-    "[mduck][sfx]amix=inputs=2:normalize=0:duration=longest,atrim=0:58,asetpts=PTS-STARTPTS[out]",
+    "[mduck][sfx]amix=inputs=2:normalize=0:duration=longest,apad=whole_dur=58,atrim=0:58,asetpts=PTS-STARTPTS[out]",
 ])
 
 cmd = ["ffmpeg", "-y", "-hide_banner", "-loglevel", "error"]
