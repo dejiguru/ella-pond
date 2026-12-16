@@ -1,45 +1,61 @@
-ELLA POND (ELLA-1) — COMPONENT LIST & DIMENSIONS
-===================================================
+ELLA POND (ELLA-1) — COMPLETE ELECTRONIC COMPONENT LIST
+=======================================================
 FX Reference: N1,450 / $1 USD (2026 Nigeria market midpoint)
 
-1. CORE CONTROLLER (SINGLE-MCU)
--------------------------------
-* ESP32-S3 N16R8 CAM (Single-MCU)
-  - Size: 57-63 x 28.3 mm (25.4 mm pin pitch)
-  - Price: ~N30,000 (~$20.70)
-  - Notes: Runs camera + TinyML + sensors + Wi-Fi + UART + USB-C; mounts inside lid/internal shelf.
-  (Alt: AI-Thinker ESP32-CAM 40.5x27x4.5 mm + ESP32 DevKit 52x28.5 mm, ~N15k-N21k + N4.5k)
+1. CORE MCU & CAMERA
+--------------------
+* 1x ESP32-S3 N16R8 CAM (OV3660 camera, 16MB Flash, 8MB PSRAM, USB-C)
+  - Size: 57-63 x 28.3 mm (25.4 mm pin pitch) | Est: ~N30,000 (~$20.70)
+  - Note: Single MCU runs camera, TinyML, sensors, Wi-Fi, UART.
 
-2. CONNECTIVITY TIERS (OPTIONAL CELLULAR)
------------------------------------------
+2. CELLULAR / CONNECTIVITY (LITE VS PRO)
+----------------------------------------
 * Lite Tier:
-  - Uses ESP32-S3 AP+STA Wi-Fi (own pond Wi-Fi + farmhouse router -> cloud MQTT)
-  - Modem cost: N0 (no SIM, no monthly airtime)
-* Pro Tier:
-  - Socketed A7670E Core Board (EMEA/LASE LTE Cat-1 B1/B3/B5/B7/B8/B20 + 2G fallback)
-  - Price: ~N20,000-N28,000 landed in batches of 10+ ($10.51-$13.65 core board w/ LTE antenna)
-  - Notes: Needs 3.8V / 2A+ rail, IPEX antenna, PWRKEY GPIO. Avoid A7680C / EC200U-CN / EG800AK-CN (lack rural B20 800 MHz).
-* Optional legacy GSM:
-  - SIM800L GSM + Antenna (25.0 x 23.0 x 4-10 mm) | ~N13,000 (~$8.95) | Add 2200 uF cap + 6.5 mm SMA hole
+  - Uses built-in ESP32-S3 AP+STA Wi-Fi -> N0 modem cost.
+* Pro Tier (4G LTE):
+  - 1x A7670E Core Board (EMEA/LASE LTE Cat-1 B1/B3/B5/B7/B8/B20 + 2G fallback) w/ LTE antenna + IPEX/U.FL pigtail
+  - Est: ~N20,000-N28,000 landed (10+ batch) | Needs 3.8V 2A+ supply, nano-SIM, 2200 uF cap, NPN transistor for PWRKEY.
+* Optional Legacy GSM:
+  - 1x SIM800L Blue EVB + SMA Antenna (25x23 mm) | Est: ~N13,000 (~$8.95) | Add 2200 uF 16V cap across 5V & GND.
 
-3. POWER, SWITCHING & PROTECTION
---------------------------------
-* LM2596 DC-DC Buck Converter (43.2 x 21.0 x 14.0 mm) | N2,000-N3,000 (~$1.70) | Steps 12V to 4.0V/5V
-* 1-Channel Relay Module 12V/5V (50.0 x 26.0 x 19.0 mm) | N3,000-N4,000 (~$2.40) | Switches 12V DC air pump + siren
-* 50W-100W Solar + PWM + 12V 20-30Ah Battery (Farmhouse roof-mounted) | N64,000-N90,000 (~$44-$62) | Kept at farmhouse to prevent theft
-* 12V DC Pond Air Pump + Airstone/Airlift (External pondside) | ~N25,000 (~$17.25) | Backup aeration driven by relay
+3. POWER SUPPLY, BATTERY UPS & RELAY
+------------------------------------
+* 2x 18650 Li-ion Cells (2S pack: 7.4V nom / 8.4V max)
+* 1x 2S 20A BMS Protection Board
+* 1x LM2596 DC-DC Buck Converter (main 5.00V rail — tune trimpot BEFORE connecting ESP32/modem) | 43.2x21x14 mm | N2,000-N3,000
+* 1x CC/CV Buck Charger Module set to 8.4V / ~2A (2nd LM2596 CC/CV between 12V source & 2S BMS)
+* 1x Blue 0-25V Voltage Sensor Module (5:1 divider for battery ADC GPIO 3)
+* 1x KY-019 1-Channel Relay Module (5V/12V) | 50x26x19 mm | N3,000-N4,000
+* 1x 50W-100W Solar Panel + PWM Controller + 12V 20-30Ah Battery (farmhouse roof) | N64,000-N90,000
+* 1x 12V DC Pond Air Pump + Airstone/Airlift (backup aeration driven by relay) | ~N25,000
 
-4. SENSORS & USER FEEDBACK
---------------------------
-* SCT-013-000 Split-Core CT Clamp (57 x 32 x 21 mm, external) | ~N17,000 (~$11.70) | Clips onto AC pump wire; PG9 gland
-* DS18B20 Waterproof Temp Probe (6 x 50 mm SS tip) | ~N1,700 (~$1.15) | Marine-epoxy seal crimp; PG7 gland
-* Water Level Float Switch (~25 x 75 mm, in 40 mm PVC pipe) | ~N8,000 (~$5.50) | Inside stilling_pipe_cap.stl; PG7 gland
-* Piezo Acoustic Feeding Sensor + Preamp (27 mm disc + ~30x20 mm preamp) | N3,000-N5,000 (~$2.75) | Waterproofed piezo in PVC pipe; PG7 gland
-* 12V Piezo Siren (~50x45 mm) + 3x 5 mm LEDs (5.2 mm holes) + Toggle Switch (12.2 mm) | ~N3,000 (~$2.05) | Mounted on lid / external side
-* 3x PG7 (12.7 mm drill) + 3x PG9 (15.4 mm drill) Cable Glands | ~N2,500 (~$1.70) | Bottom wall ONLY (drip-loop)
+4. SENSORS & PREAMP CIRCUITRY
+-----------------------------
+* 1x DS18B20 Waterproof Temp Probe (6x50 mm SS tip) | ~N1,700
+* 1x ZP2508 Water Level Float Switch (~25x75 mm, inside 40 mm PVC pipe) | ~N8,000
+* 1x 27 mm Piezo Acoustic Disc (silicone/epoxy coated for submersion) + LM358 Dual Op-Amp (100x gain preamp) | N3,000-N5,000
+* 1x SCT-013-000 Split-Core CT Clamp (57x32x21 mm, external AC pump monitor) | ~N17,000
 
-5. 3D-PRINTABLE ENCLOSURE (PETG / ASA)
---------------------------------------
-* cad/enclosure.scad (180 x 135 x 68 mm base, 3 mm wall, M4 corner bosses)
-* hub_base.stl | hub_lid_cam_hood.stl | stilling_pipe_cap.stl
-* Print settings: 0.2 mm layer height, 3-4 perimeters, 25%-30% gyroid infill, acrylic + neutral-cure silicone camera window seal.
+5. RESISTORS, CAPACITORS, DIODES & TRANSISTORS (DISCRETE PASSIVES)
+------------------------------------------------------------------
+* 1x 2200 uF 16V Electrolytic Capacitor (modem 5V-to-GND burst buffer)
+* 1x 100 nF Ceramic Capacitor (piezo AC coupling into LM358 IN+)
+* 2x 10 uF Capacitors (LM358 output AC coupling + SCT-013 CT ADC bypass)
+* 1x 1 MOhm Resistor (piezo LM358 IN+ bias/leak to GND)
+* 1x 4.7 kOhm Resistor (DS18B20 DATA pull-up to 3.3V)
+* 4x 10 kOhm Resistors (2x for 1.65V piezo ADC bias divider + 2x for 1.65V CT ADC bias divider)
+* 1x 68 Ohm Resistor (SCT-013 CT secondary burden resistor)
+* 4x 220-330 Ohm Resistors (3x status LEDs + 1x night-flash LED)
+* 2x 1N4148 Switching Diodes (CT input clamping to 3.3V and GND)
+* 1-2x General NPN Transistors (e.g. 2N2222 / S8050, for white night-flash LED & Pro A7670E PWRKEY)
+* Preamp feedback resistors (for LM358 ~100x non-inverting gain)
+
+6. INDICATORS, CABLES & ENCLOSURE HARDWARE
+------------------------------------------
+* 3x 5 mm Status LEDs (Green, Amber, Red) + 1x White Night-Flash LED
+* 1x 12V Piezo Siren (~50x45 mm) + Toggle Switch (12.2 mm panel hole) | ~N3,000 total
+* 1x Amber SP13 IP67 Waterproof 2-Pin Power Connector (12V solar/adapter input)
+* 3x PG7 (12.7 mm hole) + 3x PG9 (15.4 mm hole) Waterproof Cable Glands | ~N2,500
+* 1x 5-Core Shielded Umbilical Cable (PG9 #1 -> DS18B20 + ZP2508 Float + 27 mm Piezo)
+* MicroSD Card (for ESP32-S3 local snapshot/event storage)
+* 40 mm PVC pipe + 3D-printed enclosure (PETG/ASA: hub_base.stl, hub_lid_cam_hood.stl, stilling_pipe_cap.stl)
