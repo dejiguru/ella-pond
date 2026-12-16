@@ -1,0 +1,45 @@
+ELLA POND (ELLA-1) — COMPONENT LIST & DIMENSIONS
+===================================================
+FX Reference: N1,450 / $1 USD (2026 Nigeria market midpoint)
+
+1. CORE CONTROLLER (SINGLE-MCU)
+-------------------------------
+* ESP32-S3 N16R8 CAM (Single-MCU)
+  - Size: 57-63 x 28.3 mm (25.4 mm pin pitch)
+  - Price: ~N30,000 (~$20.70)
+  - Notes: Runs camera + TinyML + sensors + Wi-Fi + UART + USB-C; mounts inside lid/internal shelf.
+  (Alt: AI-Thinker ESP32-CAM 40.5x27x4.5 mm + ESP32 DevKit 52x28.5 mm, ~N15k-N21k + N4.5k)
+
+2. CONNECTIVITY TIERS (OPTIONAL CELLULAR)
+-----------------------------------------
+* Lite Tier:
+  - Uses ESP32-S3 AP+STA Wi-Fi (own pond Wi-Fi + farmhouse router -> cloud MQTT)
+  - Modem cost: N0 (no SIM, no monthly airtime)
+* Pro Tier:
+  - Socketed A7670E Core Board (EMEA/LASE LTE Cat-1 B1/B3/B5/B7/B8/B20 + 2G fallback)
+  - Price: ~N20,000-N28,000 landed in batches of 10+ ($10.51-$13.65 core board w/ LTE antenna)
+  - Notes: Needs 3.8V / 2A+ rail, IPEX antenna, PWRKEY GPIO. Avoid A7680C / EC200U-CN / EG800AK-CN (lack rural B20 800 MHz).
+* Optional legacy GSM:
+  - SIM800L GSM + Antenna (25.0 x 23.0 x 4-10 mm) | ~N13,000 (~$8.95) | Add 2200 uF cap + 6.5 mm SMA hole
+
+3. POWER, SWITCHING & PROTECTION
+--------------------------------
+* LM2596 DC-DC Buck Converter (43.2 x 21.0 x 14.0 mm) | N2,000-N3,000 (~$1.70) | Steps 12V to 4.0V/5V
+* 1-Channel Relay Module 12V/5V (50.0 x 26.0 x 19.0 mm) | N3,000-N4,000 (~$2.40) | Switches 12V DC air pump + siren
+* 50W-100W Solar + PWM + 12V 20-30Ah Battery (Farmhouse roof-mounted) | N64,000-N90,000 (~$44-$62) | Kept at farmhouse to prevent theft
+* 12V DC Pond Air Pump + Airstone/Airlift (External pondside) | ~N25,000 (~$17.25) | Backup aeration driven by relay
+
+4. SENSORS & USER FEEDBACK
+--------------------------
+* SCT-013-000 Split-Core CT Clamp (57 x 32 x 21 mm, external) | ~N17,000 (~$11.70) | Clips onto AC pump wire; PG9 gland
+* DS18B20 Waterproof Temp Probe (6 x 50 mm SS tip) | ~N1,700 (~$1.15) | Marine-epoxy seal crimp; PG7 gland
+* Water Level Float Switch (~25 x 75 mm, in 40 mm PVC pipe) | ~N8,000 (~$5.50) | Inside stilling_pipe_cap.stl; PG7 gland
+* Piezo Acoustic Feeding Sensor + Preamp (27 mm disc + ~30x20 mm preamp) | N3,000-N5,000 (~$2.75) | Waterproofed piezo in PVC pipe; PG7 gland
+* 12V Piezo Siren (~50x45 mm) + 3x 5 mm LEDs (5.2 mm holes) + Toggle Switch (12.2 mm) | ~N3,000 (~$2.05) | Mounted on lid / external side
+* 3x PG7 (12.7 mm drill) + 3x PG9 (15.4 mm drill) Cable Glands | ~N2,500 (~$1.70) | Bottom wall ONLY (drip-loop)
+
+5. 3D-PRINTABLE ENCLOSURE (PETG / ASA)
+--------------------------------------
+* cad/enclosure.scad (180 x 135 x 68 mm base, 3 mm wall, M4 corner bosses)
+* hub_base.stl | hub_lid_cam_hood.stl | stilling_pipe_cap.stl
+* Print settings: 0.2 mm layer height, 3-4 perimeters, 25%-30% gyroid infill, acrylic + neutral-cure silicone camera window seal.
