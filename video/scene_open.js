@@ -147,9 +147,22 @@
     for(let i=0;i<3;i++){
       const ph=((t*0.35)+i*0.33)%1;
       const cx=760+i*230, cy=690+i*42;
-      c.strokeStyle=`rgba(150,215,200,${0.14*(1-ph)})`; c.lineWidth=2;
+      c.strokeStyle=`rgba(150,215,200,${0.18*(1-ph)})`; c.lineWidth=2;
       c.beginPath(); c.ellipse(cx,cy,18+ph*92,5+ph*22,0,0,7); c.stroke();
     }
+
+    // ---- warm night fireflies over the reeds & water
+    c.save(); c.globalCompositeOperation='lighter';
+    for(let i=0;i<11;i++){
+      const fx=260+((i*137)%1180)+Math.sin(t*0.65+i*1.9)*28;
+      const fy=510+((i*83)%240)+Math.cos(t*0.8+i*2.3)*14;
+      const pulse=0.25+0.75*(0.5+0.5*Math.sin(t*2.1+i*1.7));
+      const fg=c.createRadialGradient(fx,fy,0.5,fx,fy,14);
+      fg.addColorStop(0,`rgba(255,212,130,${0.48*pulse})`);
+      fg.addColorStop(1,'rgba(255,212,130,0)');
+      c.fillStyle=fg; c.beginPath(); c.arc(fx,fy,14,0,7); c.fill();
+    }
+    c.restore();
 
     c.restore();
 

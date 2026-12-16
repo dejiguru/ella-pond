@@ -83,10 +83,21 @@
     c.save(); c.globalCompositeOperation='lighter';
     for(let i=0;i<5;i++){
       const x=(i*340+Math.sin(t*0.35+i)*40)%1760-120;
-      const gg=c.createLinearGradient(x,0,x+240,sus);
-      gg.addColorStop(0,'rgba(120,230,205,0)'); gg.addColorStop(0.5,'rgba(120,230,205,0.045)'); gg.addColorStop(1,'rgba(120,230,205,0)');
+      const gg=c.createLinearGradient(x,0,x+240,sus+260);
+      gg.addColorStop(0,'rgba(120,230,205,0)'); gg.addColorStop(0.45,'rgba(120,230,205,0.075)'); gg.addColorStop(1,'rgba(120,230,205,0)');
       c.fillStyle=gg; c.beginPath();
-      c.moveTo(x,0); c.lineTo(x+150,0); c.lineTo(x+300,sus); c.lineTo(x+60,sus); c.closePath(); c.fill();
+      c.moveTo(x,0); c.lineTo(x+150,0); c.lineTo(x+380,sus+260); c.lineTo(x+80,sus+260); c.closePath(); c.fill();
+    }
+    // rising oxygen micro-bubbles
+    const br=rnd(517);
+    for(let i=0;i<28;i++){
+      const bx0=120+br()*1360, sp=34+br()*42, rad=1.8+br()*3.2;
+      const by=(H+40-((t*sp+br()*800)%(H+80)));
+      const bx=bx0+Math.sin(t*1.8+i)*10;
+      c.strokeStyle='rgba(175,248,232,0.34)'; c.lineWidth=1.2;
+      c.beginPath(); c.arc(bx,by,rad,0,7); c.stroke();
+      c.fillStyle='rgba(235,255,250,0.45)';
+      c.beginPath(); c.arc(bx-rad*0.3,by-rad*0.3,rad*0.3,0,7); c.fill();
     }
     c.restore();
 
@@ -179,9 +190,17 @@
     // device: the same hub drawing used in every 2D scene
     const [col]=ledState(t);
     const hub=window.drawHub2D(c,402,214,300,264,{led:col,glow:true});
-    c.save(); c.globalAlpha=0.80+0.20*Math.sin(t*3.4);
-    c.fillStyle='rgba(255,255,255,0.40)';
-    c.beginPath(); c.arc(hub.ledX-hub.ledR*0.3,hub.ledY-hub.ledR*0.35,hub.ledR*0.38,0,7); c.fill();
+    c.save();
+    const pulse=0.82+0.18*Math.sin(t*3.4);
+    c.globalCompositeOperation='lighter';
+    const lg=c.createRadialGradient(hub.ledX,hub.ledY,2,hub.ledX,hub.ledY,68);
+    lg.addColorStop(0,col.replace('rgb(','rgba(').replace(')',`,${0.55*pulse})`));
+    lg.addColorStop(0.4,col.replace('rgb(','rgba(').replace(')',`,${0.18*pulse})`));
+    lg.addColorStop(1,'rgba(0,0,0,0)');
+    c.fillStyle=lg; c.beginPath(); c.arc(hub.ledX,hub.ledY,68,0,7); c.fill();
+    c.globalAlpha=pulse;
+    c.fillStyle='rgba(255,255,255,0.52)';
+    c.beginPath(); c.arc(hub.ledX-hub.ledR*0.3,hub.ledY-hub.ledR*0.35,hub.ledR*0.42,0,7); c.fill();
     c.restore();
 
     // optional solar panel, on a short arm above the plate

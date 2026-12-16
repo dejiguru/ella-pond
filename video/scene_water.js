@@ -213,6 +213,12 @@
     }
     ctx.strokeStyle = 'rgba(214,234,226,0.30)'; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.moveTo(x + 2, S_HIGH); ctx.lineTo(x + w - 2, S_HIGH); ctx.stroke();
+    // low-water threshold mark glowing warm amber when water drops near S_LOW
+    const lowWarn = seg(wy, S_HIGH + 20, S_LOW - 6);
+    if (lowWarn > 0.02) {
+      ctx.strokeStyle = `rgba(255,140,75,${0.35 + 0.55 * lowWarn})`; ctx.lineWidth = 2.6;
+      ctx.beginPath(); ctx.moveTo(x + 1, S_LOW); ctx.lineTo(x + w - 1, S_LOW); ctx.stroke();
+    }
     ctx.restore();
 
     // wet band left behind by the falling water (S_HIGH down to the live surface)
@@ -529,8 +535,10 @@
         ctx.beginPath(); ctx.arc(bx - r * 0.3, by - r * 0.35, r * 0.28, 0, 7); ctx.fill();
       }
       // a glint where the water is disturbed
-      ctx.fillStyle = `rgba(190,246,232,${0.10 * amt})`;
-      ctx.beginPath(); ctx.ellipse(cx, cy, 46, 8, 0, 0, 7); ctx.fill();
+      ctx.fillStyle = `rgba(110,245,220,${0.22 * amt})`;
+      ctx.beginPath(); ctx.ellipse(cx, cy, 58, 11, 0, 0, 7); ctx.fill();
+      ctx.strokeStyle = `rgba(200,255,244,${0.36 * amt})`; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.ellipse(cx, cy, 34 + Math.sin(t * 9) * 4, 6.5, 0, 0, 7); ctx.stroke();
       ctx.restore();
     }
   }
